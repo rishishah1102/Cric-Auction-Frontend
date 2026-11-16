@@ -20,9 +20,6 @@ export default function OtpInput({ value = '', onChange, length = 6, error, labe
         value={value}
         onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, length))}
         onFocus={(e) => { setFocused(true); const n = e.target.value.length; requestAnimationFrame(() => e.target.setSelectionRange?.(n, n)) }}
-        onSelect={(e) => { const n = e.target.value.length; if (e.target.selectionStart !== n || e.target.selectionEnd !== n) e.target.setSelectionRange(n, n) }}
-        maxLength={length}
-        onPaste={(e) => { e.preventDefault(); onChange(e.clipboardData.getData('text').replace(/\D/g, '').slice(0, length)) }}
         onBlur={() => setFocused(false)}
         autoComplete="one-time-code"
         inputMode="numeric"
