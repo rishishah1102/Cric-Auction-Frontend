@@ -22,7 +22,7 @@ export const RULE_DEFAULTS = {
   bidMode: 'owners', tiers: DEFAULT_TIERS,
 }
 
-const CR_RE = /^\d{1,12}(\.\d{1,2})?$/
+export const CR_RE = /^\d{1,12}(\.\d{1,2})?$/
 export const round2 = (n) => Math.round(n * 100) / 100
 
 // Summary text for a tier value typed with either decimal separator.
@@ -31,7 +31,7 @@ export const crText = (v) => formatCr(typeof v === 'string' ? v.replace(',', '.'
 export const purseCopy = (need) => `Purse must cover ${formatCr(need)}: base price × minimum squad.`
 
 // Accepts a comma as the decimal separator.
-function toCr(s, key, errs) {
+export function toCr(s, key, errs) {
   const t = String(s).trim().replace(',', '.')
   if (!CR_RE.test(t)) {
     errs[key] = 'Enter an amount in Cr with up to 2 decimals.'

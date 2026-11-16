@@ -78,7 +78,7 @@ function PaletteBody({ onClose }) {
           art: <Jersey number={p.jerseyNumber ?? p.number} size={28} />, run: () => navigate(`${base}/players?player=${encodeURIComponent(p.id)}`) })
       }
       for (const t of cachedList(qc, auctionId, 'teams')) {
-        out.push({ id: `t-${t.id}`, group: 'Teams', label: t.name, hint: t.shortName || 'Team', icon: 'shield',
+        out.push({ id: `t-${t.id}`, group: 'Teams', label: t.name, hint: t.shortCode || 'Team', icon: 'shield',
           run: () => navigate(`${base}/teams/${encodeURIComponent(t.id)}`) })
       }
     }

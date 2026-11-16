@@ -125,9 +125,9 @@ export default function Hub() {
       {isAdmin && (
         <section className="qa-card" aria-label="Quick actions">
           <div className="qa">
-            <Link to={`${base}/players`}><i className="icb"><Icon name="upload" size={18} /></i>Import Excel</Link>
-            <Link to={`${base}/players`}><i className="icb"><Icon name="plus" size={18} /></i>Add player</Link>
-            <Link to={`${base}/teams`}><i className="icb"><Icon name="shield" size={18} /></i>Add team</Link>
+            <Link to={`${base}/players?import=1`}><i className="icb"><Icon name="upload" size={18} /></i>Import Excel</Link>
+            <Link to={`${base}/players?new=1`}><i className="icb"><Icon name="plus" size={18} /></i>Add player</Link>
+            <Link to={`${base}/teams?new=1`}><i className="icb"><Icon name="shield" size={18} /></i>Add team</Link>
             <Link to={`${base}/members`}><i className="icb"><Icon name="users" size={18} /></i>Admins</Link>
           </div>
         </section>
@@ -141,7 +141,7 @@ export default function Hub() {
           <EmptyState
             title="No teams yet"
             body="Teams and their purses show up here."
-            action={isAdmin && <Link to={`${base}/teams`} className="btn volt"><span className="btn-label">Add a team</span></Link>}
+            action={isAdmin && <Link to={`${base}/teams?new=1`} className="btn volt"><span className="btn-label">Add a team</span></Link>}
           />
         )}
       </section>

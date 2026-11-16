@@ -13,3 +13,7 @@ export const ROLE_TONE = { admin: 'warn', owner: 'ok', viewer: 'muted' }
 export const auctionKey = (id) => ['auctions', id]
 export const hubKey = (id) => ['auctions', id, 'hub']
 export const membersKey = (id) => ['auctions', id, 'members']
+
+// Players and teams lists live under these prefixes; the command palette reads them.
+export const playersKey = (id) => ['auctions', id, 'players']
+export const teamsKey = (id) => ['auctions', id, 'teams']

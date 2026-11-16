@@ -1,0 +1,69 @@
+/* Teams (10): cards, detail, sheet. */
+.tl-page,.td-page{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3);align-content:start;min-width:0}
+.tl-head{display:flex;align-items:center;gap:var(--s3)}
+.tl-head .card-h{flex:none}
+.tl-add{margin-left:auto}
+.tl-grid{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3);grid-template-columns:minmax(0,1fr)}
+.tcard{display:grid;gap:var(--s3);padding:var(--s3) var(--s4);color:inherit;text-decoration:none;transition:border-color .2s;min-width:0}
+a.tcard:hover,a.tcard:focus-visible{border-color:var(--c,var(--volt))}
+.tc-top{display:flex;align-items:center;gap:var(--s3);min-width:0}
+.tc-top>div{flex:1;min-width:0;display:grid;gap:3px}
+.tc-top strong{font:800 19px/1 var(--f-disp);text-transform:var(--disp-tt);letter-spacing:.03em}
+.tc-top small{color:var(--dim);font-size:11px}
+.tc-sq{font-size:15px;font-weight:700;flex:none}
+.tc-sq small{color:var(--faint);font-size:11px}
+.crest{flex:none;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:color-mix(in srgb,var(--c) 22%,transparent);border:2px solid var(--c);
+  color:var(--c);font-family:var(--f-disp);font-weight:800;letter-spacing:.04em}
+.crest img{width:100%;height:100%;object-fit:cover}
+.purse{display:grid;gap:5px}
+.purse .pl{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;color:var(--dim)}
+.purse .pl .money{font-size:13px}
+.bar{height:6px;border-radius:3px;background:var(--line2);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;border-radius:3px;background:var(--c,var(--led));transform-origin:left;transition:transform .5s}
+.slots{display:flex;gap:5px}
+.slots span{flex:1;min-width:0;text-align:center;padding:5px 0;border-radius:6px;background:rgba(var(--deep-rgb),.6);font:600 9px/1.25 var(--f-ui);letter-spacing:.04em;color:var(--faint)}
+.slots span b{display:block;font:700 13px/1.1 var(--f-num);color:var(--ink)}
+.slots span.warn{outline:1px solid rgba(255,159,61,.45)}
+.slots span.warn b{color:var(--dh)}
+
+/* swatches */
+.swatches{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.swatch{width:44px;height:44px;border-radius:50%;border:2px solid transparent;background:var(--c);box-shadow:inset 0 0 0 3px var(--sky2);transition:transform .15s}
+.swatch.on{border-color:var(--ink);transform:scale(1.05)}
+
+/* detail */
+.td-head{display:flex;align-items:center;gap:var(--s3);padding:var(--s4);flex-wrap:wrap;border-color:var(--c)}
+.td-id{flex:1;min-width:0;display:grid;gap:4px}
+.td-id h2{font-size:clamp(26px,6vw,38px)}
+.td-actions{display:flex;gap:var(--s2);flex-wrap:wrap}
+.td-grid{display:grid;gap:var(--s3);grid-template-columns:minmax(0,1fr);align-items:start}
+.td-sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3);margin:0}
+.td-sum dt{font:600 11px/1 var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+.td-sum dd{margin:0;font-size:16px;font-weight:700}
+.td-owners{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3)}
+.td-owners li{display:flex;align-items:center;gap:var(--s3);min-width:0}
+.td-on{min-width:0;display:grid}
+.td-on small{color:var(--dim);font-size:11px}
+.td-group{display:grid;gap:var(--s1)}
+.td-group h4{display:flex;gap:var(--s2);margin:0;padding-top:var(--s2)}
+.td-group ul{list-style:none;margin:0;padding:0}
+.td-p{display:flex;align-items:center;gap:var(--s3);min-height:48px;color:inherit;text-decoration:none;border-bottom:1px solid var(--line);min-width:0}
+.td-p>.ellipsis{flex:1;font-size:14px}
+.td-p .money{font-size:13px;flex:none}
+.os{color:var(--dh);font-weight:700;font-size:10px}
+
+@media (min-width:600px){
+  .tl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:1024px){
+  .td-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);grid-template-areas:"p s" "o s"}
+  .td-grid>:nth-child(1){grid-area:p}
+  .td-grid>:nth-child(2){grid-area:o}
+  .td-grid>.td-squad{grid-area:s}
+}
+@media (min-width:1280px){
+  .tl-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (min-width:1600px){
+  .tl-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}

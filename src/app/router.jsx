@@ -20,11 +20,13 @@ const AppShell = lazy(() => import('./shells/AppShell'))
 const Home = lazy(() => import('../features/lobby/Home'))
 const JoinByCode = lazy(() => import('../features/lobby/JoinByCode'))
 const CreateAuction = lazy(() => import('../features/lobby/CreateAuction'))
-const Placeholder = lazy(() => import('./shells/Placeholder'))
 const WorkspaceLayout = lazy(() => import('../features/workspace/WorkspaceLayout'))
 const Hub = lazy(() => import('../features/workspace/Hub'))
 const Members = lazy(() => import('../features/workspace/Members'))
 const Settings = lazy(() => import('../features/workspace/Settings'))
+const PlayerList = lazy(() => import('../features/players/PlayerList'))
+const TeamList = lazy(() => import('../features/teams/TeamList'))
+const TeamDetail = lazy(() => import('../features/teams/TeamDetail'))
 
 // Dev-only UI kit; the DEV conditional drops it (and its chunk) from production builds.
 const Kit = import.meta.env.DEV ? lazy(() => import('../dev/Kit')) : null
@@ -81,9 +83,9 @@ const routes = [
                     element: <WorkspaceLayout />,
                     children: [
                       { index: true, element: <Hub /> },
-                      { path: 'players', element: <Placeholder title="Players" /> },
-                      { path: 'teams', element: <Placeholder title="Teams" /> },
-                      { path: 'teams/:teamId', element: <Placeholder title="Team" /> },
+                      { path: 'players', element: <PlayerList /> },
+                      { path: 'teams', element: <TeamList /> },
+                      { path: 'teams/:teamId', element: <TeamDetail /> },
                       { path: 'members', element: <Members /> },
                       { path: 'settings', element: <Settings /> },
                     ],
