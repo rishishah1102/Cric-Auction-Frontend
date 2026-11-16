@@ -142,17 +142,17 @@ export async function api(path, { method = 'GET', body, query, signal, auth = tr
 
   if (res.status === 401 && auth) {
     const err = toError(res, text)
-    if (err.code === 'TOKEN_EXPIRED') {
-      // If the token changed since we sent the request, someone already refreshed.
-      if (getSession()?.accessToken === usedToken) {
-        try {
-          await refresh()
-        } catch (e) {
-          throw FATAL_REFRESH.has(e.status) ? err : e
-        }
+    // Any 401 on an authenticated call is retried through a refresh (expired,
+    // rotated-secret or revoked tokens all end in a clean sign-out if refresh fails).
+    // If the token changed since we sent the request, someone already refreshed.
+    if (getSession()?.accessToken === usedToken) {
+      try {
+        await refresh()
+      } catch (e) {
+        throw FATAL_REFRESH.has(e.status) ? err : e
       }
-      ;({ res, text } = await doFetch(path, opts))
     }
+    ;({ res, text } = await doFetch(path, opts))
   }
 
   if (!res.ok) throw toError(res, text)
