@@ -137,3 +137,9 @@ textarea.field-input{padding:12px 14px;resize:vertical;line-height:1.4}
 
 /* icons */
 .ic{flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* image field */
+.image-field{display:grid;gap:var(--s2);min-width:0}
+.img-row{display:flex;align-items:center;gap:var(--s3)}
+.img-thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;border:1px solid var(--line2);flex:none}
+.img-thumb.blank{display:grid;place-items:center;color:var(--faint);background:rgba(var(--deep-rgb),.6)}
