@@ -1,0 +1,65 @@
+/* Atmosphere layers: decoration only, behind content, never interactive.
+   #root becomes a stacking context so z-index:-1 layers stay above the body background. */
+#root{isolation:isolate}
+
+.atmo-layer{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
+
+/* sky */
+.sky{background:var(--sky-grad)}
+.sky::before{content:"";position:absolute;inset:0;background:var(--sky-tint)}
+.sky-haze{position:absolute;left:-20%;right:-20%;top:-10%;height:55%;
+  background:radial-gradient(closest-side,rgba(var(--flood-rgb),.10),transparent);opacity:.8;animation:breathe 8s ease-in-out infinite}
+.sky-dust{position:absolute;inset:0;opacity:.5;
+  background-image:radial-gradient(1px 1px at 12% 18%,rgba(var(--flood-rgb),.8) 50%,transparent 51%),
+    radial-gradient(1px 1px at 78% 12%,rgba(var(--flood-rgb),.7) 50%,transparent 51%),
+    radial-gradient(1px 1px at 44% 30%,rgba(var(--flood-rgb),.6) 50%,transparent 51%),
+    radial-gradient(1px 1px at 90% 38%,rgba(var(--flood-rgb),.6) 50%,transparent 51%),
+    radial-gradient(1px 1px at 24% 46%,rgba(var(--flood-rgb),.5) 50%,transparent 51%);
+  animation:breathe 6s ease-in-out infinite}
+.sky:not(.night) .sky-haze,.sky:not(.night) .sky-dust{display:none}
+
+/* towers + beams */
+.tower{position:absolute;top:22px;width:50px;height:130px}
+.tower.l{left:-8px;rotate:-14deg}
+.tower.r{right:-8px;rotate:14deg}
+.tower i{position:absolute;top:0;left:4px;width:42px;height:24px;border-radius:3px;
+  background:repeating-linear-gradient(90deg,var(--flood) 0 5px,#bfb68c 5px 7px),#bfb68c;
+  -webkit-mask:repeating-linear-gradient(0deg,#000 0 5px,transparent 5px 7px);mask:repeating-linear-gradient(0deg,#000 0 5px,transparent 5px 7px);
+  animation:tower-flick .55s steps(1) var(--on-delay,0s) backwards}
+.tower::before{content:"";position:absolute;top:-30px;left:-40px;width:130px;height:90px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(var(--flood-rgb),.75),rgba(var(--flood-rgb),0));
+  animation:tower-flick .55s steps(1) var(--on-delay,0s) backwards}
+.tower::after{content:"";position:absolute;top:24px;left:23px;width:3px;height:120px;background:linear-gradient(#3b4f58,#0b161c)}
+.tower.r{--on-delay:.55s}
+@keyframes tower-flick{0%{opacity:.1}15%{opacity:1}30%{opacity:.2}45%{opacity:1}60%{opacity:.4}75%,100%{opacity:1}}
+
+/* static tilt lives in transform; the sway animates the individual rotate property on top */
+.beam{position:absolute;top:10px;width:clamp(220px,30vw,560px);height:max(560px,115vh);transform-origin:50% 0;mix-blend-mode:screen;
+  background:linear-gradient(180deg,rgba(var(--flood-rgb),.30),rgba(var(--flood-rgb),.04) 70%,transparent);
+  clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);filter:blur(5px);
+  animation:fadein .6s ease-out 1.1s backwards,beamsway 9s ease-in-out infinite alternate}
+.beam.l{left:calc(clamp(220px,30vw,560px)/-2.2);transform:rotate(-19deg)}
+.beam.r{right:calc(clamp(220px,30vw,560px)/-2.2);transform:rotate(19deg);animation-direction:normal,alternate-reverse}
+
+/* turf */
+.turf-wrap{background:linear-gradient(transparent 55%,rgba(var(--ok-rgb),.06))}
+.turf{position:absolute;left:-30%;right:-30%;bottom:-6%;height:42%;
+  transform:perspective(260px) rotateX(58deg);transform-origin:50% 100%;
+  background:var(--turf-b);-webkit-mask:linear-gradient(transparent,#000 45%);mask:linear-gradient(transparent,#000 45%)}
+.turf.stripes{background:repeating-linear-gradient(90deg,var(--turf-a) 0 26px,var(--turf-b) 26px 52px)}
+.turf::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:58px;translate:-50% 0;
+  background:linear-gradient(rgba(201,178,120,0),rgba(201,178,120,.28));border-inline:1px solid rgba(255,255,255,.18)}
+.turf-glow{position:absolute;left:10%;right:10%;bottom:0;height:22%;
+  background:radial-gradient(closest-side,rgba(var(--ok-rgb),.18),transparent)}
+
+/* ball */
+.cball{position:relative;display:inline-block;flex:none;border-radius:50%;pointer-events:none}
+.cball svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cball.spin .cb-body{animation:spin 9s linear infinite}
+
+/* fx canvas */
+.fx-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;contain:strict}
+
+@media (prefers-reduced-motion:reduce){
+  .tower i,.tower::before,.beam,.sky-haze,.sky-dust,.cball.spin .cb-body{animation:none}
+}
