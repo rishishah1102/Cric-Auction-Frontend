@@ -4,12 +4,11 @@ import { useToast } from '../../components/ui/toast-context'
 import { useShell } from './shell-context'
 
 // < 1024 px: page content plus a bottom dock.
-export default function PhoneShell({ children }) {
+// < 1024 px chrome only; the routed page lives in AppShell's stable <main>.
+export default function PhoneDock() {
   const { openPalette } = useShell()
   const { show } = useToast()
   return (
-    <div className="pshell">
-      <main className="pshell-main">{children}</main>
       <nav className="dock" aria-label="Main">
         <NavLink to="/home" className="dock-i"><Icon name="home" />Home</NavLink>
         <button type="button" className="dock-i" onClick={openPalette}><Icon name="search" />Search</button>
@@ -17,6 +16,5 @@ export default function PhoneShell({ children }) {
         <button type="button" className="dock-i" onClick={() => show({ tone: 'info', title: 'No alerts yet.' })}><Icon name="bell" />Alerts</button>
         <NavLink to="/me" className="dock-i"><Icon name="user" />Me</NavLink>
       </nav>
-    </div>
   )
 }

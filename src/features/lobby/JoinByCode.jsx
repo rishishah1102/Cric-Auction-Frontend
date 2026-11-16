@@ -10,10 +10,12 @@ import './lobby.css'
 // Codes look like WPL-7K3Q9M: a 1-3 char prefix, a dash, 6 Crockford base32 chars.
 const clean = (s) => s.toUpperCase().replace(/[^A-Z0-9-]/g, '').replace(/-{2,}/g, '-').slice(0, 20)
 
-// Pasted or autofilled codes without a dash: the last 6 characters are the suffix.
+// Backend codes: 1-3 char prefix, dash, 6 Crockford base32 chars (no I, L, O, U).
+const CODE_RE = /^[A-Z0-9]{1,3}-[0-9A-HJKMNP-TV-Z]{6}$/
+
+// Undashed input that looks like prefix + 6 chars: the last 6 are the suffix.
 function withDash(s) {
-  if (s.includes('-')) return s
-  return s.length >= 7 && s.length <= 9 ? `${s.slice(0, -6)}-${s.slice(-6)}` : s
+  return !s.includes('-') && s.length >= 7 && s.length <= 9 ? `${s.slice(0, -6)}-${s.slice(-6)}` : s
 }
 
 export default function JoinByCode() {
@@ -34,7 +36,7 @@ export default function JoinByCode() {
 
   const onChange = (e) => {
     const next = clean(e.target.value)
-    // A multi-character jump is a paste or autofill: place the dash for the user.
+    // Only a multi-character jump (paste, autofill) gets the dash placed for it; typing never moves the caret.
     setCode(Math.abs(next.length - code.length) > 1 ? withDash(next) : next)
     if (error) setError('')
   }
@@ -43,10 +45,7 @@ export default function JoinByCode() {
     e.preventDefault()
     const c = withDash(code)
     setCode(c)
-    if (c.replace('-', '').length < 4) {
-      setError('Enter the auction code, for example WPL-7K3Q9M.')
-      return
-    }
+    if (!CODE_RE.test(c)) return
     join.mutate(c)
   }
 
@@ -72,7 +71,7 @@ export default function JoinByCode() {
           className="code-field"
           autoFocus
         />
-        <Button type="submit" size="lg" block loading={join.isPending}>Join auction</Button>
+        <Button type="submit" size="lg" block loading={join.isPending} disabled={!CODE_RE.test(withDash(code))}>Join auction</Button>
       </form>
       <p className="dim join-alt">Running your own? <Link to="/auctions/new" className="text-link">Create an auction</Link></p>
     </section>

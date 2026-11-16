@@ -13,14 +13,14 @@ function RailSoon({ icon, label }) {
 }
 
 // >= 1024 px: left rail with the ball logo, content on the right.
-export default function DesktopShell({ children }) {
+// >= 1024 px chrome only; the routed page lives in AppShell's stable <main>.
+export default function DesktopRail() {
   const { openPalette } = useShell()
   const match = useMatch('/a/:auctionId/*')
   const id = match?.params.auctionId
   const base = id ? `/a/${encodeURIComponent(id)}` : ''
 
   return (
-    <div className="dshell">
       <nav className="rail" aria-label="Main">
         <Link to="/home" className="rail-logo" aria-label="Cric Auction home"><Ball size={36} /></Link>
         {id ? (
@@ -43,7 +43,5 @@ export default function DesktopShell({ children }) {
           <Icon name="search" />Search
         </button>
       </nav>
-      <main className="dshell-main">{children}</main>
-    </div>
   )
 }

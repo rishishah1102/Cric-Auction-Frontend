@@ -4,8 +4,8 @@ import { useMediaQuery } from '../../lib/useMediaQuery'
 import Sky from '../../components/atmosphere/Sky'
 import CommandPalette from '../CommandPalette'
 import RouteFallback from './RouteFallback'
-import PhoneShell from './PhoneShell'
-import DesktopShell from './DesktopShell'
+import PhoneDock from './PhoneShell'
+import DesktopRail from './DesktopShell'
 import { ShellContext } from './shell-context'
 import './shell.css'
 
@@ -25,16 +25,20 @@ export default function AppShell() {
   }, [])
 
   const ctx = useMemo(() => ({ openPalette: () => setPaletteOpen(true) }), [])
-  const Shell = desktop ? DesktopShell : PhoneShell
 
   return (
     <ShellContext.Provider value={ctx}>
       <Sky night />
-      <Shell>
-        <Suspense fallback={<RouteFallback />}>
-          <Outlet />
-        </Suspense>
-      </Shell>
+      {/* Fixed child slots: only the chrome around <main> changes at 1024px, so the routed page stays mounted. */}
+      <div className={desktop ? 'dshell' : 'pshell'}>
+        {desktop ? <DesktopRail /> : null}
+        <main className={desktop ? 'dshell-main' : 'pshell-main'}>
+          <Suspense fallback={<RouteFallback />}>
+            <Outlet />
+          </Suspense>
+        </main>
+        {desktop ? null : <PhoneDock />}
+      </div>
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </ShellContext.Provider>
   )

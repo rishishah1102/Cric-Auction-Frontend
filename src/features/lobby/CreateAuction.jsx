@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
@@ -34,37 +34,36 @@ const DEFAULT_TIERS = [
 const CR_RE = /^\d{1,12}(\.\d{1,2})?$/
 const round2 = (n) => Math.round(n * 100) / 100
 
-// Kept in memory so a breakpoint change (the shell swaps and remounts the page) does not lose the draft.
-let draft = null
-
 function stepOfField(key) {
   if (/^rules\.(increments|bidMode)/.test(key)) return 2
   if (key.startsWith('rules.')) return 1
   return 0
 }
 
+// Accepts a comma as the decimal separator.
 function toCr(s, key, errs) {
-  const t = String(s).trim()
+  const t = String(s).trim().replace(',', '.')
   if (!CR_RE.test(t)) {
     errs[key] = 'Enter an amount in Cr with up to 2 decimals.'
-    return 0
+    return null
   }
   return round2(Number(t))
 }
+
+const purseCopy = (need) => `Purse must cover ${formatCr(need)}: base price × minimum squad.`
 
 export default function CreateAuction() {
   const navigate = useNavigate()
   const qc = useQueryClient()
   const fileRef = useRef(null)
-  const [step, setStep] = useState(() => draft?.step ?? 0)
+  const [step, setStep] = useState(0)
   const [uploading, setUploading] = useState(false)
-  const [errors, setErrors] = useState(() => draft?.errors ?? {})
-  const [f, setF] = useState(() => draft?.f ?? {
+  const [errors, setErrors] = useState({})
+  const [f, setF] = useState({
     name: '', imageUrl: '', kind: 'fantasy', when: '',
     purse: 120, basePrice: 0.2, squadMin: 18, squadMax: 25, overseasMax: 8,
     bidMode: 'owners', tiers: DEFAULT_TIERS,
   })
-  useEffect(() => { draft = { f, step, errors } }, [f, step, errors])
 
   const set = (patch, ...clear) => {
     setF((p) => ({ ...p, ...patch }))
@@ -84,12 +83,14 @@ export default function CreateAuction() {
     mutationFn: (body) => api('/auctions', { method: 'POST', body }),
     meta: { silent: true },
     onSuccess: (a) => {
-      draft = null
       qc.invalidateQueries({ queryKey: MINE_KEY })
       navigate(`/a/${encodeURIComponent(a.id)}`, { replace: true })
     },
     onError: (e) => {
       const flat = e.fieldsFlat()
+      if (/basePrice x squadMin/.test(flat['rules.purse'] || '')) {
+        flat['rules.purse'] = purseCopy(round2(f.basePrice * f.squadMin))
+      }
       const keys = Object.keys(flat)
       if (keys.length) {
         setErrors(flat)
@@ -121,10 +122,24 @@ export default function CreateAuction() {
     const name = f.name.trim()
     if (name.length < 2) errs.name = 'Give your auction a name of at least 2 characters.'
     else if (name.length > 60) errs.name = 'Keep it to 60 characters or fewer.'
-    const increments = f.tiers.map((t, i) => ({
-      upTo: i === f.tiers.length - 1 ? 0 : toCr(t.upTo, `rules.increments[${i}].upTo`, errs),
-      step: toCr(t.step, `rules.increments[${i}].step`, errs),
-    }))
+    let prev = 0
+    const increments = f.tiers.map((t, i) => {
+      const k = `rules.increments[${i}]`
+      const last = i === f.tiers.length - 1
+      const stepV = toCr(t.step, `${k}.step`, errs)
+      if (stepV !== null && stepV <= 0) errs[`${k}.step`] = 'Step must be greater than 0.'
+      let upTo = 0
+      if (!last) {
+        const v = toCr(t.upTo, `${k}.upTo`, errs)
+        if (v !== null) {
+          if (v <= prev) errs[`${k}.upTo`] = 'Must be greater than the previous band.'
+          else prev = v
+          upTo = v
+        }
+      }
+      return { upTo, step: stepV ?? 0 }
+    })
+    if (f.basePrice * f.squadMin > f.purse + 1e-9) errs['rules.purse'] = purseCopy(round2(f.basePrice * f.squadMin))
     let scheduledAt = null
     if (f.when) {
       const d = new Date(f.when)
@@ -145,8 +160,9 @@ export default function CreateAuction() {
   const next = () => {
     const { errs } = build()
     const mine = Object.fromEntries(Object.entries(errs).filter(([k]) => stepOfField(k) === step))
-    if (Object.keys(mine).length) { setErrors(mine); return }
-    setErrors({})
+    // Keep errors that belong to other steps; replace this step's.
+    setErrors((e) => ({ ...Object.fromEntries(Object.entries(e).filter(([k]) => k !== 'form' && stepOfField(k) !== step)), ...mine }))
+    if (Object.keys(mine).length) return
     setStep((s) => s + 1)
   }
 
@@ -162,7 +178,7 @@ export default function CreateAuction() {
     create.mutate(body)
   }
 
-  const err = (k) => errors[k]
+  const err = (k) => (stepOfField(k) === step ? errors[k] : undefined)
   const addTier = () => {
     const tiers = f.tiers.slice()
     const prev = Number(tiers[tiers.length - 2]?.upTo) || 0
@@ -170,7 +186,7 @@ export default function CreateAuction() {
     set({ tiers })
   }
   const removeTier = (i) => set({ tiers: f.tiers.filter((_, j) => j !== i) })
-  const incErrs = Object.entries(errors).filter(([k]) => k.startsWith('rules.increments'))
+  const incErrs = Object.keys(errors).filter((k) => k.startsWith('rules.increments') && errors[k])
 
   return (
     <section className="lobby-page narrow wiz">
@@ -180,6 +196,7 @@ export default function CreateAuction() {
       </div>
       <h1 className="h-display wz-title scrim">{STEPS[step]}</h1>
 
+      <form className="wz-form" noValidate onSubmit={(e) => { e.preventDefault(); if (step < 3) next(); else submit() }}>
       {errors.form && <p className="field-msg err wz-form-err" role="alert">{errors.form}</p>}
 
       {step === 0 && (
@@ -291,12 +308,13 @@ export default function CreateAuction() {
 
       <div className="wz-foot">
         {step > 0
-          ? <Button variant="ghost" onClick={() => { setErrors({}); setStep(step - 1) }}>Back</Button>
-          : <Button variant="ghost" onClick={() => { draft = null; navigate(-1) }}>Cancel</Button>}
+          ? <Button variant="ghost" onClick={() => setStep(step - 1)}>Back</Button>
+          : <Button variant="ghost" onClick={() => navigate(-1)}>Cancel</Button>}
         {step < 3
-          ? <Button onClick={next}>Next</Button>
-          : <Button loading={create.isPending} onClick={submit}>Create auction</Button>}
+          ? <Button type="submit">Next</Button>
+          : <Button type="submit" loading={create.isPending}>Create auction</Button>}
       </div>
+      </form>
     </section>
   )
 }
