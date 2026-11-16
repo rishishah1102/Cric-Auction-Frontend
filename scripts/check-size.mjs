@@ -48,6 +48,9 @@ const hasSplash = Boolean(manifest[SPLASH])
 let firstScreen = new Set(entrySet)
 if (hasSplash) {
   for (const k of staticClosure(SPLASH)) firstScreen.add(k)
+} else if (existsSync(SPLASH)) {
+  console.error(`${SPLASH} exists but is missing from the manifest; is it imported by a route?`)
+  process.exit(1)
 } else {
   console.log(`Note: ${SPLASH} not in manifest; budgeting entry chunk alone.\n`)
 }

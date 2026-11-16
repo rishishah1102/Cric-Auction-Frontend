@@ -41,5 +41,6 @@ Budgets (gzip, fonts excluded): entry chunk plus first-screen route <= 90 KB; an
 ## Hosting
 
 `firebase.json` serves `dist/` as a SPA with immutable caching for `/assets/**` and a Content-Security-Policy.
+Firebase matches header `source` against the requested URL (not the rewrite target), so `no-cache` is applied to `**` (covers `/` and deep links served via the SPA rewrite). The `/assets/**` immutable block comes after it and wins for `Cache-Control` because later matching blocks override earlier ones; keep that order.
 Replace the placeholder API origin `https://api.example.com` in the CSP `connect-src` with your real API origin
 (the origin of `VITE_API_URL`) before deploying. `public/_redirects` provides the same SPA fallback for Netlify-style hosts.
