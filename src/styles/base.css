@@ -3,7 +3,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--sky)}
 body{margin:0;min-height:100dvh;background:var(--page-bg) fixed;background-color:var(--sky);color:var(--ink);
   font-family:var(--f-ui);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;
   padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
-#root{min-height:100dvh}
+#root{min-height:100dvh;isolation:isolate}
 img,svg,video,canvas{display:block;max-width:100%}
 input,button,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}

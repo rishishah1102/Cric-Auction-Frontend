@@ -1,9 +1,12 @@
-import { StrictMode } from 'react'
+import { StrictMode, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles/fonts.css'
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/motion.css'
+
+// Temporary atmosphere demo, dev only (removed in a later task)
+const AtmosphereDemo = import.meta.env.DEV ? lazy(() => import('./dev/AtmosphereDemo')) : null
 
 // Temporary token sample (removed in Task 5)
 const hello = (
@@ -24,6 +27,6 @@ const hello = (
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {hello}
+    {AtmosphereDemo ? <Suspense fallback={null}><AtmosphereDemo /></Suspense> : hello}
   </StrictMode>,
 )
