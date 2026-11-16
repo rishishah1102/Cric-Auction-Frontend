@@ -5,6 +5,7 @@ import { ToastContext } from './toast-context'
 
 const TTL = 5000
 const MAX = 4
+const TONES = { error: 'error', ok: 'ok', warn: 'warn', info: 'info', success: 'ok', warning: 'warn' }
 
 export default function ToastProvider({ children }) {
   const [items, setItems] = useState([])
@@ -19,7 +20,13 @@ export default function ToastProvider({ children }) {
 
   const show = useCallback(({ tone = 'info', title, body, requestId }) => {
     const id = ++seq.current
-    setItems((l) => [...l.slice(-(MAX - 1)), { id, tone, title, body, requestId }])
+    setItems((l) => {
+      l.slice(0, Math.max(0, l.length - (MAX - 1))).forEach((t) => {
+        clearTimeout(timers.current.get(t.id))
+        timers.current.delete(t.id)
+      })
+      return [...l.slice(-(MAX - 1)), { id, tone: TONES[tone] || 'info', title, body, requestId }]
+    })
     timers.current.set(id, setTimeout(() => dismiss(id), TTL))
     return id
   }, [dismiss])
@@ -27,7 +34,7 @@ export default function ToastProvider({ children }) {
   useEffect(() => {
     const on = (e) => {
       const d = e.detail || {}
-      show({ tone: d.type === 'error' ? 'error' : d.type || 'info', title: d.message, requestId: d.requestId })
+      show({ tone: d.type || 'info', title: d.message, requestId: d.requestId })
     }
     const pending = timers.current
     window.addEventListener('cric:toast', on)

@@ -6,9 +6,11 @@ import '../../components/ui/ui.css'
 export default function RouteError() {
   const err = useRouteError()
   const navigate = useNavigate()
-  const error = err && typeof err === 'object' && 'code' in err
-    ? err
-    : { code: err?.status === 404 ? 'NOT_FOUND' : 'UNKNOWN', message: err?.statusText || err?.message || 'Something went wrong' }
+  let error
+  if (err && typeof err === 'object' && 'code' in err) error = err
+  else if (err?.status === 403) error = { code: 'FORBIDDEN', message: '' }
+  else if (err?.status === 404) error = { code: 'NOT_FOUND' }
+  else error = { code: 'UNKNOWN', message: import.meta.env.DEV ? (err?.statusText || err?.message || '') : 'Please try again in a moment.' }
   return (
     <ErrorScreen>
       <ErrorState error={error} onRetry={() => navigate(0)}>

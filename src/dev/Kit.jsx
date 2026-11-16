@@ -42,6 +42,8 @@ export default function Kit() {
   const toast = useToast()
   const [seg, setSeg] = useState('live')
   const [open, setOpen] = useState(false)
+  const [inner, setInner] = useState(false)
+  const [gone, setGone] = useState(false)
   const [otp, setOtp] = useState('')
   const [chips, setChips] = useState(['bat'])
   const [step, setStep] = useState(1.25)
@@ -95,9 +97,13 @@ export default function Kit() {
               <div className="stack">
                 <Field label="Team name" placeholder="Thunder XI" />
                 <Field label="Email" type="email" placeholder="you@club.com" />
+                <Button variant="ghost" onClick={() => setInner(true)}>Open nested</Button>
                 <div className="row"><Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button><Button onClick={() => setOpen(false)}>Save</Button></div>
               </div>
             </Sheet>
+            <Sheet open={inner} onClose={() => setInner(false)} title="Nested"><p>Inner sheet</p><Button onClick={() => setInner(false)}>Done</Button></Sheet>
+            {!gone && <Button variant="ghost" onClick={() => setGone(true)}>Open (opener unmounts)</Button>}
+            <Sheet open={gone} onClose={() => setGone(false)} title="Orphan"><p>Opener removed</p></Sheet>
           </Section>
 
           <Section title="Fields">

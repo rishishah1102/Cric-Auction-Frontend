@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/refs -- the hold timer ref is only read inside event handlers, never during render */
 import './ui.css'
 import { useEffect, useRef, useState } from 'react'
 
@@ -29,22 +30,27 @@ export default function Button({
 
   const cls = `btn ${variant} ${size}${block ? ' block' : ''}${hold ? ' hold' : ''}${holding ? ' holding' : ''}${loading ? ' loading' : ''} ${className}`.trim()
 
+  if (off && holding) setHolding(false)
+  useEffect(() => { if (off) { clearTimeout(timer.current); timer.current = 0 } }, [off])
+
+  // consumer handlers run first, then hold handlers
+  const both = (name, fn) => (e) => { rest[name]?.(e); fn(e) }
   const holdProps = hold ? {
-    onPointerDown: (e) => { if (e.button === 0 || e.pointerType !== 'mouse') start(e) },
-    onPointerUp: cancel,
-    onPointerLeave: cancel,
-    onPointerCancel: cancel,
-    onContextMenu: (e) => e.preventDefault(),
-    onKeyDown: (e) => {
+    onPointerDown: both('onPointerDown', (e) => { if (e.button === 0 || e.pointerType !== 'mouse') start(e) }),
+    onPointerUp: both('onPointerUp', cancel),
+    onPointerLeave: both('onPointerLeave', cancel),
+    onPointerCancel: both('onPointerCancel', cancel),
+    onContextMenu: both('onContextMenu', (e) => e.preventDefault()),
+    onKeyDown: both('onKeyDown', (e) => {
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault()
         if (!e.repeat) start(e)
       }
-    },
-    onKeyUp: (e) => {
+    }),
+    onKeyUp: both('onKeyUp', (e) => {
       if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); cancel() }
-    },
-    onBlur: cancel,
+    }),
+    onBlur: both('onBlur', cancel),
     onClick: (e) => e.preventDefault(),
   } : { onClick }
 

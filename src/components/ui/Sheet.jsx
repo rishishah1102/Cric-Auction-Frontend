@@ -4,6 +4,28 @@ import { createPortal } from 'react-dom'
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
 
+// Module-level stack of open sheets: page lock happens once (0 -> 1), released once (1 -> 0).
+const stack = []
+let snapshot = null
+
+function lock() {
+  const body = document.body
+  snapshot = { overflow: body.style.overflow, pr: body.style.paddingRight }
+  const sbw = window.innerWidth - document.documentElement.clientWidth
+  document.getElementById('root')?.setAttribute('inert', '')
+  body.style.overflow = 'hidden'
+  if (sbw > 0) body.style.paddingRight = `calc(env(safe-area-inset-right,0px) + ${sbw}px)`
+}
+
+function unlock() {
+  document.getElementById('root')?.removeAttribute('inert')
+  if (snapshot) {
+    document.body.style.overflow = snapshot.overflow
+    document.body.style.paddingRight = snapshot.pr
+    snapshot = null
+  }
+}
+
 export default function Sheet({ open, onClose, title, children }) {
   const titleId = useId()
   const panel = useRef(null)
@@ -15,23 +37,28 @@ export default function Sheet({ open, onClose, title, children }) {
   useEffect(() => {
     if (!open) return undefined
     const prevFocus = document.activeElement
-    const root = document.getElementById('root')
-    root?.setAttribute('inert', '')
-
-    const body = document.body
-    const prev = { overflow: body.style.overflow, pr: body.style.paddingRight }
-    const sbw = window.innerWidth - document.documentElement.clientWidth
-    body.style.overflow = 'hidden'
-    if (sbw > 0) body.style.paddingRight = `calc(env(safe-area-inset-right,0px) + ${sbw}px)`
+    const entry = { backdrop: panel.current?.parentElement, panel: panel.current }
+    const below = stack[stack.length - 1]
+    if (below) below.backdrop?.setAttribute('inert', '')
+    else lock()
+    stack.push(entry)
 
     const first = panel.current?.querySelector('[data-autofocus]') || panel.current?.querySelector(FOCUSABLE)
     ;(first || panel.current)?.focus()
 
     return () => {
-      root?.removeAttribute('inert')
-      body.style.overflow = prev.overflow
-      body.style.paddingRight = prev.pr
-      if (prevFocus && prevFocus.isConnected) prevFocus.focus()
+      stack.splice(stack.indexOf(entry), 1)
+      const top = stack[stack.length - 1]
+      if (top) top.backdrop?.removeAttribute('inert')
+      else unlock()
+      if (prevFocus && prevFocus.isConnected && prevFocus !== document.body) {
+        prevFocus.focus()
+      } else if (top) {
+        top.panel?.focus()
+      } else {
+        const root = document.getElementById('root')
+        if (root) { root.setAttribute('tabindex', '-1'); root.focus({ preventScroll: true }) }
+      }
     }
   }, [open])
 

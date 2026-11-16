@@ -5,7 +5,8 @@ export default function Segmented({ options, value, onChange, label }) {
   const name = useId()
   const refs = useRef([])
   const n = options.length
-  const idx = Math.max(0, options.findIndex((o) => o.value === value))
+  const found = options.findIndex((o) => o.value === value)
+  const idx = Math.max(0, found)
 
   const move = (to) => {
     const i = (to + n) % n
@@ -20,7 +21,7 @@ export default function Segmented({ options, value, onChange, label }) {
   }
 
   return (
-    <div className="seg" role="radiogroup" aria-label={label} style={{ '--n': n, '--i': idx }}>
+    <div className="seg" role="radiogroup" aria-label={label} style={{ '--n': n, '--i': idx }} data-empty={found < 0 || undefined}>
       <span className="ind" aria-hidden="true" />
       {options.map((o, i) => (
         <button
@@ -29,9 +30,9 @@ export default function Segmented({ options, value, onChange, label }) {
           type="button"
           role="radio"
           name={name}
-          aria-checked={i === idx}
+          aria-checked={found >= 0 && i === found}
           tabIndex={i === idx ? 0 : -1}
-          className={i === idx ? 'on' : ''}
+          className={found >= 0 && i === found ? 'on' : ''}
           onClick={() => onChange(o.value)}
           onKeyDown={onKeyDown}
         >

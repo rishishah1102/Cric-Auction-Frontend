@@ -5,6 +5,7 @@ import './styles/tokens.css'
 import './styles/base.css'
 import './styles/motion.css'
 import ToastProvider from './components/ui/ToastProvider'
+import './lib/visibility'
 
 // Dev-only /_kit showcase; dropped from production builds by the DEV conditional.
 // The router arrives in Task 6, which replaces this file's render.
