@@ -25,8 +25,13 @@ const hello = (
   </main>
 )
 
+const DevApiDemo = import.meta.env.DEV ? lazy(() => import('./dev/ApiDemo.jsx')) : null
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {AtmosphereDemo ? <Suspense fallback={null}><AtmosphereDemo /></Suspense> : hello}
+    {/* dev demos: #api shows the API demo, otherwise the atmosphere demo (both removed in Task 5) */}
+    {DevApiDemo && location.hash === '#api'
+      ? <Suspense fallback={null}><DevApiDemo /></Suspense>
+      : AtmosphereDemo ? <Suspense fallback={null}><AtmosphereDemo /></Suspense> : hello}
   </StrictMode>,
 )
