@@ -17,6 +17,9 @@ const VerifyOtp = lazy(() => import('../features/auth/VerifyOtp'))
 const EditCard = lazy(() => import('../features/profile/EditCard'))
 const PlayerCard = lazy(() => import('../features/profile/PlayerCard'))
 const AppShell = lazy(() => import('./shells/AppShell'))
+const Home = lazy(() => import('../features/lobby/Home'))
+const JoinByCode = lazy(() => import('../features/lobby/JoinByCode'))
+const CreateAuction = lazy(() => import('../features/lobby/CreateAuction'))
 const Placeholder = lazy(() => import('./shells/Placeholder'))
 const WorkspaceLayout = lazy(() => import('../features/workspace/WorkspaceLayout'))
 
@@ -66,10 +69,10 @@ const routes = [
               {
                 element: <AppShell />,
                 children: [
-                  { path: '/home', element: <Placeholder title="Home" pullSearch /> },
+                  { path: '/home', element: <Home /> },
                   { path: '/me', element: <PlayerCard /> },
-                  { path: '/join', element: <Placeholder title="Join an auction" /> },
-                  { path: '/auctions/new', element: <Placeholder title="New auction" /> },
+                  { path: '/join', element: <JoinByCode /> },
+                  { path: '/auctions/new', element: <CreateAuction /> },
                   {
                     path: '/a/:auctionId',
                     element: <WorkspaceLayout />,
