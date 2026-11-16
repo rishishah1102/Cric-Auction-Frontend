@@ -16,6 +16,10 @@ export function usePullToSearch(enabled) {
 
   useEffect(() => {
     if (!enabled) return undefined
+    // Stop the browser's own pull-to-refresh/bounce from fighting the gesture.
+    const root = document.documentElement
+    const prevOverscroll = root.style.overscrollBehaviorY
+    root.style.overscrollBehaviorY = 'contain'
     let startY = null
     let fired = false
     const onStart = (e) => {
@@ -35,6 +39,7 @@ export function usePullToSearch(enabled) {
     window.addEventListener('touchend', onEnd, { passive: true })
     window.addEventListener('touchcancel', onEnd, { passive: true })
     return () => {
+      root.style.overscrollBehaviorY = prevOverscroll
       window.removeEventListener('touchstart', onStart)
       window.removeEventListener('touchmove', onMove)
       window.removeEventListener('touchend', onEnd)

@@ -45,11 +45,11 @@ export default function AuthProvider({ children }) {
     qc.setQueryData(ME_KEY, result.user)
   }, [qc])
 
-  const signOut = useCallback(async () => {
+  const signOut = useCallback(() => {
     const s = getSession()
     if (s?.refreshToken) {
-      // Best effort: the server revokes the refresh session; failures don't block sign-out.
-      await api('/auth/logout', { method: 'POST', body: { refreshToken: s.refreshToken }, auth: false }).catch(() => {})
+      // Best effort, in the background: a sleeping server must not delay sign-out.
+      api('/auth/logout', { method: 'POST', body: { refreshToken: s.refreshToken }, auth: false }).catch(() => {})
     }
     setSignedOut(true)
     clearSession()

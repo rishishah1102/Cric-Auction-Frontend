@@ -23,7 +23,7 @@
 .pc-shine.go{animation:shine 1s ease-out .3s}
 .pc-art{grid-row:1 / span 3;width:84px;height:92px;display:grid;place-items:center}
 .pc-art img{width:84px;height:92px;object-fit:cover;border-radius:12px;border:2px solid var(--volt)}
-.pc-art .jersey b{font-size:20px;top:40%}
+.pc-art .jersey b{top:48%}
 .pc-role{align-self:end;color:var(--volt);font:700 12px/1 var(--f-ui);letter-spacing:.1em;text-transform:uppercase}
 .pc-name{font:800 30px/1.05 var(--f-disp);text-transform:var(--disp-tt);font-style:var(--disp-fs)}
 .pc-stats{align-self:start;display:flex;flex-wrap:wrap;gap:4px var(--s4);font-size:12px;color:var(--dim)}

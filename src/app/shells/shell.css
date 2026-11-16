@@ -36,6 +36,8 @@
   background:rgba(var(--deep-rgb),.7);border:1px solid var(--line2);color:var(--faint);font-size:14px;text-align:left}
 .search-hint kbd{margin-left:auto;font:600 11px/1 var(--f-ui);padding:4px 6px;border-radius:5px;border:1px solid var(--line2);color:var(--dim)}
 .pull-hint{color:var(--faint);font-size:12px}
+/* the shortcut only means something with a keyboard on the desktop shell */
+@media (max-width:1023px),(pointer:coarse){.search-hint kbd{display:none}}
 @media (min-width:1024px){
   .page{padding:var(--s7) var(--s7)}
   .pull-hint{display:none}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Sky from '../../components/atmosphere/Sky'
 import Towers from '../../components/atmosphere/Towers'
 import Turf from '../../components/atmosphere/Turf'
@@ -55,6 +55,16 @@ export default function Splash() {
   const [status, setStatus] = useState('waiting') // waiting | up | down
   const [slow, setSlow] = useState(false)
   const [run, setRun] = useState(0)
+  const [leaving, setLeaving] = useState(false)
+  const leavingRef = useRef(false)
+
+  // Ignore extra taps while the router chunk loads after the first one.
+  const enter = () => {
+    if (leavingRef.current) return
+    leavingRef.current = true
+    setLeaving(true)
+    go(getSession() ? '/home' : '/signin')
+  }
 
   // Wake the server (free tiers sleep); give up after a minute.
   useEffect(() => {
@@ -108,7 +118,7 @@ export default function Splash() {
             <p className="sp-tag">Build your squad. Bid live. Win the season.</p>
           </div>
           <div className="sp-low">
-            <Button size="lg" block onClick={() => go(getSession() ? '/home' : '/signin')}>Enter the stadium</Button>
+            <Button size="lg" block loading={leaving} onClick={enter}>Enter the stadium</Button>
             <span className="sp-foot" aria-live="polite">
               {slow && status === 'waiting' ? 'Warming up the ground…' : 'Sign in with email. No password.'}
             </span>

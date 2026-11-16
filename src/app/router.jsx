@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { Outlet, RouterProvider, createBrowserRouter, useNavigate } from 'react-router'
 import Providers from './providers'
 import { setNavigator } from './nav'
@@ -6,6 +6,7 @@ import RouteError from './errors/RouteError'
 import NotFound from './errors/NotFound'
 import Offline from './errors/Offline'
 import RouteFallback from './shells/RouteFallback'
+import Sky from '../components/atmosphere/Sky'
 import AuthProvider from '../features/auth/AuthProvider'
 import { RequireOnboarded, RequireSession } from '../features/auth/guards'
 import { ApiError } from '../lib/api'
@@ -40,7 +41,7 @@ function Root() {
   return (
     <AuthProvider>
       <Offline />
-      <Suspense fallback={<RouteFallback />}>
+      <Suspense fallback={<><Sky night={false} /><RouteFallback /></>}>
         <Outlet />
       </Suspense>
     </AuthProvider>
@@ -93,12 +94,16 @@ const routes = [
   },
 ]
 
+// One router per page. Created lazily (first App render) so it reads the URL
+// the splash may have just pushed; a module singleton survives StrictMode's
+// double render without leaking a second history listener.
+let router = null
+const getRouter = () => (router ??= createBrowserRouter(routes))
+
 export default function App() {
-  // Created on mount so it reads the URL the splash may have just pushed.
-  const [router] = useState(() => createBrowserRouter(routes))
   return (
     <Providers>
-      <RouterProvider router={router} />
+      <RouterProvider router={getRouter()} />
     </Providers>
   )
 }

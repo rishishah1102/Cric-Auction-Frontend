@@ -26,7 +26,7 @@
 .brand{display:flex;align-items:center;gap:var(--s2);font:800 16px/1 var(--f-disp);letter-spacing:.12em;text-transform:var(--disp-tt);font-style:var(--disp-fs);
   padding-top:var(--s2)}
 /* phones: keep top-left/right text clear of the tower lamps */
-@media (max-width:599px){.brand{padding-left:var(--s7)}.verify .top-bar{padding-right:var(--s7)}}
+@media (max-width:599px){.brand{padding-left:var(--s7)}.verify .top-bar{padding-inline:var(--s7)}}
 .si-mid{margin-top:auto;display:grid;gap:var(--s3);padding-top:var(--s7)}
 .si-mid .sub{margin:0 0 var(--s2)}
 .or{display:flex;align-items:center;gap:var(--s3);color:var(--faint);font-size:12px;letter-spacing:.12em;text-transform:uppercase}

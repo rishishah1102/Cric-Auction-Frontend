@@ -131,6 +131,11 @@ function PaletteBody({ onClose }) {
   }
 
   const optId = (i) => `${uid}-opt-${i}`
+  const sections = []
+  results.forEach((it, i) => {
+    if (it.first) sections.push({ group: it.group, items: [] })
+    sections[sections.length - 1].items.push({ it, i })
+  })
 
   return (
     <div className="cmd">
@@ -155,27 +160,30 @@ function PaletteBody({ onClose }) {
         <kbd>Esc</kbd>
       </label>
       <div ref={listRef} id={`${uid}-list`} role="listbox" aria-label="Results" className="cmd-list">
-        {results.map((it, i) => (
-          <div key={it.id} role="presentation">
-            {it.first && <div className="cmd-grp" role="presentation">{it.group}</div>}
-            <div
-              id={optId(i)}
-              role="option"
-              aria-selected={i === current}
-              className={`cmd-row${i === current ? ' hl' : ''}`}
-              onMouseMove={() => { if (i !== current) setActive(i) }}
-              onClick={() => pick(it)}
-            >
-              {it.art || <span className="cmd-ic"><Icon name={it.icon} size={16} /></span>}
-              <div>
-                <strong><Marked text={it.label} hits={it.hits} /></strong>
-                {it.hint && <small>{it.hint}</small>}
+        {sections.map(({ group, items: rows }) => (
+          <div key={group} role="group" aria-label={group}>
+            <div className="cmd-grp" aria-hidden="true">{group}</div>
+            {rows.map(({ it, i }) => (
+              <div
+                key={it.id}
+                id={optId(i)}
+                role="option"
+                aria-selected={i === current}
+                className={`cmd-row${i === current ? ' hl' : ''}`}
+                onMouseMove={() => { if (i !== current) setActive(i) }}
+                onClick={() => pick(it)}
+              >
+                {it.art || <span className="cmd-ic"><Icon name={it.icon} size={16} /></span>}
+                <div>
+                  <strong><Marked text={it.label} hits={it.hits} /></strong>
+                  {it.hint && <small>{it.hint}</small>}
+                </div>
               </div>
-            </div>
+            ))}
           </div>
         ))}
-        {!results.length && <p className="cmd-empty">No matches for “{query.trim()}”.</p>}
       </div>
+      {!results.length && <p className="cmd-empty" role="status">No matches for “{query.trim()}”.</p>}
     </div>
   )
 }
