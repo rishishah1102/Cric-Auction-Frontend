@@ -4,7 +4,7 @@ import './atmosphere.css'
 // Dev-only counters so hidden-tab behaviour can be checked from the console.
 const dbg = import.meta.env.DEV ? (window.__fx = { frames: 0, running: 0 }) : null
 
-const DEFAULT_DURATION = { fireworks: 4200, flash: Infinity }
+const DEFAULT_DURATION = { fireworks: 4200, flash: 1200 }
 
 export default function FxCanvas({ kind = 'fireworks', play = true, onDone, duration }) {
   const ref = useRef(null)
@@ -69,7 +69,7 @@ export default function FxCanvas({ kind = 'fireworks', play = true, onDone, dura
       t++
       g.clearRect(0, 0, w, h)
       if (kind === 'fireworks') {
-        if (now - started < limit - 1500 && t % 55 === 1) burst()
+        if (now - started <= Math.max(0, limit - 1500) && t % 55 === 1) burst()
         for (const f of sparks) {
           f.x += f.vx; f.y += f.vy; f.vy += 0.03; f.vx *= 0.985; f.l -= 0.012
           g.globalAlpha = Math.max(0, f.l); g.fillStyle = f.c

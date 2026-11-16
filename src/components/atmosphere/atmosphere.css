@@ -1,6 +1,5 @@
 /* Atmosphere layers: decoration only, behind content, never interactive.
-   #root becomes a stacking context so z-index:-1 layers stay above the body background. */
-#root{isolation:isolate}
+   #root is a stacking context (base.css) so z-index:-1 layers stay above the body background. */
 
 .atmo-layer{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
 
@@ -34,7 +33,7 @@
 @keyframes tower-flick{0%{opacity:.1}15%{opacity:1}30%{opacity:.2}45%{opacity:1}60%{opacity:.4}75%,100%{opacity:1}}
 
 /* static tilt lives in transform; the sway animates the individual rotate property on top */
-.beam{position:absolute;top:10px;width:clamp(220px,30vw,560px);height:max(560px,115vh);transform-origin:50% 0;mix-blend-mode:screen;
+.beam{position:absolute;top:10px;width:clamp(220px,30vw,560px);height:max(560px,115vh);transform-origin:50% 0;
   background:linear-gradient(180deg,rgba(var(--flood-rgb),.30),rgba(var(--flood-rgb),.04) 70%,transparent);
   clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);filter:blur(5px);
   animation:fadein .6s ease-out 1.1s backwards,beamsway 9s ease-in-out infinite alternate}
