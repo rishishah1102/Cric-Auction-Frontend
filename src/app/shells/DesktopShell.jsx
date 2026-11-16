@@ -28,6 +28,7 @@ export default function DesktopRail() {
             <RailLink to={base} end icon="home" label="Hub" />
             <RailLink to={`${base}/players`} icon="list" label="Players" />
             <RailLink to={`${base}/teams`} icon="shield" label="Teams" />
+            <RailLink to={`${base}/members`} icon="users" label="Members" />
             <RailSoon icon="file" label="Rules" />
             <RailSoon icon="bolt" label="Live" />
             <RailSoon icon="chart" label="Points" />

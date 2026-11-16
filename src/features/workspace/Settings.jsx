@@ -1,0 +1,202 @@
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { api } from '../../lib/api'
+import { toLocalInput } from '../../lib/format'
+import Button from '../../components/ui/Button'
+import ErrorState from '../../components/ui/ErrorState'
+import Field from '../../components/ui/Field'
+import ImageField from '../../components/ui/ImageField'
+import Sheet from '../../components/ui/Sheet'
+import { useToast } from '../../components/ui/toast-context'
+import { BiddingFields, BudgetFields } from '../rules/RulesFields'
+import { buildRules, friendlyRuleErrors, rulesToForm } from '../rules/rules-model'
+import { MINE_KEY } from '../lobby/useMyAuctions'
+import { auctionKey, useAuction } from './workspace-context'
+
+const ruleKey = (f) => JSON.stringify([f.purse, f.basePrice, f.squadMin, f.squadMax, f.overseasMax, f.bidMode, f.tiers.map((t) => [String(t.upTo).trim(), String(t.step).trim()])])
+
+// The form edits a snapshot taken when it mounts: that snapshot's version is
+// what the save sends, so a change made elsewhere meanwhile is caught as CONFLICT.
+function SettingsForm({ snap, onReload }) {
+  const qc = useQueryClient()
+  const navigate = useNavigate()
+  const { show } = useToast()
+  const id = encodeURIComponent(snap.id)
+  const locked = Boolean(snap.wentLiveAt)
+  const [base] = useState(() => ({ ...rulesToForm(snap.rules), name: snap.name, imageUrl: snap.imageUrl || '', when: toLocalInput(snap.scheduledAt) }))
+  const [f, setF] = useState(base)
+  const [errors, setErrors] = useState({})
+  const [delOpen, setDelOpen] = useState(false)
+  const [delErr, setDelErr] = useState('')
+
+  const set = (patch, ...clear) => {
+    setF((p) => ({ ...p, ...patch }))
+    setErrors((e) => {
+      const keys = clear.length ? clear : Object.keys(patch)
+      if (!keys.some((k) => e[k]) && !e.form) return e
+      const n = { ...e }
+      delete n.form
+      keys.forEach((k) => delete n[k])
+      return n
+    })
+  }
+  const err = (k) => errors[k]
+
+  const rulesDirty = ruleKey(f) !== ruleKey(base)
+  const dirty = rulesDirty || f.name !== base.name || f.imageUrl !== base.imageUrl || (f.when !== base.when && f.when !== '')
+
+  const save = useMutation({
+    mutationFn: (body) => api(`/auctions/${id}`, { method: 'PATCH', body }),
+    meta: { silent: true },
+    onSuccess: (a) => {
+      qc.setQueryData(auctionKey(snap.id), a)
+      qc.invalidateQueries({ queryKey: auctionKey(snap.id), exact: false })
+      qc.invalidateQueries({ queryKey: MINE_KEY })
+      show({ tone: 'ok', title: 'Settings saved.' })
+      onReload()
+    },
+    onError: async (e) => {
+      if (e.code === 'CONFLICT') {
+        show({ tone: 'warn', title: 'Someone else changed this. Reloaded.' })
+        await onReload(true)
+        return
+      }
+      if (e.code === 'RULES_LOCKED') {
+        await onReload(true)
+        setErrors({ form: e.message })
+        return
+      }
+      const flat = friendlyRuleErrors(e.fieldsFlat(), f)
+      setErrors(Object.keys(flat).length ? flat : { form: e.message })
+    },
+  })
+
+  const submit = (e) => {
+    e.preventDefault()
+    const errs = {}
+    const body = { version: snap.version }
+    const name = f.name.trim()
+    if (name !== base.name) {
+      if (name.length < 2) errs.name = 'Give your auction a name of at least 2 characters.'
+      else if (name.length > 60) errs.name = 'Keep it to 60 characters or fewer.'
+      else body.name = name
+    }
+    if (f.imageUrl !== base.imageUrl) body.imageUrl = f.imageUrl
+    if (f.when && f.when !== base.when) {
+      const d = new Date(f.when)
+      if (Number.isNaN(d.getTime())) errs.scheduledAt = 'Pick a valid date and time.'
+      else body.scheduledAt = d.toISOString()
+    }
+    if (rulesDirty) {
+      const rules = buildRules(f, errs)
+      if (!Object.keys(errs).some((k) => k.startsWith('rules.'))) body.rules = rules
+    }
+    setErrors(errs)
+    if (Object.keys(errs).length) return
+    save.mutate(body)
+  }
+
+  const del = useMutation({
+    mutationFn: () => api(`/auctions/${id}`, { method: 'DELETE' }),
+    meta: { silent: true },
+    onSuccess: () => {
+      qc.removeQueries({ queryKey: auctionKey(snap.id) })
+      qc.invalidateQueries({ queryKey: MINE_KEY })
+      show({ tone: 'ok', title: `${snap.name} deleted.` })
+      navigate('/home', { replace: true })
+    },
+    onError: (e) => setDelErr(e.message),
+  })
+
+  const noop = () => undefined
+  return (
+    <>
+      <form className="ws-settings" noValidate onSubmit={submit}>
+        {errors.form && <p className="field-msg err ws-banner" role="alert">{errors.form}</p>}
+        <div className="ws-col">
+        <section className="ws-block">
+          <h2 className="card-h">Basics</h2>
+          <Field label="Auction name" value={f.name} maxLength={60} onChange={(e) => set({ name: e.target.value })} error={err('name')} />
+          <ImageField label="Cover image" value={f.imageUrl} onChange={(imageUrl) => set({ imageUrl })} error={err('imageUrl')} />
+          <Field label="Date and time" type="datetime-local" value={f.when} onChange={(e) => set({ when: e.target.value }, 'scheduledAt', 'when')} error={err('scheduledAt')}
+            hint={base.when ? 'A date can be changed but not cleared.' : undefined} />
+        </section>
+
+        </div>
+        <div className="ws-col">
+        <section className="ws-block">
+          <h2 className="card-h">Budget and squad</h2>
+          {locked && <p className="ws-note" role="status">Rules are locked once the auction has gone live. You can still change the name, cover image and date.</p>}
+          <BudgetFields f={f} set={locked ? noop : set} err={err} disabled={locked} />
+        </section>
+
+        </div>
+        <div className="ws-col">
+        <section className="ws-block">
+          <h2 className="card-h">Bidding</h2>
+          <BiddingFields f={f} set={locked ? noop : set} err={err} errors={errors} disabled={locked} />
+        </section>
+        </div>
+
+        <div className="ws-save">
+          <Button type="submit" disabled={!dirty} loading={save.isPending}>Save changes</Button>
+          {!dirty && <span className="mini">No changes yet.</span>}
+        </div>
+      </form>
+
+      <section className="glass ws-danger" aria-labelledby="ws-del-h">
+        <div>
+          <h2 id="ws-del-h" className="card-h">Delete auction</h2>
+          <p className="mini">
+            {snap.status === 'draft'
+              ? 'Removes the auction, its teams, players and members for good.'
+              : 'Only draft auctions can be deleted.'}
+          </p>
+        </div>
+        <Button variant="danger" disabled={snap.status !== 'draft'} onClick={() => { setDelErr(''); setDelOpen(true) }}>Delete</Button>
+      </section>
+
+      <Sheet open={delOpen} onClose={() => setDelOpen(false)} title="Delete this auction?">
+        <div className="ws-form">
+          <p>
+            <b>{snap.name}</b> and everything in it will be deleted. This cannot be undone.
+          </p>
+          {delErr && <p className="field-msg err" role="alert">{delErr}</p>}
+          <div className="ws-form-foot">
+            <Button variant="ghost" data-autofocus onClick={() => setDelOpen(false)}>Keep it</Button>
+            <Button variant="danger" loading={del.isPending} onClick={() => del.mutate()}>Delete</Button>
+          </div>
+        </div>
+      </Sheet>
+    </>
+  )
+}
+
+export default function Settings() {
+  const { auction, isAdmin, base } = useAuction()
+  const qc = useQueryClient()
+  const [epoch, setEpoch] = useState(0)
+
+  if (!isAdmin) {
+    return (
+      <section className="ws-page">
+        <ErrorState error={{ code: 'FORBIDDEN', message: 'Only auction admins can change settings.' }}>
+          <Link to={base} className="btn ghost">Back to hub</Link>
+        </ErrorState>
+      </section>
+    )
+  }
+
+  // refetch: pull the server copy first so the remounted form starts from it.
+  const reload = async (refetch = false) => {
+    if (refetch) await qc.refetchQueries({ queryKey: auctionKey(auction.id), exact: true })
+    setEpoch((n) => n + 1)
+  }
+  const snap = qc.getQueryData(auctionKey(auction.id)) || auction
+  return (
+    <section className="ws-page ws-settings-page">
+      <SettingsForm key={epoch} snap={snap} onReload={reload} />
+    </section>
+  )
+}

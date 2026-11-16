@@ -32,3 +32,26 @@ export function initials(name) {
   const b = parts.length > 1 ? parts[parts.length - 1][0] : ''
   return (a + b).toUpperCase()
 }
+
+// "just now", "5 min ago", "2 hr ago", "3 days ago", then a short date.
+export function formatRelative(d, now = Date.now()) {
+  const dt = toDate(d)
+  if (!dt) return ''
+  const sec = Math.round((now - dt.getTime()) / 1000)
+  if (sec < 45) return 'just now'
+  const min = Math.round(sec / 60)
+  if (min < 60) return `${min} min ago`
+  const hr = Math.round(min / 60)
+  if (hr < 24) return `${hr} hr ago`
+  const day = Math.round(hr / 24)
+  if (day < 7) return `${day} ${day === 1 ? 'day' : 'days'} ago`
+  return formatDate(dt)
+}
+
+// Value for <input type="datetime-local"> in the viewer's time zone.
+export function toLocalInput(d) {
+  const dt = toDate(d)
+  if (!dt) return ''
+  const p = (n) => String(n).padStart(2, '0')
+  return `${dt.getFullYear()}-${p(dt.getMonth() + 1)}-${p(dt.getDate())}T${p(dt.getHours())}:${p(dt.getMinutes())}`
+}

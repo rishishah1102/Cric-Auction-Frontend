@@ -22,6 +22,9 @@ const JoinByCode = lazy(() => import('../features/lobby/JoinByCode'))
 const CreateAuction = lazy(() => import('../features/lobby/CreateAuction'))
 const Placeholder = lazy(() => import('./shells/Placeholder'))
 const WorkspaceLayout = lazy(() => import('../features/workspace/WorkspaceLayout'))
+const Hub = lazy(() => import('../features/workspace/Hub'))
+const Members = lazy(() => import('../features/workspace/Members'))
+const Settings = lazy(() => import('../features/workspace/Settings'))
 
 // Dev-only UI kit; the DEV conditional drops it (and its chunk) from production builds.
 const Kit = import.meta.env.DEV ? lazy(() => import('../dev/Kit')) : null
@@ -77,12 +80,12 @@ const routes = [
                     path: '/a/:auctionId',
                     element: <WorkspaceLayout />,
                     children: [
-                      { index: true, element: <Placeholder title="Hub" /> },
+                      { index: true, element: <Hub /> },
                       { path: 'players', element: <Placeholder title="Players" /> },
                       { path: 'teams', element: <Placeholder title="Teams" /> },
                       { path: 'teams/:teamId', element: <Placeholder title="Team" /> },
-                      { path: 'members', element: <Placeholder title="Members" /> },
-                      { path: 'settings', element: <Placeholder title="Settings" /> },
+                      { path: 'members', element: <Members /> },
+                      { path: 'settings', element: <Settings /> },
                     ],
                   },
                 ],
