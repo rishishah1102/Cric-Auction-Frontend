@@ -11,7 +11,8 @@
 .rule-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
 .rule-row .step-val{font-size:18px}
 .rule-row .stepper{gap:var(--s1)}
-.rule-row .step-btn{width:40px;flex:none}
+.rule-row .step-btn{width:44px;flex:none}
+@media (max-width:359px){.rule-row .rule{padding-inline:var(--s2)}.rule-row .stepper{gap:2px}}
 .tiers{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3)}
 .tier{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:var(--s2);align-items:start}
 .tier .field-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

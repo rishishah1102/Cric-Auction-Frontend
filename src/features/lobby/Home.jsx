@@ -103,7 +103,7 @@ export default function Home() {
           <small className="label">{greeting()}</small>
           <h1 className="h-display hm-name ellipsis">{first || 'Welcome'}</h1>
         </div>
-        <Link to="/me" aria-label="My card"><Avatar name={user?.name} src={user?.photoUrl} size={40} /></Link>
+        <Link to="/me" aria-label="My card" className="hm-me"><Avatar name={user?.name} src={user?.photoUrl} size={40} /></Link>
       </header>
 
       <div className="hm-actions">

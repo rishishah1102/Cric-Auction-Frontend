@@ -20,6 +20,7 @@
 .hub-grid{display:grid;gap:var(--s3);grid-template-columns:minmax(0,1fr);grid-template-areas:"cd" "rd" "qa" "pu" "act";min-width:0}
 .hub-grid.no-qa{grid-template-areas:"cd" "rd" "pu" "act"}
 .card{padding:var(--s4);display:grid;gap:var(--s3);align-content:start;min-width:0}
+.card>*{min-width:0}
 .cd-card{grid-area:cd}.rd-card{grid-area:rd}.qa-card{grid-area:qa}.pu-card{grid-area:pu}.act-card{grid-area:act}
 .muted-pill{justify-self:start;display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border-radius:999px;border:1px solid var(--line2);font-size:12px;color:var(--dim)}
 .cd{container-type:inline-size}
@@ -33,15 +34,16 @@
 .check .wt{background:rgba(255,159,61,.15);color:var(--dh)}
 .check>div{flex:1;min-width:0;overflow-wrap:anywhere}
 .check small{display:block;color:var(--dim);font-size:11px}
-.check-link{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s2);color:var(--volt);font-size:13px;font-weight:600;text-decoration:none}
+.check-link{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 var(--s2);color:var(--volt);font-size:13px;font-weight:600;text-decoration:none}
 .qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .qa a{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border-radius:12px;background:var(--glass);border:1px solid var(--line2);font-weight:600;font-size:13px;text-decoration:none;min-width:0}
 .qa a:hover{border-color:var(--volt)}
 .qa .icb{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;color:var(--volt)}
-.purses{display:grid;gap:var(--s4)}
+.purses{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4)}
 .purse-row{display:grid;gap:6px;min-width:0}
+.purse-row>*{min-width:0}
 .pr-top{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3)}
-.pr-name{font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+.pr-name{min-width:0;font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
 .pr-dot{width:10px;height:10px;border-radius:50%;flex:none}
 .pr-bar{height:6px;border-radius:3px;background:var(--line2);overflow:hidden}
 .pr-bar i{display:block;height:100%;width:100%;background:var(--led);transform-origin:left;transition:transform .5s}
