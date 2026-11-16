@@ -1,0 +1,16 @@
+/* Command palette (Ctrl/Cmd+K). Lives inside the shared Sheet. */
+.cmd{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s2)}
+.cmd-in{display:flex;align-items:center;gap:var(--s2);min-height:48px;padding:0 var(--s3);border-radius:12px;background:rgba(var(--deep-rgb),.8);border:1px solid var(--volt);color:var(--dim)}
+.cmd-in input{flex:1;min-width:0;width:100%;height:46px;border:0;background:none;outline:0;font-size:16px;color:var(--ink)}
+.cmd-in input::placeholder{color:var(--faint)}
+.cmd-in kbd{font:600 11px/1 var(--f-ui);padding:4px 6px;border-radius:5px;border:1px solid var(--line2);color:var(--dim)}
+.cmd-list{max-height:min(56dvh,440px);overflow-y:auto;overscroll-behavior:contain;padding-bottom:var(--s2)}
+.cmd-grp{font:600 11px/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:var(--s4) var(--s2) var(--s2)}
+.cmd-row{display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2);border-radius:10px;cursor:pointer;transition:background-color .15s}
+.cmd-row.hl{background:rgba(var(--acc-rgb),.1);box-shadow:inset 2px 0 0 var(--volt)}
+.cmd-row > div{min-width:0;flex:1}
+.cmd-row strong{display:block;font-size:15px;font-weight:600}
+.cmd-row small{display:block;color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmd-row mark{background:none;color:var(--volt)}
+.cmd-ic{width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line2);background:var(--glass);color:var(--volt)}
+.cmd-empty{padding:var(--s5) var(--s2);color:var(--dim);text-align:center}

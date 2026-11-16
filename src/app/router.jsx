@@ -1,0 +1,104 @@
+import { Suspense, lazy, useEffect, useState } from 'react'
+import { Outlet, RouterProvider, createBrowserRouter, useNavigate } from 'react-router'
+import Providers from './providers'
+import { setNavigator } from './nav'
+import RouteError from './errors/RouteError'
+import NotFound from './errors/NotFound'
+import Offline from './errors/Offline'
+import RouteFallback from './shells/RouteFallback'
+import AuthProvider from '../features/auth/AuthProvider'
+import { RequireOnboarded, RequireSession } from '../features/auth/guards'
+import { ApiError } from '../lib/api'
+
+const Splash = lazy(() => import('../features/auth/Splash'))
+const SignIn = lazy(() => import('../features/auth/SignIn'))
+const VerifyOtp = lazy(() => import('../features/auth/VerifyOtp'))
+const EditCard = lazy(() => import('../features/profile/EditCard'))
+const PlayerCard = lazy(() => import('../features/profile/PlayerCard'))
+const AppShell = lazy(() => import('./shells/AppShell'))
+const Placeholder = lazy(() => import('./shells/Placeholder'))
+const WorkspaceLayout = lazy(() => import('../features/workspace/WorkspaceLayout'))
+
+// Dev-only UI kit; the DEV conditional drops it (and its chunk) from production builds.
+const Kit = import.meta.env.DEV ? lazy(() => import('../dev/Kit')) : null
+function KitBoom() {
+  throw new ApiError({ code: 'NETWORK', message: 'x', requestId: 'req_8f3a21' })
+}
+const devRoutes = import.meta.env.DEV
+  ? [{
+      path: '_kit',
+      children: [
+        { index: true, element: <Kit /> },
+        { path: 'boom', element: <KitBoom />, errorElement: <RouteError /> },
+      ],
+    }]
+  : []
+
+function Root() {
+  const navigate = useNavigate()
+  useEffect(() => setNavigator((path, opts) => navigate(path, opts)), [navigate])
+  return (
+    <AuthProvider>
+      <Offline />
+      <Suspense fallback={<RouteFallback />}>
+        <Outlet />
+      </Suspense>
+    </AuthProvider>
+  )
+}
+
+const routes = [
+  {
+    element: <Root />,
+    errorElement: <RouteError />,
+    children: [
+      { path: '/', element: <Splash /> },
+      { path: '/signin', element: <SignIn /> },
+      { path: '/signin/verify', element: <VerifyOtp /> },
+      {
+        element: <RequireSession />,
+        children: [
+          { path: '/onboarding', element: <EditCard /> },
+          {
+            element: <RequireOnboarded />,
+            children: [
+              {
+                element: <AppShell />,
+                children: [
+                  { path: '/home', element: <Placeholder title="Home" pullSearch /> },
+                  { path: '/me', element: <PlayerCard /> },
+                  { path: '/join', element: <Placeholder title="Join an auction" /> },
+                  { path: '/auctions/new', element: <Placeholder title="New auction" /> },
+                  {
+                    path: '/a/:auctionId',
+                    element: <WorkspaceLayout />,
+                    children: [
+                      { index: true, element: <Placeholder title="Hub" /> },
+                      { path: 'players', element: <Placeholder title="Players" /> },
+                      { path: 'teams', element: <Placeholder title="Teams" /> },
+                      { path: 'teams/:teamId', element: <Placeholder title="Team" /> },
+                      { path: 'members', element: <Placeholder title="Members" /> },
+                      { path: 'settings', element: <Placeholder title="Settings" /> },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      ...devRoutes,
+      { path: '*', element: <NotFound /> },
+    ],
+  },
+]
+
+export default function App() {
+  // Created on mount so it reads the URL the splash may have just pushed.
+  const [router] = useState(() => createBrowserRouter(routes))
+  return (
+    <Providers>
+      <RouterProvider router={router} />
+    </Providers>
+  )
+}

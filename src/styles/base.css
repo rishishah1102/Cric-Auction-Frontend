@@ -21,3 +21,17 @@ a{color:inherit}
 .stack{display:flex;flex-direction:column;gap:var(--gap,var(--s4))}
 .row{display:flex;align-items:center;gap:var(--gap,var(--s3))}
 .grid{display:grid;gap:var(--gap,var(--s4))}
+
+/* shared atoms */
+.led{-webkit-mask-image:var(--led-mask);-webkit-mask-size:3px 3px;mask-image:var(--led-mask);mask-size:3px 3px}
+.glow-v{filter:var(--glow-v-f)}
+/* Readable text where it overlaps the left tower lamp glow on phones. */
+.scrim{text-shadow:0 0 6px rgba(var(--deep-rgb),.95),0 0 14px rgba(var(--deep-rgb),.85)}
+.ink{color:var(--ink)}
+.dim{color:var(--dim)}
+.text-link{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--led);font-size:14px;font-weight:600;text-decoration:none}
+.text-link:disabled{opacity:.5;cursor:not-allowed}
+.label{font:600 11px/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.top-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:44px}
+.icb{background:var(--glass);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

@@ -1,6 +1,6 @@
 // Dev-only UI kit showcase (served only when import.meta.env.DEV).
 import { useState } from 'react'
-import { createMemoryRouter, RouterProvider } from 'react-router'
+import { Link } from 'react-router'
 import Sky from '../components/atmosphere/Sky'
 import Towers from '../components/atmosphere/Towers'
 import Turf from '../components/atmosphere/Turf'
@@ -20,14 +20,8 @@ import Stepper from '../components/ui/Stepper'
 import Slider from '../components/ui/Slider'
 import Chip from '../components/ui/Chip'
 import { useToast } from '../components/ui/toast-context'
-import RouteError from '../app/errors/RouteError'
-import NotFound from '../app/errors/NotFound'
-import Offline from '../app/errors/Offline'
 import { ApiError } from '../lib/api'
 
-function Boom() { throw new ApiError({ code: 'NETWORK', message: 'x', requestId: 'req_8f3a21' }) }
-const routeErrorRouter = () => createMemoryRouter([{ path: '/', element: <Boom />, errorElement: <RouteError /> }])
-const notFoundRouter = () => createMemoryRouter([{ path: '*', element: <NotFound /> }], { initialEntries: ['/nope'] })
 
 function Section({ title, children }) {
   return (
@@ -50,9 +44,6 @@ export default function Kit() {
   const [slide, setSlide] = useState(40)
   const [loading, setLoading] = useState(false)
   const [holds, setHolds] = useState(0)
-  const [router] = useState(() => (location.hash === '#routeerror' ? routeErrorRouter() : location.hash === '#notfound' ? notFoundRouter() : null))
-
-  if (router) return <RouterProvider router={router} />
 
   const toggle = (c) => setChips((l) => (l.includes(c) ? l.filter((x) => x !== c) : [...l, c]))
   const apiErr = (code, extra) => new ApiError({ code, message: 'Server said no.', ...extra })
@@ -62,7 +53,6 @@ export default function Kit() {
       <Sky night />
       <Towers beams={false} />
       <Turf stripes />
-      <Offline />
       <main style={{ maxWidth: 1100, margin: '0 auto', padding: 'var(--s6) var(--s4) var(--s8)' }} className="stack">
         <h1 className="h-display">UI <em>Kit</em></h1>
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,320px),1fr))', alignItems: 'start' }}>
@@ -162,8 +152,8 @@ export default function Kit() {
               <Button size="sm" variant="ghost" onClick={() => window.dispatchEvent(new CustomEvent('cric:toast', { detail: { type: 'error', message: 'Global mutation failed' } }))}>cric:toast event</Button>
             </div>
             <div className="row" style={{ flexWrap: 'wrap' }}>
-              <a className="btn ghost sm" href="#routeerror" onClick={() => setTimeout(() => location.reload())}>RouteError</a>
-              <a className="btn ghost sm" href="#notfound" onClick={() => setTimeout(() => location.reload())}>NotFound</a>
+              <Link className="btn ghost sm" to="/_kit/boom">RouteError</Link>
+              <Link className="btn ghost sm" to="/_kit/nope">NotFound</Link>
             </div>
           </Section>
         </div>

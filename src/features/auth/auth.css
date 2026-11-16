@@ -1,0 +1,55 @@
+/* Arrival screens: splash (01), sign in (02), code check (03). */
+
+/* splash */
+.splash{min-height:100dvh;width:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:var(--s7) var(--s5) var(--s6)}
+.sp-mid{margin:auto 0;display:grid;justify-items:center;gap:var(--s4);padding-top:var(--s7)}
+.sp-mid h1{margin:0}
+.sp-logo{display:block;font:800 clamp(68px,20vw,112px)/.84 var(--f-disp);color:var(--volt);letter-spacing:.03em;text-transform:var(--disp-tt);font-style:var(--disp-fs)}
+.sp-tag{color:var(--dim);font-size:15px;max-width:240px}
+.sp-low{display:grid;gap:var(--s3);width:100%;margin-top:var(--s7)}
+.sp-foot{color:var(--faint);font-size:13px;min-height:1.55em}
+.sp-mid,.sp-low{animation:sp-in .7s ease-out .6s backwards}
+.sp-low{animation-delay:.85s}
+@keyframes sp-in{from{opacity:0;translate:0 14px}}
+@media (min-width:1024px){.splash{max-width:520px}.sp-tag{font-size:17px;max-width:300px}}
+
+/* shared auth column */
+.auth{position:relative;min-height:100dvh;width:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;padding:var(--s5) var(--s5) var(--s6);overflow:hidden}
+.auth-title{font-size:clamp(40px,11vw,54px)}
+.sub{color:var(--dim);font-size:15px;margin-top:var(--s2);overflow-wrap:anywhere}
+@media (min-width:768px){
+  .auth{justify-content:center;max-width:460px}
+  .auth .si-mid,.auth .vf-mid{margin-top:var(--s6)}
+}
+
+/* sign in */
+.brand{display:flex;align-items:center;gap:var(--s2);font:800 16px/1 var(--f-disp);letter-spacing:.12em;text-transform:var(--disp-tt);font-style:var(--disp-fs);
+  padding-top:var(--s2)}
+/* phones: keep top-left/right text clear of the tower lamps */
+@media (max-width:599px){.brand{padding-left:var(--s7)}.verify .top-bar{padding-right:var(--s7)}}
+.si-mid{margin-top:auto;display:grid;gap:var(--s3);padding-top:var(--s7)}
+.si-mid .sub{margin:0 0 var(--s2)}
+.or{display:flex;align-items:center;gap:var(--s3);color:var(--faint);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line2)}
+.join-code{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);min-height:48px;width:100%;padding:var(--s3) var(--s4);border-radius:12px;border:1px dashed var(--line2);background:transparent;color:var(--dim);font-size:14px;text-align:left}
+.join-code b{font:600 13px/1 var(--f-num);color:var(--ink);letter-spacing:.14em;text-transform:uppercase}
+.join-code.on{border-style:solid;border-color:rgba(var(--ok-rgb),.4);color:var(--led)}
+.join-code.on b{color:var(--led);font:inherit;letter-spacing:0;text-transform:none;font-weight:700}
+
+/* code check */
+.vf-mid{margin-top:var(--s6);display:grid;gap:var(--s3)}
+.vf-mid .otp{margin-top:var(--s4)}
+.vf-mid .sub{margin:0}
+.otp-meta{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);color:var(--dim);font-size:14px}
+.otp-meta b{color:var(--ink)}
+.ok-note{color:var(--led);font-size:13px}
+.verify .otp-boxes span{transition:border-color .2s,background-color .3s,color .3s}
+.verify.done .otp-boxes span{border-color:var(--led);background:rgba(var(--ok-rgb),.12);color:var(--led);text-shadow:0 0 10px rgba(var(--ok-rgb),.7)}
+.verified{margin-top:auto;padding-top:var(--s6);display:grid;justify-items:center;gap:var(--s2);opacity:0;scale:.9;transition:opacity .4s,scale .4s;pointer-events:none}
+.verify.done .verified{opacity:1;scale:1}
+.verified .tick{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:rgba(var(--ok-rgb),.15);border:2px solid var(--led);color:var(--led);box-shadow:0 0 30px rgba(var(--ok-rgb),.45)}
+.verified .tick .ic{stroke-width:3}
+.verified b{font:800 20px/1 var(--f-disp);letter-spacing:.08em;text-transform:var(--disp-tt);font-style:var(--disp-fs)}
+.sweep{position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(var(--ok-rgb),.35) 50%,transparent 65%);translate:-100% 0;pointer-events:none}
+.verify.done .sweep{animation:sweep .9s ease-in-out}
+@media (min-width:768px){.verified{margin-top:var(--s6)}}
