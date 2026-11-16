@@ -53,7 +53,7 @@
 ## File Structure
 
 ```
-index.html, vite.config.js, package.json, .env.example, firebase.json, public/_redirects, public/favicon.svg
+index.html, vite.config.js, package.json, .env.example, public/_headers, public/_redirects, public/favicon.svg
 scripts/check-size.mjs                 gzip budget check over dist/
 src/main.jsx                           mount, providers
 src/app/router.jsx                     route table (lazy)
@@ -77,7 +77,7 @@ src/features/teams/{TeamList,TeamDetail,TeamSheet}.jsx + teams.css + api.js
 
 ### Task 1: Vite scaffold, build budget, hosting config
 
-**Files:** Create `package.json`, `vite.config.js`, `index.html`, `src/main.jsx` (temporary hello screen), `scripts/check-size.mjs`, `firebase.json`, `public/_redirects`, `public/favicon.svg` (red ball). Modify `.env.example`, `README.md`. Delete the old `build/` and `node_modules/` left from `master` (gitignored) before `npm install`.
+**Files:** Create `package.json`, `vite.config.js`, `index.html`, `src/main.jsx` (temporary hello screen), `scripts/check-size.mjs`, `public/_headers`, `public/_redirects`, `public/favicon.svg` (red ball). Modify `.env.example`, `README.md`. Delete the old `build/` and `node_modules/` left from `master` (gitignored) before `npm install`.
 
 **Decisions:**
 - npm scripts:
@@ -91,7 +91,7 @@ src/features/teams/{TeamList,TeamDetail,TeamSheet}.jsx + teams.css + api.js
   - sums the entry chunk plus its static imports and the `src/features/auth/Splash.jsx` chunk with its imports; fails if over 90 KB
   - fails if any other route's total exceeds 150 KB
   - prints a table and exits 1 on any breach
-- `firebase.json`:
+- (superseded: no Firebase; hosting is Cloudflare Pages via `public/_headers` + `public/_redirects`) former `firebase.json`:
   - hosting `public: dist`, SPA rewrite `** → /index.html`
   - headers: `/assets/**` gets `Cache-Control: public, max-age=31536000, immutable`; `/index.html` gets `no-cache`
   - a CSP: `default-src 'self'; connect-src 'self' <api> wss: https://*.livekit.cloud; img-src 'self' https://res.cloudinary.com data:; style-src 'self' 'unsafe-inline'; font-src 'self'`, with a placeholder API origin documented in the README

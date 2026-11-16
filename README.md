@@ -40,7 +40,10 @@ Budgets (gzip, fonts excluded): entry chunk plus first-screen route <= 90 KB; an
 
 ## Hosting
 
-`firebase.json` serves `dist/` as a SPA with immutable caching for `/assets/**` and a Content-Security-Policy.
-Firebase matches header `source` against the requested URL (not the rewrite target), so `no-cache` is applied to `**` (covers `/` and deep links served via the SPA rewrite). The `/assets/**` immutable block comes after it and wins for `Cache-Control` because later matching blocks override earlier ones; keep that order.
-Replace the placeholder API origin `https://api.example.com` in the CSP `connect-src` with your real API origin
-(the origin of `VITE_API_URL`) before deploying. `public/_redirects` provides the same SPA fallback for Netlify-style hosts.
+Static build in `dist/`, deployable to Cloudflare Pages (recommended, free) or Netlify:
+
+- Build command `npm run build`, output directory `dist`.
+- `public/_redirects` sends every route to `index.html` (SPA fallback).
+- `public/_headers` sets a Content-Security-Policy on all paths and immutable caching on `/assets/*` (hashed files). HTML keeps the host default (revalidated on every load), so a deploy is picked up immediately.
+- Replace the placeholder API origin `https://api.example.com` in the CSP `connect-src` with the origin of `VITE_API_URL` before deploying.
+- Set the `VITE_*` variables in the host's build environment.
