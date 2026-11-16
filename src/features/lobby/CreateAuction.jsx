@@ -41,6 +41,9 @@ function stepOfField(key) {
 }
 
 // Accepts a comma as the decimal separator.
+// Summary text for a tier value typed with either decimal separator.
+const crText = (v) => formatCr(typeof v === 'string' ? v.replace(',', '.') : v)
+
 function toCr(s, key, errs) {
   const t = String(s).trim().replace(',', '.')
   if (!CR_RE.test(t)) {
@@ -301,7 +304,7 @@ export default function CreateAuction() {
             <div><dt>Squad</dt><dd className="num">{f.squadMin} to {f.squadMax}</dd></div>
             <div><dt>Overseas cap</dt><dd className="num">{f.overseasMax}</dd></div>
             <div><dt>Bid mode</dt><dd>{MODE_LABEL[f.bidMode]}</dd></div>
-            <div><dt>Increments</dt><dd className="num">{f.tiers.map((t, i) => `${i === f.tiers.length - 1 ? `Above ${formatCr(f.tiers[i - 1]?.upTo || 0)}` : `Up to ${formatCr(t.upTo)}`}: ${formatCr(t.step)}`).join(' · ')}</dd></div>
+            <div><dt>Increments</dt><dd className="num">{f.tiers.map((t, i) => `${i === f.tiers.length - 1 ? `Above ${crText(f.tiers[i - 1]?.upTo || 0)}` : `Up to ${crText(t.upTo)}`}: ${crText(t.step)}`).join(' · ')}</dd></div>
           </dl>
         </div>
       )}
