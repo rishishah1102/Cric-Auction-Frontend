@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { StrictMode, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource/inter/400.css'
 import '@fontsource/saira-condensed/800.css'
@@ -10,8 +10,11 @@ const hello = (
     </main>
 )
 
+const DevApiDemo = import.meta.env.DEV ? lazy(() => import('./dev/ApiDemo.jsx')) : null
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     {hello}
+    {DevApiDemo && <Suspense><DevApiDemo /></Suspense>}
   </StrictMode>,
 )
