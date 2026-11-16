@@ -2,7 +2,7 @@
 
 React app for running cricket auctions: email OTP sign-in, auction workspaces, real-time bidding, in-app video, and season points.
 
-> **Status:** `refactor` branch, fresh rewrite. Folder skeleton only; no code yet. The previous version lives on `master`.
+> **Status:** `refactor` branch, fresh rewrite. Vite scaffold in place. The previous version lives on `master`.
 
 ## Stack
 
@@ -29,6 +29,17 @@ public/
 
 ```bash
 cp .env.example .env   # fill in the values
+npm install
+npm run dev            # dev server
+npm run build          # production build to dist/
+npm run size           # gzip budget check (run after build)
+npm run lint
 ```
 
-Install and run instructions will be added when the Vite app is set up.
+Budgets (gzip, fonts excluded): entry chunk plus first-screen route <= 90 KB; any other route <= 150 KB.
+
+## Hosting
+
+`firebase.json` serves `dist/` as a SPA with immutable caching for `/assets/**` and a Content-Security-Policy.
+Replace the placeholder API origin `https://api.example.com` in the CSP `connect-src` with your real API origin
+(the origin of `VITE_API_URL`) before deploying. `public/_redirects` provides the same SPA fallback for Netlify-style hosts.
