@@ -1,0 +1,23 @@
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--sky)}
+body{margin:0;min-height:100dvh;background:var(--page-bg) fixed;background-color:var(--sky);color:var(--ink);
+  font-family:var(--f-ui);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+#root{min-height:100dvh}
+img,svg,video,canvas{display:block;max-width:100%}
+input,button,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,h4,p{margin:0}
+a{color:inherit}
+::selection{background:rgba(var(--acc-rgb),.35);color:var(--ink)}
+:focus-visible{outline:2px solid var(--volt);outline-offset:2px}
+
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.glass{background:var(--glass);border:1px solid var(--line2);border-radius:var(--r2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.h-display{font:800 36px/.92 var(--f-disp);text-transform:var(--disp-tt);margin:0;letter-spacing:.01em;font-style:var(--disp-fs)}
+.h-display em{font-style:normal;color:var(--volt);text-shadow:0 0 20px rgba(var(--acc-rgb),.55)}
+.eyebrow{font:600 12px/1 var(--f-ui);letter-spacing:.18em;text-transform:uppercase;color:var(--led)}
+.ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.stack{display:flex;flex-direction:column;gap:var(--gap,var(--s4))}
+.row{display:flex;align-items:center;gap:var(--gap,var(--s3))}
+.grid{display:grid;gap:var(--gap,var(--s4))}
