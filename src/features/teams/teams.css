@@ -25,6 +25,8 @@ a.tcard:hover,a.tcard:focus-visible{border-color:var(--c,var(--volt))}
 .slots span b{display:block;font:700 13px/1.1 var(--f-num);color:var(--ink)}
 .slots span.warn{outline:1px solid rgba(255,159,61,.45)}
 .slots span.warn b{color:var(--dh)}
+.tc-sq.warn{color:var(--dh)}
+.td-id .tc-sq{font-size:inherit;font-weight:600}
 
 /* swatches */
 .swatches{display:flex;flex-wrap:wrap;gap:var(--s2)}

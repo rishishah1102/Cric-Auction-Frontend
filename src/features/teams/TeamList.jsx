@@ -14,21 +14,28 @@ import { SLOTS, share } from './teams-model'
 import { useMemberList, useTeams } from './useTeams'
 import './teams.css'
 
+// Squad count against the rules' minimum; short squads are flagged orange.
+export function SquadCount({ squad, rules }) {
+  const short = rules?.squadMin > 0 && squad.count < rules.squadMin
+  return (
+    <span className={`tc-sq num${short ? ' warn' : ''}`}>
+      {squad.count}<small>/{rules?.squadMax ?? '-'}</small>
+      {short && <span className="sr-only"> Squad {squad.count} of minimum {rules.squadMin}, short</span>}
+    </span>
+  )
+}
+
 export function SlotGrid({ squad, overseasMax }) {
   const os = squad.overseas
   const osWarn = overseasMax > 0 && os >= overseasMax
   return (
     <div className="slots" role="list" aria-label="Squad slots">
-      {SLOTS.map(([k, label, min]) => {
-        const low = squad[k] < min
-        return (
-          <span key={k} role="listitem" className={low ? 'warn' : ''} title={low ? `Needs at least ${min}` : undefined}>
-            {label}<b className="num">{squad[k]}</b>
-          </span>
-        )
-      })}
+      {SLOTS.map(([k, label]) => (
+        <span key={k} role="listitem">{label}<b className="num">{squad[k]}</b></span>
+      ))}
       <span role="listitem" className={osWarn ? 'warn' : ''} title={osWarn ? 'Overseas limit reached' : undefined}>
         OS<b className="num">{os}{overseasMax ? `/${overseasMax}` : ''}</b>
+        {osWarn && <span className="sr-only"> Overseas limit reached</span>}
       </span>
     </div>
   )
@@ -44,7 +51,7 @@ function Card({ t, owners, base, rules }) {
             <strong className="ellipsis">{t.name}</strong>
             <small className="ellipsis">{owners.length ? owners.join(' · ') : 'No owner yet'}</small>
           </div>
-          <span className="tc-sq num">{t.squad.count}<small>/{rules?.squadMax ?? '-'}</small></span>
+          <SquadCount squad={t.squad} rules={rules} />
         </div>
         <div className="purse">
           <div className="pl"><span>Purse left</span><Money value={t.purse.left} /></div>

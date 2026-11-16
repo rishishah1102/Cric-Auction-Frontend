@@ -166,10 +166,17 @@ function PlayerForm({ player, onClose, onReload }) {
   )
 }
 
+// Edits the snapshot taken on mount; later refetches of the same player never reset the form.
+function Pinned({ data, onClose, onReload }) {
+  const [snap] = useState(data)
+  return <PlayerForm player={snap} onClose={onClose} onReload={onReload} />
+}
+
 // New player when playerId is missing, otherwise the existing player (fetched fresh for its version).
 export default function PlayerSheet({ playerId, onClose }) {
   const { auction } = useAuction()
   const id = encodeURIComponent(auction.id)
+  const [epoch, setEpoch] = useState(0)
   const q = useQuery({
     queryKey: [...playersKey(auction.id), 'one', playerId],
     queryFn: ({ signal }) => api(`/auctions/${id}/players/${encodeURIComponent(playerId)}`, { signal }),
@@ -182,7 +189,7 @@ export default function PlayerSheet({ playerId, onClose }) {
       {!playerId ? <PlayerForm onClose={onClose} />
         : q.isPending ? <div className="ps-form" aria-busy="true"><Skeleton h={46} r={12} /><Skeleton h={46} r={12} /><Skeleton h={120} r={12} /></div>
         : q.isError ? <ErrorState error={q.error} onRetry={() => q.refetch()} />
-        : <PlayerForm key={q.data.version} player={q.data} onClose={onClose} onReload={() => q.refetch()} />}
+        : <Pinned key={epoch} data={q.data} onClose={onClose} onReload={async () => { await q.refetch(); setEpoch((n) => n + 1) }} />}
     </Sheet>
   )
 }

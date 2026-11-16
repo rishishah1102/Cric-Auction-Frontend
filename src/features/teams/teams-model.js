@@ -12,8 +12,8 @@ export function paletteColors() {
   })
 }
 
-// Squad slots: [key on team.squad, label, minimum to field a balanced side].
-export const SLOTS = [['bat', 'BAT', 3], ['bowl', 'BOWL', 3], ['ar', 'AR', 1], ['wk', 'WK', 1]]
+// Squad slots: [key on team.squad, label]. The rules have no per-role minimums.
+export const SLOTS = [['bat', 'BAT'], ['bowl', 'BOWL'], ['ar', 'AR'], ['wk', 'WK']]
 export const SQUAD_ROLE_ORDER = [['keeper', 'Wicket-keepers'], ['batter', 'Batters'], ['allrounder', 'All-rounders'], ['bowler', 'Bowlers']]
 
 export const share = (t) => (t.purse.total > 0 ? Math.max(0, Math.min(1, t.purse.left / t.purse.total)) : 0)

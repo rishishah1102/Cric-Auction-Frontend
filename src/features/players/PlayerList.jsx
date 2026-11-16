@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { useInfiniteQuery } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 import { api } from '../../lib/api'
 import { formatCr } from '../../lib/format'
 import Button from '../../components/ui/Button'
@@ -52,14 +52,25 @@ export default function PlayerList() {
   const { auction, isAdmin } = useAuction()
   const id = encodeURIComponent(auction.id)
   const [sp, setSp] = useSearchParams()
-  const [search, setSearch] = useState('')
-  const [status, setStatus] = useState('')
-  const [role, setRole] = useState('')
-  const q = useDebounced(search.trim(), 250)
+  // Filters live in the URL (replace, not push) so a reload or shared link keeps them.
+  const status = sp.get('status') || ''
+  const role = sp.get('role') || ''
+  const q = sp.get('q') || ''
+  const [search, setSearch] = useState(q)
+  const typed = useDebounced(search.trim(), 250)
   const teams = useTeams(auction.id)
   const teamById = useMemo(() => new Map((teams.data || []).map((t) => [t.id, t])), [teams.data])
 
+  const setParam = (k, v) => setSp((p) => { const n = new URLSearchParams(p); if (v) n.set(k, v); else n.delete(k); return n }, { replace: true })
+  useEffect(() => {
+    if (typed !== q) setSp((p) => { const n = new URLSearchParams(p); if (typed) n.set('q', typed); else n.delete('q'); return n }, { replace: true })
+    // only the debounced input should write the URL
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [typed])
+  useEffect(() => { window.scrollTo(0, 0) }, [q, status, role])
+
   const list = useInfiniteQuery({
+    placeholderData: keepPreviousData,
     queryKey: [...playersKey(auction.id), { q, status, role }],
     initialPageParam: 0,
     queryFn: ({ pageParam, signal }) =>
@@ -87,7 +98,6 @@ export default function PlayerList() {
   const playerParam = sp.get('player')
   const creating = isAdmin && sp.get('new') === '1'
   const importing = isAdmin && sp.get('import') === '1'
-  const setParam = (k, v) => setSp((p) => { const n = new URLSearchParams(p); if (v) n.set(k, v); else n.delete(k); return n }, { replace: true })
   const closeSheet = (k) => () => setParam(k, '')
 
   const c = auction.counts || {}
@@ -104,14 +114,14 @@ export default function PlayerList() {
           <Icon name="search" size={18} />
           <input
             type="search" value={search} onChange={(e) => setSearch(e.target.value)} maxLength={100}
-            placeholder={`Search ${total} ${total === 1 ? 'player' : 'players'}`} aria-label="Search players" autoComplete="off"
+            placeholder="Search players" aria-label="Search players" autoComplete="off"
           />
         </label>
         {isAdmin && <Button variant="ghost" onClick={() => setParam('import', '1')}><Icon name="upload" size={18} />Import</Button>}
       </div>
-      <Segmented label="Status" options={options} value={status} onChange={setStatus} />
+      <Segmented label="Status" options={options} value={status} onChange={(v) => setParam('status', v)} />
       <div className="pl-chips" role="group" aria-label="Role">
-        {ROLES.map((r) => <Chip key={r.value} on={role === r.value} onClick={() => setRole(role === r.value ? '' : r.value)}>{r.label}</Chip>)}
+        {ROLES.map((r) => <Chip key={r.value} on={role === r.value} onClick={() => setParam('role', role === r.value ? '' : r.value)}>{r.label}</Chip>)}
       </div>
 
       {list.isPending ? (

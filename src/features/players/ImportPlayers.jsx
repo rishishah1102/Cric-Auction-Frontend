@@ -42,7 +42,11 @@ export default function ImportPlayers({ onClose }) {
       show({ tone: 'ok', title: `Imported ${r.inserted} ${r.inserted === 1 ? 'player' : 'players'}.` })
       onClose()
     },
-    onError: (e) => { setResult(null); setError(importMessage(e)) },
+    onError: (e, { f, dryRun }) => {
+      setResult(null)
+      setError(importMessage(e))
+      if (!dryRun && e.code === 'IMPORT_INVALID') run.mutate({ f, dryRun: true }) // refresh the preview
+    },
   })
 
   const pick = (e) => {

@@ -93,10 +93,13 @@ function TeamForm({ team, taken, onClose, onSaved, onReload }) {
 }
 
 // `team` absent means create. `taken` lists colours other teams already use.
+// The form edits the snapshot taken when the sheet opens; a live refetch never resets it.
+// A fresh snapshot comes only from remounting (the parent bumps `key` after a CONFLICT reload).
 export default function TeamSheet({ team, taken = [], onClose, onSaved, onReload }) {
+  const [snap] = useState(team)
   return (
-    <Sheet open onClose={onClose} title={team ? 'Edit team' : 'Add team'}>
-      <TeamForm key={team?.version ?? 'new'} team={team} taken={taken} onClose={onClose} onSaved={onSaved} onReload={onReload} />
+    <Sheet open onClose={onClose} title={snap ? 'Edit team' : 'Add team'}>
+      <TeamForm team={snap} taken={taken} onClose={onClose} onSaved={onSaved} onReload={onReload} />
     </Sheet>
   )
 }

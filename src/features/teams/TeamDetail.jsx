@@ -14,7 +14,7 @@ import Skeleton from '../../components/ui/Skeleton'
 import { useToast } from '../../components/ui/toast-context'
 import { membersKey, teamsKey, useAuction } from '../workspace/workspace-context'
 import Crest from './Crest'
-import { SlotGrid } from './TeamList'
+import { SlotGrid, SquadCount } from './TeamList'
 import TeamSheet from './TeamSheet'
 import { SQUAD_ROLE_ORDER, refreshTeams, share } from './teams-model'
 import './teams.css'
@@ -27,6 +27,7 @@ export default function TeamDetail() {
   const { show } = useToast()
   const id = encodeURIComponent(auction.id)
   const [editing, setEditing] = useState(false)
+  const [epoch, setEpoch] = useState(0)
   const [confirm, setConfirm] = useState(false)
   const [delErr, setDelErr] = useState('')
 
@@ -73,7 +74,7 @@ export default function TeamDetail() {
         <Crest team={t} size={64} />
         <div className="td-id">
           <h2 className="h-display ellipsis" title={t.name}>{t.name}</h2>
-          <span className="mini">{t.shortCode} · {t.squad.count}/{auction.rules?.squadMax ?? '-'} players</span>
+          <span className="mini">{t.shortCode} · players <SquadCount squad={t.squad} rules={auction.rules} /></span>
         </div>
         {isAdmin && (
           <div className="td-actions">
@@ -145,7 +146,7 @@ export default function TeamDetail() {
         </section>
       </div>
 
-      {editing && <TeamSheet team={t} onClose={() => setEditing(false)} onReload={() => q.refetch()} />}
+      {editing && <TeamSheet key={epoch} team={t} onClose={() => setEditing(false)} onReload={async () => { await q.refetch(); setEpoch((n) => n + 1) }} />}
     </section>
   )
 }

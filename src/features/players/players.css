@@ -15,6 +15,7 @@
 .pl-txt small{color:var(--dim);font-size:11px}
 .pl-r{display:grid;gap:4px;justify-items:end;flex:none}
 .pl-r b{font-size:13px}
+.pl-page{padding-bottom:88px}
 .pl-skel{display:grid;gap:var(--s2)}
 .pl-more{min-height:60px}
 .pl-end{text-align:center;padding:var(--s3) 0}
@@ -45,7 +46,8 @@
 .ip-n b{font-size:22px;color:var(--ink);margin-right:4px}
 .ip-n.ok b{color:var(--led)}
 .ip-n.bad b{color:var(--ball)}
-.ip-table{max-height:min(40dvh,320px);overflow:auto;border:1px solid var(--line2);border-radius:12px}
+.ip .ws-form-foot{position:sticky;bottom:0;z-index:1;padding:var(--s2) 0;background:var(--glass2)}
+.ip-table{max-height:min(30dvh,240px);overflow:auto;border:1px solid var(--line2);border-radius:12px}
 .ip-table table{width:100%;border-collapse:collapse;font-size:13px}
 .ip-table th{position:sticky;top:0;text-align:left;padding:8px 10px;background:var(--glass2);font:600 11px/1 var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
 .ip-table td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
@@ -58,6 +60,7 @@
   .pl-list{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (min-width:1024px){
+  .pl-page{padding-bottom:0}
   .fab{bottom:var(--s6);right:var(--s6)}
 }
 @media (min-width:1600px){
