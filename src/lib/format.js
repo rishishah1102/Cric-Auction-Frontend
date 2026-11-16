@@ -1,6 +1,6 @@
 export function formatCr(n) {
-  if (n === null || n === undefined || Number.isNaN(Number(n))) return '—'
-  return '₹' + Number(n).toFixed(2) + ' Cr'
+  if (n === null || n === undefined || n === '' || !Number.isFinite(Number(n))) return '—'
+  return '₹' + (Math.round(Number(n) * 100) / 100).toFixed(2) + ' Cr'
 }
 
 const dateFmt = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })

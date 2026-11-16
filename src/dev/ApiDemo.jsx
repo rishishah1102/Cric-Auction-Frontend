@@ -29,12 +29,20 @@ const scenarios = {
     const r = await Promise.all([1, 2, 3].map(() => attempt(() => api('/me'))))
     return { results: r, session: getSession() }
   },
+  // /slowme replies TOKEN_EXPIRED after the refresh already finished: must retry without a 2nd refresh.
+  async staleToken() {
+    setSession({ accessToken: 'expired-access', refreshToken: 'good-refresh', expiresAt: '2000-01-01T00:00:00Z' })
+    const r = await Promise.all([attempt(() => api('/slowme')), ...[1, 2, 3].map(() => attempt(() => api('/me')))])
+    return { results: r, session: getSession() }
+  },
   async badRefresh() {
     setSession({ accessToken: 'expired-access', refreshToken: 'garbage', expiresAt: '2000-01-01T00:00:00Z' })
-    let event = null
-    window.addEventListener('cric:signed-out', (e) => (event = e.detail), { once: true })
-    const r = await attempt(() => api('/me'))
-    return { result: r, signedOutEvent: event, sessionAfter: getSession() }
+    let events = 0
+    const on = () => events++
+    window.addEventListener('cric:signed-out', on)
+    const r = await Promise.all([1, 2, 3].map(() => attempt(() => api('/me'))))
+    window.removeEventListener('cric:signed-out', on)
+    return { results: r, signedOutEvents: events, sessionAfter: getSession() }
   },
   async network() {
     return { network: await attempt(() => api('/healthz', { auth: false })) }

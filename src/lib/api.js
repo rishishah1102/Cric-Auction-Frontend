@@ -41,7 +41,9 @@ function buildUrl(path, query) {
   return url
 }
 
-async function doFetch(path, { method, body, query, signal, auth }) {
+// Performs one HTTP exchange. The timeout covers the response body too.
+// Returns {res, text}; text is null when the body was not read (raw success).
+async function doFetch(path, { method, body, query, signal, auth, raw }) {
   const headers = { Accept: 'application/json' }
   let payload
   if (body instanceof FormData) payload = body
@@ -66,7 +68,9 @@ async function doFetch(path, { method, body, query, signal, auth }) {
     else signal.addEventListener('abort', onAbort, { once: true })
   }
   try {
-    return await fetch(buildUrl(path, query), { method, headers, body: payload, signal: ctrl.signal })
+    const res = await fetch(buildUrl(path, query), { method, headers, body: payload, signal: ctrl.signal })
+    if (raw && res.ok) return { res, text: null }
+    return { res, text: await res.text() }
   } catch (e) {
     if (timedOut) throw new ApiError({ code: 'TIMEOUT', message: 'The request timed out. Please try again.' })
     if (signal?.aborted) throw e
@@ -77,13 +81,16 @@ async function doFetch(path, { method, body, query, signal, auth }) {
   }
 }
 
-async function toError(res) {
-  let j = null
+function parseJson(text) {
   try {
-    j = await res.json()
+    return JSON.parse(text)
   } catch {
-    /* non-JSON body */
+    return null
   }
+}
+
+function toError(res, text) {
+  const j = text ? parseJson(text) : null
   const e = j?.error || {}
   return new ApiError({
     status: res.status,
@@ -94,52 +101,67 @@ async function toError(res) {
   })
 }
 
+function signOut() {
+  clearSession()
+  window.dispatchEvent(new CustomEvent('cric:signed-out', { detail: { path: location.pathname + location.search } }))
+}
+
+const FATAL_REFRESH = new Set([400, 401, 403])
 let refreshing = null
 
-// Single-flight: concurrent callers share one /auth/refresh request.
+// Single-flight: concurrent callers share one /auth/refresh request, and the
+// signed-out event fires at most once per failed refresh.
 export function refresh() {
   if (refreshing) return refreshing
   refreshing = (async () => {
     const s = getSession()
     if (!s?.refreshToken) throw new ApiError({ status: 401, code: 'UNAUTHENTICATED', message: 'Signed out' })
-    const res = await doFetch('/auth/refresh', { method: 'POST', body: { refreshToken: s.refreshToken }, auth: false })
-    if (!res.ok) throw await toError(res)
-    const { data } = await res.json()
+    const { res, text } = await doFetch('/auth/refresh', { method: 'POST', body: { refreshToken: s.refreshToken }, auth: false })
+    if (!res.ok) {
+      const err = toError(res, text)
+      if (!FATAL_REFRESH.has(res.status)) throw err // 5xx etc.: keep the session
+      const now = getSession()
+      if (now?.refreshToken && now.refreshToken !== s.refreshToken) return now // another tab rotated
+      signOut()
+      throw err
+    }
+    const data = parseJson(text)?.data
+    if (!data?.accessToken || !data?.refreshToken) throw new ApiError({ status: res.status, code: 'BAD_RESPONSE', message: 'Unexpected server response.' })
     setSession({ accessToken: data.accessToken, refreshToken: data.refreshToken, expiresAt: data.expiresAt })
-    return data
+    return getSession()
   })().finally(() => {
     refreshing = null
   })
   return refreshing
 }
 
-function signOut() {
-  clearSession()
-  window.dispatchEvent(new CustomEvent('cric:signed-out', { detail: { path: location.pathname + location.search } }))
-}
-
 export async function api(path, { method = 'GET', body, query, signal, auth = true, raw = false } = {}) {
-  const opts = { method, body, query, signal, auth }
-  let res = await doFetch(path, opts)
+  const opts = { method, body, query, signal, auth, raw }
+  const usedToken = getSession()?.accessToken
+  let { res, text } = await doFetch(path, opts)
 
   if (res.status === 401 && auth) {
-    const err = await toError(res.clone())
+    const err = toError(res, text)
     if (err.code === 'TOKEN_EXPIRED') {
-      try {
-        await refresh()
-      } catch (e) {
-        if (e.code === 'NETWORK' || e.code === 'TIMEOUT') throw e
-        signOut()
-        throw err
+      // If the token changed since we sent the request, someone already refreshed.
+      if (getSession()?.accessToken === usedToken) {
+        try {
+          await refresh()
+        } catch (e) {
+          throw FATAL_REFRESH.has(e.status) ? err : e
+        }
       }
-      res = await doFetch(path, opts)
+      ;({ res, text } = await doFetch(path, opts))
     }
   }
 
-  if (!res.ok) throw await toError(res)
+  if (!res.ok) throw toError(res, text)
   if (raw) return res
   if (res.status === 204) return null
-  const json = await res.json()
-  if (json && typeof json === 'object' && 'next' in json) return { data: json.data, next: json.next }
-  return json && typeof json === 'object' && 'data' in json ? json.data : json
+  const json = text ? parseJson(text) : null
+  if (json === null || typeof json !== 'object') {
+    throw new ApiError({ status: res.status, code: 'BAD_RESPONSE', message: 'Unexpected server response.', requestId: res.headers.get('X-Request-ID') })
+  }
+  if ('next' in json) return { data: json.data, next: json.next }
+  return 'data' in json ? json.data : json
 }

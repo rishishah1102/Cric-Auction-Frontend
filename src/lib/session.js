@@ -1,8 +1,10 @@
 const KEY = 'cric.session'
 const listeners = new Set()
 let memory = null
+let memoryOnly = false // set when localStorage writes fail
 
 function readStorage() {
+  if (memoryOnly) return memory
   try {
     const raw = localStorage.getItem(KEY)
     return raw ? JSON.parse(raw) : null
@@ -26,8 +28,9 @@ export function setSession({ accessToken, refreshToken, expiresAt }) {
   memory = s
   try {
     localStorage.setItem(KEY, JSON.stringify(s))
+    memoryOnly = false
   } catch {
-    /* memory fallback */
+    memoryOnly = true
   }
   emit()
 }
@@ -36,8 +39,9 @@ export function clearSession() {
   memory = null
   try {
     localStorage.removeItem(KEY)
+    memoryOnly = false
   } catch {
-    /* memory fallback */
+    memoryOnly = true
   }
   emit()
 }
