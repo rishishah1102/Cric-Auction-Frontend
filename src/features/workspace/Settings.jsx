@@ -16,9 +16,12 @@ import { auctionKey, useAuction } from './workspace-context'
 
 const ruleKey = (f) => JSON.stringify([f.purse, f.basePrice, f.squadMin, f.squadMax, f.overseasMax, f.bidMode, f.tiers.map((t) => [String(t.upTo).trim(), String(t.step).trim()])])
 
-// The form edits a snapshot taken when it mounts: that snapshot's version is
-// what the save sends, so a change made elsewhere meanwhile is caught as CONFLICT.
-function SettingsForm({ snap, onReload }) {
+// The form edits a snapshot taken when it mounts. Version, locked state and status
+// come from that same snapshot as the field values, so a background refetch can never
+// bump the version under stale values: a change made elsewhere is caught as CONFLICT.
+// The snapshot is only replaced via onReload (after a conflict, or from a save response).
+function SettingsForm({ snap: initial, onReload }) {
+  const [snap] = useState(initial)
   const qc = useQueryClient()
   const navigate = useNavigate()
   const { show } = useToast()
@@ -51,19 +54,19 @@ function SettingsForm({ snap, onReload }) {
     meta: { silent: true },
     onSuccess: (a) => {
       qc.setQueryData(auctionKey(snap.id), a)
-      qc.invalidateQueries({ queryKey: auctionKey(snap.id), exact: false })
+      qc.invalidateQueries({ queryKey: auctionKey(snap.id) })
       qc.invalidateQueries({ queryKey: MINE_KEY })
       show({ tone: 'ok', title: 'Settings saved.' })
-      onReload()
+      onReload(a) // re-seed the form from the server's response
     },
     onError: async (e) => {
       if (e.code === 'CONFLICT') {
         show({ tone: 'warn', title: 'Someone else changed this. Reloaded.' })
-        await onReload(true)
+        await onReload()
         return
       }
       if (e.code === 'RULES_LOCKED') {
-        await onReload(true)
+        await onReload()
         setErrors({ form: e.message })
         return
       }
@@ -88,10 +91,9 @@ function SettingsForm({ snap, onReload }) {
       if (Number.isNaN(d.getTime())) errs.scheduledAt = 'Pick a valid date and time.'
       else body.scheduledAt = d.toISOString()
     }
-    if (rulesDirty) {
-      const rules = buildRules(f, errs)
-      if (!Object.keys(errs).some((k) => k.startsWith('rules.'))) body.rules = rules
-    }
+    // buildRules reports its problems into errs; any error stops the save below,
+    // so the rules only ever reach the request when they are valid.
+    if (rulesDirty) body.rules = buildRules(f, errs)
     setErrors(errs)
     if (Object.keys(errs).length) return
     save.mutate(body)
@@ -114,7 +116,7 @@ function SettingsForm({ snap, onReload }) {
     <>
       <form className="ws-settings" noValidate onSubmit={submit}>
         {errors.form && <p className="field-msg err ws-banner" role="alert">{errors.form}</p>}
-        <div className="ws-col">
+        <div className="ws-col ws-col-basics">
         <section className="ws-block">
           <h2 className="card-h">Basics</h2>
           <Field label="Auction name" value={f.name} maxLength={60} onChange={(e) => set({ name: e.target.value })} error={err('name')} />
@@ -124,7 +126,7 @@ function SettingsForm({ snap, onReload }) {
         </section>
 
         </div>
-        <div className="ws-col">
+        <div className="ws-col ws-col-budget">
         <section className="ws-block">
           <h2 className="card-h">Budget and squad</h2>
           {locked && <p className="ws-note" role="status">Rules are locked once the auction has gone live. You can still change the name, cover image and date.</p>}
@@ -132,7 +134,7 @@ function SettingsForm({ snap, onReload }) {
         </section>
 
         </div>
-        <div className="ws-col">
+        <div className="ws-col ws-col-bidding">
         <section className="ws-block">
           <h2 className="card-h">Bidding</h2>
           <BiddingFields f={f} set={locked ? noop : set} err={err} errors={errors} disabled={locked} />
@@ -176,6 +178,8 @@ function SettingsForm({ snap, onReload }) {
 export default function Settings() {
   const { auction, isAdmin, base } = useAuction()
   const qc = useQueryClient()
+  // The server copy the form is seeded from; replaced only by reload().
+  const [seed, setSeed] = useState(auction)
   const [epoch, setEpoch] = useState(0)
 
   if (!isAdmin) {
@@ -188,15 +192,19 @@ export default function Settings() {
     )
   }
 
-  // refetch: pull the server copy first so the remounted form starts from it.
-  const reload = async (refetch = false) => {
-    if (refetch) await qc.refetchQueries({ queryKey: auctionKey(auction.id), exact: true })
+  // reload(fresh): re-seed from `fresh` (a save response); without it, refetch the
+  // server copy first (conflict path). Either way the form remounts from the new seed.
+  const reload = async (fresh) => {
+    if (!fresh) {
+      await qc.refetchQueries({ queryKey: auctionKey(auction.id), exact: true })
+      fresh = qc.getQueryData(auctionKey(auction.id))
+    }
+    if (fresh) setSeed(fresh)
     setEpoch((n) => n + 1)
   }
-  const snap = qc.getQueryData(auctionKey(auction.id)) || auction
   return (
     <section className="ws-page ws-settings-page">
-      <SettingsForm key={epoch} snap={snap} onReload={reload} />
+      <SettingsForm key={epoch} snap={seed} onReload={reload} />
     </section>
   )
 }

@@ -93,7 +93,7 @@
   .hub-grid.no-qa{grid-template-areas:"cd rd act" "pu pu act"}
   .ws-settings{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
   .ws-banner,.ws-save{grid-column:1/-1}
-  .ws-col:nth-of-type(1){grid-column:1;grid-row:1}
-  .ws-col:nth-of-type(2){grid-column:2;grid-row:1/span 2}
-  .ws-col:nth-of-type(3){grid-column:1;grid-row:2}
+  .ws-col-basics{grid-column:1;grid-row:1}
+  .ws-col-budget{grid-column:2;grid-row:1/span 2}
+  .ws-col-bidding{grid-column:1;grid-row:2}
 }

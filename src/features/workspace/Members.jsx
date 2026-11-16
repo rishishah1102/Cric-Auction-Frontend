@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
 import Avatar from '../../components/ui/Avatar'
@@ -12,8 +13,9 @@ import Segmented from '../../components/ui/Segmented'
 import Sheet from '../../components/ui/Sheet'
 import Skeleton from '../../components/ui/Skeleton'
 import { useToast } from '../../components/ui/toast-context'
+import { useAuth } from '../auth/auth-context'
 import { MINE_KEY } from '../lobby/useMyAuctions'
-import { ROLE_TONE, hubKey, membersKey, roleLabel, useAuction } from './workspace-context'
+import { ROLE_TONE, auctionKey, hubKey, membersKey, roleLabel, useAuction } from './workspace-context'
 
 const ROLES = [{ value: 'viewer', label: 'Viewer' }, { value: 'owner', label: 'Owner' }, { value: 'admin', label: 'Admin' }]
 const RANK = { admin: 0, owner: 1, viewer: 2 }
@@ -54,8 +56,7 @@ function InviteSheet({ open, onClose, auctionId, teams }) {
     mutationFn: (body) => api(`/auctions/${encodeURIComponent(auctionId)}/members`, { method: 'POST', body }),
     meta: { silent: true },
     onSuccess: (m) => {
-      qc.invalidateQueries({ queryKey: membersKey(auctionId) })
-      qc.invalidateQueries({ queryKey: hubKey(auctionId) })
+      qc.invalidateQueries({ queryKey: auctionKey(auctionId) }) // members, hub and the auction itself
       show({ tone: 'ok', title: m.userId ? `${m.email} added.` : `Invited ${m.email}.`, body: m.userId ? undefined : 'They will join when they sign in.' })
       setEmail(''); setRole('viewer'); setTeamId(''); setErrs({})
       onClose()
@@ -95,8 +96,10 @@ function InviteSheet({ open, onClose, auctionId, teams }) {
   )
 }
 
-function EditSheet({ member, onClose, auctionId, teams }) {
+function EditSheet({ member, onClose, auctionId, auctionName, teams }) {
   const qc = useQueryClient()
+  const navigate = useNavigate()
+  const { user } = useAuth()
   const { show } = useToast()
   const [role, setRole] = useState(member.role)
   const [teamId, setTeamId] = useState(member.teamId || '')
@@ -105,9 +108,10 @@ function EditSheet({ member, onClose, auctionId, teams }) {
   const who = member.name || member.email
   const root = `/auctions/${encodeURIComponent(auctionId)}/members/${encodeURIComponent(member.id)}`
 
+  const isSelf = Boolean(member.userId) && member.userId === user?.id
+
   const done = (msg) => {
-    qc.invalidateQueries({ queryKey: membersKey(auctionId) })
-    qc.invalidateQueries({ queryKey: hubKey(auctionId) })
+    qc.invalidateQueries({ queryKey: auctionKey(auctionId) })
     // The caller's own role may have just changed.
     qc.invalidateQueries({ queryKey: MINE_KEY })
     show({ tone: 'ok', title: msg })
@@ -124,7 +128,14 @@ function EditSheet({ member, onClose, auctionId, teams }) {
   const remove = useMutation({
     mutationFn: () => api(root, { method: 'DELETE' }),
     meta: { silent: true },
-    onSuccess: () => done(`${who} removed.`),
+    onSuccess: () => {
+      if (!isSelf) { done(`${who} removed.`); return }
+      // Removed myself: leave the workspace; its queries would only 404 now.
+      navigate('/home', { replace: true })
+      qc.removeQueries({ queryKey: auctionKey(auctionId) })
+      qc.invalidateQueries({ queryKey: MINE_KEY })
+      show({ tone: 'ok', title: `You left ${auctionName}.` })
+    },
     onError: fail,
   })
 
@@ -152,7 +163,7 @@ function EditSheet({ member, onClose, auctionId, teams }) {
         {role === 'owner' && <TeamSelect teams={teams} value={teamId} onChange={(v) => { setTeamId(v); setErrs({}) }} error={errs.teamId} />}
         {confirm ? (
           <div className="ws-confirm" role="alertdialog" aria-label="Confirm removal">
-            <p>Remove {who}? They lose access to this auction.</p>
+            <p>{isSelf ? `Leave ${auctionName}? You lose access to it.` : `Remove ${who}? They lose access to this auction.`}</p>
             <div className="ws-form-foot">
               <Button variant="ghost" onClick={() => setConfirm(false)}>Keep</Button>
               <Button variant="danger" loading={remove.isPending} onClick={() => remove.mutate()}>Remove</Button>
@@ -220,7 +231,7 @@ export default function Members() {
         <ul className="members">{list.map((m) => <Row key={m.id} m={m} canEdit={isAdmin} onEdit={setEditing} />)}</ul>
       ) : <EmptyState title="No members" body="Invite people with their email or share the join code." />}
       {isAdmin && <InviteSheet open={inviting} onClose={() => setInviting(false)} auctionId={auction.id} teams={teams} />}
-      {editing && <EditSheet key={editing.id} member={editing} onClose={() => setEditing(null)} auctionId={auction.id} teams={teams} />}
+      {isAdmin && editing && <EditSheet key={editing.id} member={editing} onClose={() => setEditing(null)} auctionId={auction.id} auctionName={auction.name} teams={teams} />}
     </section>
   )
 }

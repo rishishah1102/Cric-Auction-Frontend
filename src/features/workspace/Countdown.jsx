@@ -1,26 +1,17 @@
 import { useEffect, useState } from 'react'
+import '../../lib/visibility'
 
 const pad = (n) => String(n).padStart(2, '0')
 
-// Ticks once a second while the tab is visible; resyncs the moment it returns.
+// Ticks once a second; the shared lib/visibility flag (<html data-hidden>) pauses it
+// while the tab is hidden, and the first tick after returning resyncs.
 function useNow() {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
-    let t = 0
-    const start = () => {
-      setNow(Date.now())
-      t = window.setInterval(() => setNow(Date.now()), 1000)
-    }
-    const onVis = () => {
-      window.clearInterval(t)
-      if (!document.hidden) start()
-    }
-    if (!document.hidden) start()
-    document.addEventListener('visibilitychange', onVis)
-    return () => {
-      window.clearInterval(t)
-      document.removeEventListener('visibilitychange', onVis)
-    }
+    const t = window.setInterval(() => {
+      if (!document.documentElement.hasAttribute('data-hidden')) setNow(Date.now())
+    }, 1000)
+    return () => window.clearInterval(t)
   }, [])
   return now
 }
