@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router'
 import Sky from '../../components/atmosphere/Sky'
 import Towers from '../../components/atmosphere/Towers'
 import Turf from '../../components/atmosphere/Turf'
+import Button from '../../components/ui/Button'
 import ErrorState from '../../components/ui/ErrorState'
 import Icon from '../../components/ui/Icon'
 import Segmented from '../../components/ui/Segmented'
@@ -148,6 +149,12 @@ export default function LiveRoom() {
   const { retry } = useLiveActions()
   const desktop = useMediaQuery('(min-width: 1024px)')
 
+  // The room's number and display fonts are not used before it opens; fetch them while the
+  // skeleton shows so their swap does not re-wrap the top bar and shift the board.
+  useEffect(() => {
+    for (const f of ['500 12px "Chakra Petch"', '700 12px "Chakra Petch"', '700 12px "Saira Condensed"', '800 12px "Saira Condensed"']) document.fonts?.load(f).catch(() => {})
+  }, [])
+
   if (!allowed) return <Navigate to={base} replace />
   if (connState === 'stopped' && code === 4404) {
     return <ErrorState error={{ code: 'NOT_FOUND' }}><Link to="/home" className="btn ghost">Back home</Link></ErrorState>
@@ -173,6 +180,10 @@ export default function LiveRoom() {
     <div className="lv" data-status={status || 'loading'}>
       <Atmosphere desktop={desktop} />
       {inBoard && !desktop && <CallDock strip />}
+      {/* Holds the strip's place while the room loads, so it does not push the board down. */}
+      {!ready && !desktop && connState !== 'stopped' && (auction.status === 'live' || auction.status === 'paused') && (
+        <div className="cd strip" aria-hidden="true"><Button size="sm" disabled style={{ visibility: 'hidden' }}>Join call</Button></div>
+      )}
       {ready ? <TopBar /> : (
         <header className="lv-top">
           <Link to={base} className="btn icon lv-back" aria-label="Back to hub"><Icon name="back" size={22} /></Link>
