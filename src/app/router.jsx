@@ -73,6 +73,7 @@ const routes = [
             children: [
               {
                 element: <AppShell />,
+                errorElement: <RouteError />,
                 children: [
                   { path: '/home', element: <Home /> },
                   { path: '/me', element: <PlayerCard /> },
@@ -81,6 +82,7 @@ const routes = [
                   {
                     path: '/a/:auctionId',
                     element: <WorkspaceLayout />,
+                    errorElement: <RouteError />,
                     children: [
                       { index: true, element: <Hub /> },
                       { path: 'players', element: <PlayerList /> },
