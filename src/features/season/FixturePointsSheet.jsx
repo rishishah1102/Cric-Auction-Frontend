@@ -10,6 +10,8 @@ import { FIXTURE_STATUS, SOURCE_PILL } from './season-format'
 import { ROLE_ORDER } from './xi-rules'
 
 const ROLE_SHORT = Object.fromEntries(ROLE_ORDER.map(([r, s]) => [r, s]))
+const REASON = { unmatched: 'No match', ambiguous: 'More than one match', conflict: 'Conflict' }
+const join = (...a) => a.filter(Boolean).join(' · ')
 const PARTS = [['batting', 'Bat'], ['bowling', 'Bowl'], ['fielding', 'Field'], ['bonus', 'Bonus']]
 
 function Row({ p, team }) {
@@ -21,7 +23,7 @@ function Row({ p, team }) {
       <div className="fp-main">
         <span className="pb-who">
           <strong className="ellipsis" title={p.name}>{p.name}</strong>
-          <span className="mini ellipsis">{ROLE_SHORT[p.role] || p.role || ''}{team ? ` · ${team.shortCode || team.name}` : ' · —'}</span>
+          <span className="mini ellipsis">{join(ROLE_SHORT[p.role] || p.role, team ? team.shortCode || team.name : '—')}</span>
         </span>
         <span className="tb-n tb-tot num">{p.points}</span>
       </div>
@@ -69,11 +71,11 @@ export default function FixturePointsSheet({ auctionId, fixtureId, isAdmin, base
               <ul className="fp-list">
                 {unmatched.map((u) => (
                   <li key={`${u.cricbuzzId}:${u.name}`} className="fp-row">
-                    <div className="fp-main"><span className="pb-who"><strong className="ellipsis" title={u.name}>{u.name}</strong><span className="mini">{u.team || '—'} · {u.reason}</span></span><span className="tb-n num">{u.points}</span></div>
+                    <div className="fp-main"><span className="pb-who"><strong className="ellipsis" title={u.name}>{u.name}</strong><span className="mini">{join(u.team, REASON[u.reason] || u.reason)}</span></span><span className="tb-n num">{u.points}</span></div>
                   </li>
                 ))}
               </ul>
-              {isAdmin && <Link to={`${base}/points?tab=enter&fixture=${encodeURIComponent(fixtureId)}`} className="btn ghost md"><span className="btn-label">Fix in Enter points</span></Link>}
+              {isAdmin && <Link to={`${base}/points?tab=enter&enterFixture=${encodeURIComponent(fixtureId)}`} className="btn ghost md"><span className="btn-label">Fix in Enter points</span></Link>}
             </section>
           )}
         </div>

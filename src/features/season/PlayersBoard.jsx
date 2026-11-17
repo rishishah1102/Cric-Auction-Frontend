@@ -23,7 +23,7 @@ export default function PlayersBoard({ auctionId }) {
   })
   const pick = (id) => { setTeamId(id); setLimit(50) }
   const rows = q.data || []
-  const ranks = rows.map((p, i) => rows.findIndex((x) => x.points === p.points) + 1 || i + 1)
+  const ranks = rows.map((p) => rows.findIndex((x) => x.points === p.points) + 1)
   return (
     <div className="pb">
       <div className="pb-chips" role="group" aria-label="Filter by team">
@@ -38,21 +38,24 @@ export default function PlayersBoard({ auctionId }) {
         <EmptyState title="No player points yet" body="Points appear here once fixtures are scored." />
       ) : (
         <>
-          <ul className="pb-list" aria-busy={q.isPlaceholderData || undefined}>
-            {rows.map((p, i) => {
-              return (
-                <li key={p.playerId} className="pb-row">
-                  <span className="tb-rank num">{ranks[i]}</span>
-                  <span className="pb-who">
+          <div role="table" aria-label="Player standings" className="pb-table">
+            <div className="sr-only" role="row">
+              <span role="columnheader">Rank</span><span role="columnheader">Player</span><span role="columnheader">Fixtures</span><span role="columnheader">Points</span>
+            </div>
+            <ul className="pb-list" role="rowgroup" aria-busy={q.isPlaceholderData || undefined}>
+              {rows.map((p, i) => (
+                <li key={p.playerId} className="pb-row" role="row">
+                  <span className="tb-rank num" role="cell">{ranks[i]}</span>
+                  <span className="pb-who" role="cell">
                     <strong className="ellipsis" title={p.name}>{p.name}</strong>
                     <span className="mini ellipsis">{ROLE_SHORT[p.role] || p.role} · {p.teamName || '—'}</span>
                   </span>
-                  <span className="pb-fx mini num">{p.fixtures} {p.fixtures === 1 ? 'fixture' : 'fixtures'}</span>
-                  <span className="tb-n tb-tot num">{p.points}</span>
+                  <span className="pb-fx mini num" role="cell">{p.fixtures} {p.fixtures === 1 ? 'fixture' : 'fixtures'}</span>
+                  <span className="tb-n tb-tot num" role="cell">{p.points}</span>
                 </li>
-              )
-            })}
-          </ul>
+              ))}
+            </ul>
+          </div>
           {rows.length >= limit && limit < 300 && <Button variant="ghost" onClick={() => setLimit(300)}>Show more</Button>}
         </>
       )}
