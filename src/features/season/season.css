@@ -48,3 +48,61 @@
 @media (min-width:1024px){
   .fxp-list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 }
+
+/* weekly XI */
+.xi{display:grid;gap:var(--s3);align-content:start;min-width:0;grid-template-columns:minmax(0,1fr)}
+.xi-head{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
+.xi-head .card-h{flex:none}
+.xi-sel select{min-height:44px;max-width:100%;padding:0 12px;border-radius:12px;border:1px solid var(--line2);background:rgba(var(--deep-rgb),.6);color:var(--ink);font:600 14px var(--f-ui)}
+.xi-lock{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;margin-left:auto}
+.xi-lock .cd{min-width:150px}
+.xi-lock .cd-time{font-size:22px}
+.xi-editor{display:grid;gap:var(--s3);min-width:0}
+.xi-note{margin:0;padding:10px 14px;border-radius:12px;border:1px solid var(--line2);background:rgba(var(--deep-rgb),.5);font-size:13px;display:flex;gap:var(--s3);align-items:center;justify-content:space-between;flex-wrap:wrap}
+.xi-note.warn{border-color:rgba(var(--acc-rgb),.45);color:var(--volt)}
+.xi-note.bad{border-color:var(--ball);color:var(--ink)}
+.xi-meters{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
+.xi-meter{display:flex;align-items:baseline;gap:6px;padding:8px 10px;border-radius:12px;border:1px solid var(--line2);background:rgba(var(--deep-rgb),.5);min-width:0}
+.xi-meter .xi-m-l{font:700 11px/1 var(--f-ui);letter-spacing:.1em;color:var(--dim)}
+.xi-meter b{font-size:18px}
+.xi-meter small{color:var(--faint);font-size:11px}
+.xi-meter.ok{border-color:rgba(var(--ok-rgb),.55);color:var(--led)}
+.xi-meter.bad{border-color:var(--ball);color:var(--ball);background:rgba(var(--hot-rgb),.1)}
+.xi-errs{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.xi-field{display:grid;gap:var(--s3);min-width:0}
+.xi-oval{position:relative;display:grid;gap:var(--s3);padding:var(--s4) var(--s3);border-radius:48px;border:2px solid rgba(var(--ok-rgb),.35);background:radial-gradient(ellipse at center,rgba(var(--ok-rgb),.16),rgba(var(--deep-rgb),.6) 70%);min-width:0;overflow:hidden}
+.xi-pitch{position:absolute;left:50%;top:12%;bottom:12%;width:18%;max-width:70px;transform:translateX(-50%);border-radius:8px;background:rgba(255,244,207,.06);pointer-events:none}
+.xi-row{position:relative;display:grid;gap:4px;justify-items:center;min-width:0}
+.xi-row ul,.xi-bench ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s2);min-width:0}
+.xi-rl{font-size:10px}
+.xi-slot{width:84px;min-width:0}
+.xi-chip{width:100%;min-height:44px;display:grid;justify-items:center;gap:2px;padding:4px 2px;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;position:relative;cursor:pointer;touch-action:manipulation}
+.xi-chip.static{cursor:default}
+.xi-chip:not(.static):hover{background:rgba(255,255,255,.07)}
+.xi-name{max-width:100%;font-size:12px;font-weight:600}
+.xi-os{position:absolute;top:2px;right:6px;padding:1px 5px;border-radius:999px;background:var(--volt);color:var(--on-acc);font:800 9px/1.3 var(--f-ui)}
+.xi-ghost{display:block;width:44px;height:48px;margin:0 auto;border-radius:12px;border:2px dashed var(--line2)}
+.xi-slot.empty{display:grid;align-items:center;min-height:56px}
+.xi-bench{padding:var(--s3);border-radius:var(--r2);border:1px dashed var(--line2);display:grid;gap:var(--s2);min-width:0}
+.xi-bench h3{margin:0}
+.xi-bench .xi-slot .jersey{opacity:.75}
+.xi-foot{display:grid;gap:var(--s2);position:sticky;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:2}
+.xi-all-h{margin:var(--s3) 0 0}
+.xi-lists{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3);grid-template-columns:minmax(0,1fr)}
+.xi-lists>li{min-width:0}
+.xi-lc{display:grid;gap:var(--s2);padding:var(--s3) var(--s4);min-width:0}
+.xi-lc header{display:flex;align-items:center;gap:var(--s3);min-width:0}
+.xi-lc header strong{flex:1;min-width:0}
+.xi-lc p{margin:0}
+.xi-lg{display:grid;grid-template-columns:44px minmax(0,1fr);gap:var(--s2);font-size:13px;overflow-wrap:anywhere}
+.xi-nocrest{width:36px;height:36px;flex:none}
+
+@media (min-width:768px){
+  .xi-meters{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .xi-slot{width:96px}
+  .xi-oval{border-radius:120px}
+}
+@media (min-width:1024px){
+  .xi-foot{bottom:12px}
+  .xi-lists{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+}
