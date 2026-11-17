@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query'
 import { api } from '../../lib/api'
 import { formatCr, formatDate, formatRelative, formatTime } from '../../lib/format'
 import Avatar from '../../components/ui/Avatar'
-import Button from '../../components/ui/Button'
 import EmptyState from '../../components/ui/EmptyState'
 import ErrorState from '../../components/ui/ErrorState'
 import Icon from '../../components/ui/Icon'
@@ -31,6 +30,25 @@ const ACTIVITY = {
   'player.deleted': (d) => `removed ${d.name}`,
   'player.released': (d) => `released ${d.name}`,
   'players.imported': (d) => `imported ${d.count} ${d.count === 1 ? 'player' : 'players'}`,
+  'auction.live': () => 'started the live auction',
+  'auction.paused': () => 'paused bidding',
+  'auction.resumed': () => 'resumed bidding',
+  'auction.ended': (d) => (d.auto ? 'closed the auction (no players left)' : 'ended the auction'),
+  'auction.unsold_round': () => 'started the unsold round',
+  'lot.sold': (d) => `sold ${d.name} to ${d.team} for ₹${d.price} Cr`,
+  'lot.unsold': (d) => `${d.name} went unsold`,
+  'lot.sale_undone': (d) => `undid ${d.name}'s sale to ${d.team} (₹${d.price} Cr)`,
+  'round.created': (d) => `created round ${d.number} · ${d.name}`,
+  'round.updated': (d) => `updated round ${d.number} · ${d.name}`,
+  'round.deleted': (d) => `deleted round ${d.number} · ${d.name}`,
+  'fixture.created': (d) => `created fixture ${d.number} · ${d.title}`,
+  'fixture.updated': (d) => `updated fixture ${d.number} · ${d.title}`,
+  'fixture.deleted': (d) => `deleted fixture ${d.number} · ${d.title}`,
+  'lineup.saved': (d) => `saved ${d.team}'s XI for round ${d.round}`,
+  'points.manual': (d) => `entered points for ${d.fixture}`,
+  'points.synced': (d) => `synced points for ${d.fixture}`,
+  'points.corrected': (d) => `applied a scorecard correction to ${d.fixture}`,
+  'cricbuzz.mapped': (d) => `mapped ${d.count} players to Cricbuzz`,
 }
 const activityText = (e) => (ACTIVITY[e.type] || (() => e.type))(e.data || {})
 
@@ -80,6 +98,8 @@ function HubSkeleton() {
 
 export default function Hub() {
   const { auction, isAdmin, base } = useAuction()
+  const inRoom = auction.status === 'live' || auction.status === 'paused'
+  const roomLink = inRoom ? 'Join live room' : isAdmin && auction.status !== 'completed' ? 'Open live room' : null
   const q = useQuery({
     queryKey: hubKey(auction.id),
     queryFn: ({ signal }) => api(`/auctions/${encodeURIComponent(auction.id)}/hub`, { signal }),
@@ -109,10 +129,9 @@ export default function Hub() {
             {isAdmin && <Link to={`${base}/settings`} className="check-link">Schedule it</Link>}
           </p>
         )}
-        {isAdmin && (
+        {roomLink && (
           <div className="cd-actions">
-            <Button disabled><Icon name="bolt" size={18} />Go live</Button>
-            <span className="mini">Coming in the live room update</span>
+            <Link to={`${base}/live`} className="btn volt md"><Icon name="bolt" size={18} /><span className="btn-label">{roomLink}</span></Link>
           </div>
         )}
       </section>

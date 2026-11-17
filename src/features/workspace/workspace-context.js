@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react'
 
 export const WorkspaceContext = createContext(null)
 
-// {auction, role, isAdmin, base}
+// {auction, role, isAdmin, base, teamId, isFantasy}
 export function useAuction() {
   return useContext(WorkspaceContext)
 }
@@ -19,3 +19,6 @@ export const membersKey = (id) => ['auctions', id, 'members']
 // Players and teams lists live under these prefixes; the command palette reads them.
 export const playersKey = (id) => ['auctions', id, 'players']
 export const teamsKey = (id) => ['auctions', id, 'teams']
+
+export const liveKey = (id) => ['auctions', id, 'live']
+export const seasonKey = (id) => ['auctions', id, 'season']

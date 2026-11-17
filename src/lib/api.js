@@ -140,6 +140,15 @@ export function refresh() {
   return refreshing
 }
 
+// Token for a long-lived consumer (WebSocket, LiveKit): refreshes first when it expires within minValidityMs.
+export async function freshAccessToken(minValidityMs = 120_000) {
+  const s = getSession()
+  if (!s) return null
+  const exp = Date.parse(s.expiresAt)
+  if (Number.isFinite(exp) && exp - Date.now() < minValidityMs && s.refreshToken) await refresh()
+  return getSession()?.accessToken ?? null
+}
+
 export async function api(path, { method = 'GET', body, query, signal, auth = true, raw = false } = {}) {
   const opts = { method, body, query, signal, auth, raw }
   const usedToken = getSession()?.accessToken

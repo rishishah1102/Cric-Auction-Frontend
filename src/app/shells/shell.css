@@ -42,3 +42,7 @@
   .page{padding:var(--s7) var(--s7)}
   .pull-hint{display:none}
 }
+
+/* chrome-less routes (live room): no sky, rail or dock */
+.bleed{height:100dvh;min-height:100dvh;overflow:hidden;background:var(--page-bg);
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}

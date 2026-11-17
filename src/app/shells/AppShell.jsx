@@ -6,11 +6,13 @@ import CommandPalette from '../CommandPalette'
 import RouteFallback from './RouteFallback'
 import PhoneDock from './PhoneShell'
 import DesktopRail from './DesktopShell'
+import useChrome from './useChrome'
 import { ShellContext } from './shell-context'
 import './shell.css'
 
 export default function AppShell() {
   const desktop = useMediaQuery('(min-width: 1024px)')
+  const bare = useChrome() === 'none'
   const [paletteOpen, setPaletteOpen] = useState(false)
 
   useEffect(() => {
@@ -28,17 +30,27 @@ export default function AppShell() {
 
   return (
     <ShellContext.Provider value={ctx}>
-      <Sky night />
-      {/* Fixed child slots: only the chrome around <main> changes at 1024px, so the routed page stays mounted. */}
-      <div className={desktop ? 'dshell' : 'pshell'}>
-        {desktop ? <DesktopRail /> : null}
-        <main className={desktop ? 'dshell-main' : 'pshell-main'}>
+      {bare ? (
+        <main className="bleed">
           <Suspense fallback={<RouteFallback />}>
             <Outlet />
           </Suspense>
         </main>
-        {desktop ? null : <PhoneDock />}
-      </div>
+      ) : (
+        <>
+          <Sky night />
+          {/* Fixed child slots: only the chrome around <main> changes at 1024px, so the routed page stays mounted. */}
+          <div className={desktop ? 'dshell' : 'pshell'}>
+            {desktop ? <DesktopRail /> : null}
+            <main className={desktop ? 'dshell-main' : 'pshell-main'}>
+              <Suspense fallback={<RouteFallback />}>
+                <Outlet />
+              </Suspense>
+            </main>
+            {desktop ? null : <PhoneDock />}
+          </div>
+        </>
+      )}
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </ShellContext.Provider>
   )

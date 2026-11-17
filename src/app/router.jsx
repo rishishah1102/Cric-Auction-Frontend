@@ -21,6 +21,12 @@ const Home = lazy(() => import('../features/lobby/Home'))
 const JoinByCode = lazy(() => import('../features/lobby/JoinByCode'))
 const CreateAuction = lazy(() => import('../features/lobby/CreateAuction'))
 const WorkspaceLayout = lazy(() => import('../features/workspace/WorkspaceLayout'))
+const WorkspaceChrome = lazy(() => import('../features/workspace/WorkspaceChrome'))
+const LiveRoom = lazy(() => import('../features/live/LiveRoom'))
+const FantasyOnly = lazy(() => import('../features/season/FantasyOnly'))
+const Fixtures = lazy(() => import('../features/season/Fixtures'))
+const XiPicker = lazy(() => import('../features/season/XiPicker'))
+const PointsTable = lazy(() => import('../features/season/PointsTable'))
 const Hub = lazy(() => import('../features/workspace/Hub'))
 const Members = lazy(() => import('../features/workspace/Members'))
 const Settings = lazy(() => import('../features/workspace/Settings'))
@@ -84,12 +90,26 @@ const routes = [
                     element: <WorkspaceLayout />,
                     errorElement: <RouteError />,
                     children: [
-                      { index: true, element: <Hub /> },
-                      { path: 'players', element: <PlayerList /> },
-                      { path: 'teams', element: <TeamList /> },
-                      { path: 'teams/:teamId', element: <TeamDetail /> },
-                      { path: 'members', element: <Members /> },
-                      { path: 'settings', element: <Settings /> },
+                      {
+                        element: <WorkspaceChrome />,
+                        children: [
+                          { index: true, element: <Hub /> },
+                          { path: 'players', element: <PlayerList /> },
+                          { path: 'teams', element: <TeamList /> },
+                          { path: 'teams/:teamId', element: <TeamDetail /> },
+                          { path: 'members', element: <Members /> },
+                          { path: 'settings', element: <Settings /> },
+                          {
+                            element: <FantasyOnly />,
+                            children: [
+                              { path: 'season', element: <Fixtures /> },
+                              { path: 'xi', element: <XiPicker /> },
+                              { path: 'points', element: <PointsTable /> },
+                            ],
+                          },
+                        ],
+                      },
+                      { path: 'live', handle: { chrome: 'none' }, element: <LiveRoom /> },
                     ],
                   },
                 ],

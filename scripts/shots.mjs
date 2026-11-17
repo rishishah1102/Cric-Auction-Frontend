@@ -3,7 +3,7 @@
 // session into localStorage or open sheets.
 //
 //   node scripts/shots.mjs --app http://localhost:4173 --session session.json \
-//        --aid <auctionId> --team <teamId> --out .superpowers/task-10 [--widths 320,360] [--only hub]
+//        --aid <auctionId> --team <teamId> --out .superpowers/task-10 [--widths 320,360] [--only hub] [--wait-for '.live-room']
 //
 // session.json is {accessToken, refreshToken, expiresAt} (stored as `cric.session`).
 // Without --session/--aid only the signed-out routes run. Also prints, per shot,
@@ -20,6 +20,7 @@ const AID = arg('aid')
 const TEAM = arg('team')
 const SESSION = arg('session') ? fs.readFileSync(arg('session'), 'utf8').trim() : null
 const ONLY = arg('only')
+const WAIT_FOR = arg('wait-for') // CSS selector a shot waits for (live content)
 const PORT = Number(arg('port', 9555))
 const PROFILE = arg('profile', fs.mkdtempSync(path.join(os.tmpdir(), 'cric-shots-')))
 const WIDTHS = arg('widths', '320,360,768,1024,1280,1920').split(',').map(Number)
@@ -91,6 +92,12 @@ const scenarios = [
   ['members', `${A}/members`, true],
   ['invite', `${A}/members`, true, async () => { await click('button', 'Invite'); await sleep(600) }],
   ['settings', `${A}/settings`, true],
+  ['live', `${A}/live`, true],
+  ['season', `${A}/season`, true],
+  ['xi', `${A}/xi`, true],
+  ['points', `${A}/points`, true],
+  ['points-players', `${A}/points?tab=players`, true],
+  ['points-enter', `${A}/points?tab=enter`, true],
 ]
 
 await p('Page.navigate', { url: APP + '/signin' }); await sleep(1500)
@@ -112,6 +119,7 @@ for (const [name, route, auth, action, pre] of scenarios) {
     await p('Page.navigate', { url: APP + route })
     await sleep(500)
     await settle(name === 'splash' ? 2500 : name === 'rain-stopped' ? 62000 : 700) // rain-stopped: splash gives up after 60 s in production
+    if (WAIT_FOR) for (let i = 0; i < 40 && !(await ev(`!!document.querySelector(${JSON.stringify(WAIT_FOR)})`)); i++) await sleep(250)
     if (action) { await action(); await settle(300) }
     const overflow = await ev(`document.documentElement.scrollWidth - document.documentElement.clientWidth`)
     const small = mobile ? await ev(TAP) : []
@@ -125,4 +133,4 @@ for (const [name, route, auth, action, pre] of scenarios) {
 console.log(`done: ${results.length} shots, ${results.filter((r) => r.overflow > 0).length} with horizontal scroll, ${results.filter((r) => r.small).length} with small targets`)
 ws.close()
 chrome.kill()
-if (!arg('profile')) fs.rmSync(PROFILE, { recursive: true, force: true })
+if (!arg('profile')) fs.rmSync(PROFILE, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })

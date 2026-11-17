@@ -62,11 +62,11 @@ function LiveCard({ a }) {
   const navigate = useNavigate()
   return (
     <section className="glass live-card" aria-label="Live now">
-      <div className="lc-top"><Pill tone="live">Live</Pill><Pill tone={ROLE_TONE[a.role] || 'muted'}>{a.role}</Pill></div>
+      <div className="lc-top"><Pill tone={a.status === 'paused' ? 'warn' : 'live'}>{a.status === 'paused' ? 'Paused' : 'Live'}</Pill><Pill tone={ROLE_TONE[a.role] || 'muted'}>{a.role}</Pill></div>
       <h2 className="lc-name ellipsis" title={a.name}>{a.name}</h2>
       <div className="lc-row">
         <span className="mini">{a.counts?.sold || 0} sold · {a.counts?.unsold || 0} unsold · {a.counts?.players || 0} players</span>
-        <Button size="sm" onClick={() => navigate(`/a/${encodeURIComponent(a.id)}`)}>Rejoin room</Button>
+        <Button size="sm" onClick={() => navigate(`/a/${encodeURIComponent(a.id)}/live`)}>Rejoin room</Button>
       </div>
     </section>
   )
@@ -92,7 +92,7 @@ export default function Home() {
   const navigate = useNavigate()
   const q = useMyAuctions()
   const list = Array.isArray(q.data) ? q.data : []
-  const live = list.find((a) => a.status === 'live')
+  const live = list.find((a) => a.status === 'live' || a.status === 'paused')
   const first = (user?.name || '').trim().split(/\s+/)[0]
 
   return (

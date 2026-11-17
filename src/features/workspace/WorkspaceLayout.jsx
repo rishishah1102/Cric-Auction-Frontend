@@ -1,15 +1,12 @@
-import { Suspense, useEffect, useMemo, useRef } from 'react'
-import { Link, NavLink, Outlet, useParams } from 'react-router'
+import { useEffect, useMemo, useRef } from 'react'
+import { Link, Outlet, useParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../../lib/api'
-import RouteFallback from '../../app/shells/RouteFallback'
 import ErrorState from '../../components/ui/ErrorState'
-import Icon from '../../components/ui/Icon'
-import Pill from '../../components/ui/Pill'
 import Skeleton from '../../components/ui/Skeleton'
-import { useToast } from '../../components/ui/toast-context'
 import { useMyAuctions } from '../lobby/useMyAuctions'
-import { AUCTION_STATUS, ROLE_TONE, WorkspaceContext, auctionKey } from './workspace-context'
+import LiveProvider from '../live/LiveProvider'
+import { WorkspaceContext, auctionKey } from './workspace-context'
 import './workspace.css'
 
 function Loading() {
@@ -19,23 +16,6 @@ function Loading() {
       <Skeleton h={160} r={14} />
       <Skeleton h={160} r={14} />
     </section>
-  )
-}
-
-function CodeChip({ code }) {
-  const { show } = useToast()
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(code)
-      show({ tone: 'ok', title: `Join code ${code} copied.` })
-    } catch {
-      show({ tone: 'info', title: `Join code: ${code}` })
-    }
-  }
-  return (
-    <button type="button" className="ws-code" onClick={copy} aria-label={`Copy join code ${code}`}>
-      <span className="label">Code</span><b className="num">{code}</b><Icon name="file" size={14} />
-    </button>
   )
 }
 
@@ -62,8 +42,10 @@ export default function WorkspaceLayout() {
   const auction = q.data
   const role = row?.role || 'viewer'
   const ctx = useMemo(
-    () => (auction ? { auction, role, isAdmin: role === 'admin', base: `/a/${id}` } : null),
-    [auction, role, id],
+    () => (auction
+      ? { auction, role, isAdmin: role === 'admin', base: `/a/${id}`, teamId: row?.teamId ?? null, isFantasy: auction.kind === 'fantasy' }
+      : null),
+    [auction, role, id, row?.teamId],
   )
 
   if (q.isError) {
@@ -80,33 +62,11 @@ export default function WorkspaceLayout() {
   }
   if (!ctx || mine.isPending) return <Loading />
 
-  const [statusLabel, tone] = AUCTION_STATUS[auction.status] || [auction.status, 'muted']
   return (
     <WorkspaceContext.Provider value={ctx}>
-      <div className="workspace" data-auction={auctionId}>
-        <header className="ws-head">
-          <div className="ws-eyebrow">
-            <Pill tone={tone}>{statusLabel}</Pill>
-            <Pill tone={ROLE_TONE[role]}>{role}</Pill>
-          </div>
-          <h1 className="h-display ws-title scrim">{auction.name}</h1>
-          <div className="ws-meta">
-            <CodeChip code={auction.code} />
-            {ctx.isAdmin && (
-              <Link to={`${ctx.base}/settings`} className="ws-cog" aria-label="Settings"><Icon name="cog" /></Link>
-            )}
-          </div>
-        </header>
-        <nav className="ws-tabs" aria-label="Auction sections">
-          <NavLink to={ctx.base} end>Hub</NavLink>
-          <NavLink to={`${ctx.base}/players`}>Players</NavLink>
-          <NavLink to={`${ctx.base}/teams`}>Teams</NavLink>
-          <NavLink to={`${ctx.base}/members`}>Members</NavLink>
-        </nav>
-        <Suspense fallback={<RouteFallback />}>
-          <Outlet />
-        </Suspense>
-      </div>
+      <LiveProvider>
+        <Outlet />
+      </LiveProvider>
     </WorkspaceContext.Provider>
   )
 }
