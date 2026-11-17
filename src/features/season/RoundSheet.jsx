@@ -11,7 +11,7 @@ import { liveStatus, localToIso } from './season-format'
 
 const KNOWN = ['name', 'locksAt']
 
-function RoundForm({ auctionId, round, nextHint, onClose }) {
+function RoundForm({ auctionId, round, nextHint, onClose, onStale }) {
   const qc = useQueryClient()
   const { show } = useToast()
   const creating = !round
@@ -36,7 +36,7 @@ function RoundForm({ auctionId, round, nextHint, onClose }) {
     onSuccess: (r) => done(creating ? `Round ${r.number} added.` : `Round ${r.number} saved.`),
     onError: (e) => {
       // A frozen round (409) or a stale list: refresh the cards behind the sheet and keep the message here.
-      if (e.code === 'CONFLICT' || e.code === 'NOT_FOUND') invalidateSeason(qc, auctionId)
+      if (!creating && (e.code === 'CONFLICT' || e.code === 'NOT_FOUND')) { onStale?.(e.message); return }
       setErrors(serverErrors(e, KNOWN))
     },
   })
@@ -45,7 +45,7 @@ function RoundForm({ auctionId, round, nextHint, onClose }) {
     meta: { silent: true },
     onSuccess: () => done(`Round ${round.number} deleted.`),
     onError: (e) => {
-      if (e.code === 'NOT_FOUND') invalidateSeason(qc, auctionId)
+      if (e.code === 'NOT_FOUND') { onStale?.(e.message); return }
       setDelErr(e.message)
     },
   })
@@ -62,7 +62,7 @@ function RoundForm({ auctionId, round, nextHint, onClose }) {
     if (creating) { save.mutate({ name, locksAt: iso }); return }
     const patch = {}
     if (name !== round.name) patch.name = name
-    if (status === 'open' && iso !== new Date(round.locksAt).toISOString()) patch.locksAt = iso
+    if (status === 'open' && f.locksAt !== toLocalInput(round.locksAt)) patch.locksAt = iso
     if (!Object.keys(patch).length) { onClose(); return }
     save.mutate(patch)
   }
@@ -100,11 +100,11 @@ function RoundForm({ auctionId, round, nextHint, onClose }) {
 
 // `round` absent means create. The form edits the snapshot taken when the sheet opens;
 // a refetch behind it never resets what the admin typed. Remount (key) for a fresh snapshot.
-export default function RoundSheet({ auctionId, round, nextHint, onClose }) {
+export default function RoundSheet({ auctionId, round, nextHint, onClose, onStale }) {
   const [snap] = useState(round)
   return (
     <Sheet open onClose={onClose} title={snap ? `Edit round ${snap.number}` : 'Add round'}>
-      <RoundForm auctionId={auctionId} round={snap} nextHint={nextHint} onClose={onClose} />
+      <RoundForm auctionId={auctionId} round={snap} nextHint={nextHint} onClose={onClose} onStale={onStale} />
     </Sheet>
   )
 }

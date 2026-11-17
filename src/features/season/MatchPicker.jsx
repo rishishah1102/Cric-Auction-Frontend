@@ -37,7 +37,20 @@ function Body({ auctionId, onPick, onClose }) {
       qc.setQueryData(cbMatchesKey(auctionId, q), data)
       qc.invalidateQueries({ queryKey: cbUsageKey(auctionId) })
     },
+    onSettled: () => setCool(true),
   })
+
+  // A fetch that was not served from the server cache used one Cricbuzz call.
+  const fresh = matches.data && matches.data.cached === false
+  useEffect(() => {
+    if (fresh) qc.invalidateQueries({ queryKey: cbUsageKey(auctionId) })
+  }, [fresh, matches.dataUpdatedAt, qc, auctionId])
+  const [cool, setCool] = useState(false)
+  useEffect(() => {
+    if (!cool) return undefined
+    const t = setTimeout(() => setCool(false), 10_000)
+    return () => clearTimeout(t)
+  }, [cool])
 
   const err = refresh.error || matches.error
   const soft = err && SOFT.has(err.code)
@@ -51,7 +64,7 @@ function Body({ auctionId, onPick, onClose }) {
         <span className="mini num">
           {u ? `${u.calls} / ${u.quota} calls this month` : usage.isError ? 'Usage unavailable' : '...'}
         </span>
-        <Button variant="ghost" size="sm" loading={refresh.isPending} disabled={soft && err.code === 'NOT_CONFIGURED'} onClick={() => refresh.mutate()}>Refresh</Button>
+        <Button variant="ghost" size="sm" loading={refresh.isPending} disabled={cool || (soft && err.code === 'NOT_CONFIGURED')} onClick={() => refresh.mutate()}>{cool ? 'Refreshed' : 'Refresh'}</Button>
       </div>
       {err && (
         <p className={`field-msg err${soft ? ' mp-soft' : ''}`} role="alert">

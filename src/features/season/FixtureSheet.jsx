@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toLocalInput } from '../../lib/format'
 import { serverErrors } from '../../lib/server-errors'
@@ -6,13 +6,14 @@ import Button from '../../components/ui/Button'
 import Field from '../../components/ui/Field'
 import Sheet from '../../components/ui/Sheet'
 import { useToast } from '../../components/ui/toast-context'
-import MatchPicker from './MatchPicker'
 import { createFixture, deleteFixture, invalidateSeason, updateFixture } from './season-api'
 import { localToIso } from './season-format'
 
+const MatchPicker = lazy(() => import('./MatchPicker'))
+
 const KNOWN = ['roundId', 'title', 'startsAt', 'cricbuzzMatchId', 'teams']
 
-function FixtureForm({ auctionId, fixture, rounds, defaultRoundId, onClose }) {
+function FixtureForm({ auctionId, fixture, rounds, defaultRoundId, onClose, onStale }) {
   const qc = useQueryClient()
   const { show } = useToast()
   const creating = !fixture
@@ -44,7 +45,8 @@ function FixtureForm({ auctionId, fixture, rounds, defaultRoundId, onClose }) {
     meta: { silent: true },
     onSuccess: (r) => done(creating ? `Fixture ${r.number} added.` : `Fixture ${r.number} saved.`),
     onError: (e) => {
-      if (e.code === 'NOT_FOUND') invalidateSeason(qc, auctionId)
+      if (!creating && (e.code === 'CONFLICT' || e.code === 'NOT_FOUND')) { onStale?.(e.message); return }
+      if (e.code === 'CONFLICT') invalidateSeason(qc, auctionId)
       const flat = e.fieldsFlat()
       if (e.code === 'ALREADY_EXISTS') flat.cricbuzzMatchId = e.message
       setErrors(serverErrors(e, KNOWN, flat))
@@ -55,7 +57,7 @@ function FixtureForm({ auctionId, fixture, rounds, defaultRoundId, onClose }) {
     meta: { silent: true },
     onSuccess: () => done(`Fixture ${fixture.number} deleted.`),
     onError: (e) => {
-      if (e.code === 'NOT_FOUND') invalidateSeason(qc, auctionId)
+      if (e.code === 'NOT_FOUND') { onStale?.(e.message); return }
       setDelErr(e.message)
     },
   })
@@ -94,7 +96,7 @@ function FixtureForm({ auctionId, fixture, rounds, defaultRoundId, onClose }) {
     const patch = {}
     if (f.roundId !== fixture.roundId) patch.roundId = f.roundId
     if (title !== fixture.title) patch.title = title
-    if (iso !== new Date(fixture.startsAt).toISOString()) patch.startsAt = iso
+    if (f.startsAt !== toLocalInput(fixture.startsAt)) patch.startsAt = iso
     if (f.matchId !== (fixture.cricbuzzMatchId || 0)) patch.cricbuzzMatchId = f.matchId
     if (teams.join('|') !== (fixture.teams || []).join('|')) patch.teams = teams
     if (!Object.keys(patch).length) { onClose(); return }
@@ -149,17 +151,17 @@ function FixtureForm({ auctionId, fixture, rounds, defaultRoundId, onClose }) {
           <Button type="submit" loading={save.isPending}>{creating ? 'Add fixture' : 'Save'}</Button>
         </div>
       </div>
-      {picking && <MatchPicker auctionId={auctionId} onPick={pick} onClose={() => setPicking(false)} />}
+      {picking && <Suspense fallback={null}><MatchPicker auctionId={auctionId} onPick={pick} onClose={() => setPicking(false)} /></Suspense>}
     </form>
   )
 }
 
 // `fixture` absent means create. Pinned to the snapshot taken at open (remount via key for a fresh one).
-export default function FixtureSheet({ auctionId, fixture, rounds, defaultRoundId, onClose }) {
+export default function FixtureSheet({ auctionId, fixture, rounds, defaultRoundId, onClose, onStale }) {
   const [snap] = useState(fixture)
   return (
     <Sheet open onClose={onClose} title={snap ? `Edit fixture ${snap.number}` : 'Add fixture'}>
-      <FixtureForm auctionId={auctionId} fixture={snap} rounds={rounds} defaultRoundId={defaultRoundId} onClose={onClose} />
+      <FixtureForm auctionId={auctionId} fixture={snap} rounds={rounds} defaultRoundId={defaultRoundId} onClose={onClose} onStale={onStale} />
     </Sheet>
   )
 }

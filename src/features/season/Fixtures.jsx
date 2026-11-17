@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
+import { useToast } from '../../components/ui/toast-context'
 import { formatDate, formatTime } from '../../lib/format'
 import Button from '../../components/ui/Button'
 import EmptyState from '../../components/ui/EmptyState'
@@ -10,11 +11,12 @@ import Pill from '../../components/ui/Pill'
 import Skeleton from '../../components/ui/Skeleton'
 import Countdown from '../workspace/Countdown'
 import { useAuction } from '../workspace/workspace-context'
-import FixtureSheet from './FixtureSheet'
-import RoundSheet from './RoundSheet'
 import { fixturesKey, listFixtures, listRounds, roundsKey } from './season-api'
 import { FIXTURE_STATUS, ROUND_STATUS, SOURCE_PILL, liveStatus, lockLabel, nextOpenRound } from './season-format'
 import './season.css'
+
+const RoundSheet = lazy(() => import('./RoundSheet'))
+const FixtureSheet = lazy(() => import('./FixtureSheet'))
 
 function FixtureRow({ fx, base, isAdmin, onEdit }) {
   const [sLabel, sTone] = FIXTURE_STATUS[fx.status] || [fx.status, 'muted']
@@ -89,6 +91,7 @@ export default function Fixtures() {
   const fixtures = useQuery({ queryKey: fixturesKey(id), queryFn: ({ signal }) => listFixtures(id, undefined, signal) })
   // {kind: 'round'|'fixture', item?, roundId?}; epoch remounts a sheet for a fresh snapshot.
   const [sheet, setSheet] = useState(null)
+  const { show } = useToast()
   const [toggled, setToggled] = useState(() => new Set())
 
   const list = rounds.data
@@ -103,6 +106,18 @@ export default function Fixtures() {
   const focus = useMemo(() => (list ? (nextOpenRound(list) || list[list.length - 1] || null) : null), [list])
   const nextNo = list?.length ? list[list.length - 1].number + 1 : 1
   const close = () => setSheet(null)
+  // A save hit CONFLICT or NOT_FOUND: refetch, then re-pin the sheet to the fresh item (remount via epoch)
+  // or close it when the item is gone.
+  const onStale = async (message) => {
+    const [r, f] = await Promise.all([rounds.refetch(), fixtures.refetch()])
+    setSheet((s) => {
+      if (!s?.item) return s
+      const fresh = (s.kind === 'round' ? r.data : f.data)?.find((x) => x.id === s.item.id)
+      if (!fresh) { show({ tone: 'warn', title: 'That item no longer exists.' }); return null }
+      show({ tone: 'warn', title: message || 'Someone changed this. Reloaded.' })
+      return { ...s, item: fresh, epoch: (s.epoch || 0) + 1 }
+    })
+  }
 
   const failed = rounds.isError ? rounds : fixtures.isError ? fixtures : null
   return (
@@ -148,13 +163,16 @@ export default function Fixtures() {
           </ul>
         )
       ) : null}
-      {isAdmin && sheet?.kind === 'round' && (
-        <RoundSheet key={sheet.item?.id || 'new'} auctionId={id} round={sheet.item} onClose={close}
+      {isAdmin && sheet && (
+        <Suspense fallback={null}>
+          {sheet.kind === 'round' ? (
+        <RoundSheet key={`${sheet.item?.id}:${sheet.epoch || 0}`} auctionId={id} round={sheet.item} onClose={close} onStale={onStale}
           nextHint={sheet.item || nextNo === 1 ? undefined : `Must lock after round ${nextNo - 1} locks.`} />
-      )}
-      {isAdmin && sheet?.kind === 'fixture' && list && (
-        <FixtureSheet key={sheet.item?.id || 'new'} auctionId={id} fixture={sheet.item} rounds={list}
-          defaultRoundId={sheet.roundId || focus?.id} onClose={close} />
+          ) : list && (
+        <FixtureSheet key={`${sheet.item?.id}:${sheet.epoch || 0}`} auctionId={id} fixture={sheet.item} rounds={list}
+          defaultRoundId={sheet.roundId || focus?.id} onClose={close} onStale={onStale} />
+          )}
+        </Suspense>
       )}
     </section>
   )

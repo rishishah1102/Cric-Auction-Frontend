@@ -1,5 +1,5 @@
 import { api } from '../../lib/api'
-import { seasonKey } from '../workspace/workspace-context'
+import { hubKey, seasonKey } from '../workspace/workspace-context'
 
 export { seasonKey }
 
@@ -14,7 +14,8 @@ export const seasonStatusKey = (id) => [...seasonKey(id), 'status']
 export const cbMatchesKey = (id, q) => [...seasonKey(id), 'cb', 'matches', q || '']
 export const cbUsageKey = (id) => [...seasonKey(id), 'cb', 'usage']
 
-export const invalidateSeason = (qc, id) => qc.invalidateQueries({ queryKey: seasonKey(id) })
+// Also refreshes the Hub (activity feed, next-lock card).
+export const invalidateSeason = (qc, id) => Promise.all([qc.invalidateQueries({ queryKey: seasonKey(id) }), qc.invalidateQueries({ queryKey: hubKey(id) })])
 
 const base = (id) => `/auctions/${encodeURIComponent(id)}`
 // Lists arrive as the array, or as {data, next} when the envelope carries a cursor.
