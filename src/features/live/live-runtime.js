@@ -8,7 +8,7 @@ import { fromCents, toCents } from './money'
 // Dynamic chunk: socket + store + query-cache bridge for one auction's room.
 // Loaded by LiveProvider only while the room is wanted.
 
-const REFRESH_EVENTS = new Set(['lot.sold', 'lot.unsold', 'sale.undone', 'teams.updated', 'auction.live', 'auction.ended'])
+const REFRESH_EVENTS = new Set(['lot.sold', 'lot.unsold', 'sale.undone', 'teams.updated', 'round.unsold', 'auction.live', 'auction.ended'])
 const INVALIDATE_MS = 1500
 
 export default function startLive({ auctionId, qc, toast }) {
@@ -16,6 +16,7 @@ export default function startLive({ auctionId, qc, toast }) {
   let stopped = false
   let resyncAsked = false
   let handledCloses = 0
+  let rolePending = false // a 4409 arrived; tell the user once the new snapshot shows the outcome
 
   // Debounced (trailing) refetch of the lists the room changes.
   let invTimer = null
@@ -50,6 +51,10 @@ export default function startLive({ auctionId, qc, toast }) {
     if (msg.t === 'snapshot') {
       resyncAsked = false
       bridgeAuction()
+      if (rolePending) {
+        rolePending = false
+        toast?.({ tone: 'info', title: 'Your role changed.' })
+      }
       return
     }
     if (verdict === 'gap') return askResync()
@@ -65,10 +70,13 @@ export default function startLive({ auctionId, qc, toast }) {
     if (st.closes === handledCloses) return
     handledCloses = st.closes
     if (st.code === 4409) {
+      // Membership changed: a new role, or removal (then the reconnect ends in 4404).
+      rolePending = true
       qc.invalidateQueries({ queryKey: MINE_KEY })
       qc.invalidateQueries({ queryKey: auctionKey(auctionId), exact: true })
-      toast?.({ tone: 'info', title: 'Your role changed.' })
     } else if (st.code === 4404) {
+      if (rolePending) toast?.({ tone: 'info', title: 'You no longer have access to this auction.' })
+      rolePending = false
       qc.invalidateQueries({ queryKey: MINE_KEY })
     }
   }

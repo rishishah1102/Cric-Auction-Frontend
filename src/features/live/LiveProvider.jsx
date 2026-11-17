@@ -17,16 +17,20 @@ export default function LiveProvider({ children }) {
   const onLive = useMatch('/a/:auctionId/live') !== null
   const inRoom = auction.status === 'live' || auction.status === 'paused'
 
-  const [stay, setStay] = useState(false)
-  const stayNow = onLive && (inRoom || stay)
-  if (stayNow !== stay) setStay(stayNow) // derived state, adjusted while rendering
+  // The auction whose room the caller entered while it ran (cleared off /live).
+  const [stayFor, setStayFor] = useState(null)
+  const stayNow = onLive && (inRoom || stayFor === auctionId)
+  const nextStay = stayNow ? auctionId : null
+  if (nextStay !== stayFor) setStayFor(nextStay) // derived state, adjusted while rendering
 
   const allowed = inRoom || isAdmin || stayNow
   const want = inRoom || (onLive && allowed)
 
   const qc = useQueryClient()
   const { show } = useToast()
-  const [runtime, setRuntime] = useState(null)
+  // Tagged with its auction, so after a direct A -> B switch B never sees A's room.
+  const [live, setLive] = useState(null)
+  const runtime = live?.auctionId === auctionId ? live.rt : null
 
   useEffect(() => {
     if (!want) return undefined
@@ -35,14 +39,14 @@ export default function LiveProvider({ children }) {
     import('./live-runtime.js').then((m) => {
       if (cancelled) return
       rt = m.default({ auctionId, qc, toast: show })
-      setRuntime(rt)
+      setLive({ auctionId, rt })
     }, (e) => {
       if (!cancelled) show({ tone: 'error', title: 'Could not load the live room.', body: e?.message })
     })
     return () => {
       cancelled = true
       rt?.stop()
-      setRuntime(null)
+      setLive((cur) => (cur?.rt === rt ? null : cur))
     }
   }, [want, auctionId, qc, show])
 

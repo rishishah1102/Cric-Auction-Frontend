@@ -1,4 +1,5 @@
 import { refresh } from './api'
+import { getSession } from './session'
 
 // Live-room socket: auth/join handshake, acks, close-code policy and backoff.
 // Ops are sent once and never resent: a drop rejects them as UNKNOWN_RESULT.
@@ -43,6 +44,7 @@ export function createLiveSocket({ url, auctionId, getToken, onMessage, onStatus
   let fullStreak = 0
   let authFailAt = 0
   let protoFailAt = 0
+  let memberFailAt = 0
   let protoLogged = false
   let dialing = false // fetching a token / creating the socket
   let closes = 0 // bumps on every server-side close, so listeners act once per close
@@ -182,6 +184,13 @@ export function createLiveSocket({ url, auctionId, getToken, onMessage, onStatus
         try {
           await refresh()
         } catch {
+          dialing = false
+          if (getSession()) {
+            // Transient (5xx / network): the session is kept, so try again later.
+            authFailAt = 0
+            attempt++
+            return schedule(backoff())
+          }
           // Fatal refresh failures already signed out (and redirect to sign-in).
           reason = 'auth'
           return setState('stopped')
@@ -195,6 +204,11 @@ export function createLiveSocket({ url, auctionId, getToken, onMessage, onStatus
         return setState('stopped')
       case 4409:
         reason = 'role-changed'
+        if (now - memberFailAt < STRIKE_MS) {
+          attempt++ // repeated within 30 s: don't hot-loop
+          return schedule(backoff())
+        }
+        memberFailAt = now
         return schedule(0)
       case 4400:
       case 1009:
@@ -260,7 +274,7 @@ export function createLiveSocket({ url, auctionId, getToken, onMessage, onStatus
   // Network back or tab visible again: skip a pending backoff wait, but never
   // revive a terminal 'stopped' (4404, auth, protocol) on its own.
   const nudge = () => {
-    if (state === 'reconnecting' && !document.hidden) retryNow()
+    if ((state === 'reconnecting' || state === 'connecting') && !document.hidden) retryNow()
   }
   const onVisible = () => {
     if (document.visibilityState === 'visible') nudge()
