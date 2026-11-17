@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useToast } from '../../components/ui/toast-context'
@@ -91,6 +91,10 @@ export default function Fixtures() {
   const fixtures = useQuery({ queryKey: fixturesKey(id), queryFn: ({ signal }) => listFixtures(id, undefined, signal) })
   // {kind: 'round'|'fixture', item?, roundId?}; epoch remounts a sheet for a fresh snapshot.
   const [sheet, setSheet] = useState(null)
+  const sheetRef = useRef(sheet)
+  useEffect(() => {
+    sheetRef.current = sheet
+  }, [sheet])
   const { show } = useToast()
   const [toggled, setToggled] = useState(() => new Set())
 
@@ -110,13 +114,17 @@ export default function Fixtures() {
   // or close it when the item is gone.
   const onStale = async (message) => {
     const [r, f] = await Promise.all([rounds.refetch(), fixtures.refetch()])
-    setSheet((s) => {
-      if (!s?.item) return s
-      const fresh = (s.kind === 'round' ? r.data : f.data)?.find((x) => x.id === s.item.id)
-      if (!fresh) { show({ tone: 'warn', title: 'That item no longer exists.' }); return null }
-      show({ tone: 'warn', title: message || 'Someone changed this. Reloaded.' })
-      return { ...s, item: fresh, epoch: (s.epoch || 0) + 1 }
-    })
+    // Side effects stay outside the updater (StrictMode may run it twice).
+    const s = sheetRef.current
+    if (!s?.item) return
+    const fresh = (s.kind === 'round' ? r.data : f.data)?.find((x) => x.id === s.item.id)
+    if (!fresh) {
+      show({ tone: 'warn', title: 'That item no longer exists.' })
+      setSheet(null)
+      return
+    }
+    show({ tone: 'warn', title: message || 'Someone changed this. Reloaded.' })
+    setSheet((cur) => (cur?.item?.id === fresh.id ? { ...cur, item: fresh, epoch: (cur.epoch || 0) + 1 } : cur))
   }
 
   const failed = rounds.isError ? rounds : fixtures.isError ? fixtures : null
