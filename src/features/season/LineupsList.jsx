@@ -6,7 +6,7 @@ import { ROLE_ORDER } from './xi-rules'
 
 function Card({ auctionId, entry, team, mine }) {
   const squad = useSquad(auctionId, entry.hidden ? null : entry.teamId)
-  const names = usePlayerNames(auctionId, entry.hidden ? [] : entry.playerIds, squad.byId)
+  const names = usePlayerNames(auctionId, entry.hidden ? [] : entry.playerIds, squad.byId, !squad.isPending)
   const players = entry.playerIds.map((id) => names.get(id)).filter(Boolean)
   const groups = ROLE_ORDER.map(([role, short]) => [short, players.filter((p) => p.role === role)]).filter(([, l]) => l.length)
   const unset = !entry.hidden && entry.playerIds.length === 0

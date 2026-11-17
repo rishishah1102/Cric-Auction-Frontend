@@ -26,12 +26,13 @@ export function useSquad(auctionId, teamId) {
 
 // id -> {id, name, role, overseas, number}: the squad first, then GET /players/:id for
 // released or dropped players that are no longer in it.
-export function usePlayerNames(auctionId, ids, squadById) {
+export function usePlayerNames(auctionId, ids, squadById, squadReady = true) {
   const extra = useMemo(() => [...new Set(ids)].filter((id) => !squadById?.has(id)), [ids, squadById])
   const datas = useQueries({
     queries: extra.map((pid) => ({
       queryKey: [...playersKey(auctionId), 'one', pid],
       staleTime: 5 * 60_000,
+      enabled: squadReady,
       queryFn: ({ signal }) => api(`/auctions/${encodeURIComponent(auctionId)}/players/${encodeURIComponent(pid)}`, { signal }),
     })),
     combine: (rs) => rs.map((r) => r.data), // structurally shared, so stable between renders

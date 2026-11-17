@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useAuth } from '../auth/auth-context'
+import { formatDate, formatTime } from '../../lib/format'
 import { useToast } from '../../components/ui/toast-context'
 import Button from '../../components/ui/Button'
 import EmptyState from '../../components/ui/EmptyState'
@@ -19,19 +21,19 @@ import { usePlayerNames, useSquad } from './useSquad'
 import { XI_RULES, checkXI } from './xi-rules'
 import './season.css'
 
-const draftKey = (a, r, t) => `cric.xi.${a}.${r}.${t}`
-function readDraft(a, r, t) {
+const draftKey = (u, a, r, t) => `cric.xi.${u}.${a}.${r}.${t}`
+function readDraft(u, a, r, t) {
   try {
-    const v = JSON.parse(sessionStorage.getItem(draftKey(a, r, t)) || 'null')
+    const v = JSON.parse(sessionStorage.getItem(draftKey(u, a, r, t)) || 'null')
     return Array.isArray(v) && v.every((x) => typeof x === 'string') ? v : null
   } catch {
     return null
   }
 }
-function writeDraft(a, r, t, ids) {
+function writeDraft(u, a, r, t, ids) {
   try {
-    if (ids) sessionStorage.setItem(draftKey(a, r, t), JSON.stringify(ids))
-    else sessionStorage.removeItem(draftKey(a, r, t))
+    if (ids) sessionStorage.setItem(draftKey(u, a, r, t), JSON.stringify(ids))
+    else sessionStorage.removeItem(draftKey(u, a, r, t))
   } catch {
     /* storage unavailable: the draft just won't survive a reload */
   }
@@ -42,6 +44,7 @@ const nameList = (ids, pool) => ids.map((i) => pool.get(i)?.name || 'A player').
 export default function XiPicker() {
   const { auction, role, isAdmin, teamId: myTeam } = useAuction()
   const id = auction.id
+  const uid = useAuth().user?.id || 'anon'
   const qc = useQueryClient()
   const { show } = useToast()
   const [params, setParams] = useSearchParams()
@@ -94,7 +97,7 @@ export default function XiPicker() {
   const key = round && team ? `${round.id}.${team.id}` : ''
   const [draftState, setDraftState] = useState({ key: '', ids: null })
   // eslint-disable-next-line react-hooks/exhaustive-deps -- read once per round/team switch
-  const stored = useMemo(() => (key ? readDraft(id, round.id, team.id) : null), [id, key])
+  const stored = useMemo(() => (key ? readDraft(uid, id, round.id, team.id) : null), [uid, id, key])
   const draft = draftState.key === key ? draftState.ids : stored
   const [serverErr, setServerErr] = useState(null) // {key, fields}
   const [lockHit, setLockHit] = useState(null) // {roundId, message, ids}
@@ -102,7 +105,7 @@ export default function XiPicker() {
 
   const squad = useSquad(id, team?.id)
   const entryIds = useMemo(() => (entry ? [...entry.playerIds, ...entry.missing, ...entry.dropped] : []), [entry])
-  const pool = usePlayerNames(id, entryIds, squad.byId)
+  const pool = usePlayerNames(id, entryIds, squad.byId, !squad.isPending)
 
   const missing = useMemo(() => new Set(entry?.missing || []), [entry])
   const serverIds = useMemo(() => (entry ? entry.playerIds.filter((x) => !missing.has(x)) : []), [entry, missing])
@@ -121,7 +124,7 @@ export default function XiPicker() {
   const setPicks = (ids) => {
     setDraftState({ key, ids })
     setServerErr(null)
-    writeDraft(id, round.id, team.id, ids)
+    writeDraft(uid, id, round.id, team.id, ids)
   }
   const toggle = (pid) => {
     if (!editable) return
@@ -147,7 +150,7 @@ export default function XiPicker() {
     },
     onSuccess: (_d, v) => {
       setDraftState({ key: `${v.roundId}.${v.teamId}`, ids: null })
-      writeDraft(id, v.roundId, v.teamId, null)
+      writeDraft(uid, id, v.roundId, v.teamId, null)
       setServerErr(null)
       show({ tone: 'ok', title: 'XI saved.' })
     },
@@ -159,13 +162,13 @@ export default function XiPicker() {
   const nextRound = useMemo(() => {
     if (!list || !round) return null
     const after = [...list].sort((a, b) => a.number - b.number).filter((r) => r.number > round.number)
-    return after.find((r) => liveStatus(r) === 'open') || after[0] || null
+    return after.find((r) => liveStatus(r) === 'open') || null
   }, [list, round])
   const useNext = () => {
     if (!nextRound || !team || !lockHit) return
     const ids = lockHit.ids
-    writeDraft(id, round.id, team.id, null)
-    writeDraft(id, nextRound.id, team.id, ids)
+    writeDraft(uid, id, round.id, team.id, null)
+    writeDraft(uid, id, nextRound.id, team.id, ids)
     setDraftState({ key: `${nextRound.id}.${team.id}`, ids })
     setLockHit(null)
     const p = new URLSearchParams(params)
@@ -223,7 +226,7 @@ export default function XiPicker() {
           {canPick && team && entry && (
             <div className="xi-editor" style={{ '--c': team.color }}>
               {entry.hidden && <p className="xi-note">Hidden until round locks</p>}
-              {lockedEdit && <p className="xi-note warn" role="status">Editing a locked round: changes recompute points.</p>}
+              {lockedEdit && <p className="xi-note warn" role="status">Editing a locked round: changes recompute points. Only players in the squad at lock count.</p>}
               {!editable && !entry.hidden && <p className="xi-note" role="status">{status === 'open' ? 'You can view this XI but not change it.' : 'This round is locked. The XI is frozen.'}</p>}
               {editable && !lockedEdit && entry.carriedFrom > 0 && <p className="xi-note" role="status">Carried from round {entry.carriedFrom}; save to confirm.</p>}
               {!editable && entry.carriedFrom > 0 && <p className="xi-note" role="status">Carried from round {entry.carriedFrom}.</p>}
@@ -231,7 +234,7 @@ export default function XiPicker() {
               {entry.frozen && entry.dropped.length > 0 && <p className="xi-note warn" role="status">Dropped at lock: {nameList(entry.dropped, pool)}.</p>}
               {lockBanner && (
                 <div className="xi-note bad" role="alert">
-                  <span>{lockBanner.message}</span>
+                  <span>{lockBanner.message.replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/, (iso) => `${formatDate(iso)} ${formatTime(iso)}`)}</span>
                   {nextRound && <Button size="sm" onClick={useNext}>Use these for round {nextRound.number}</Button>}
                 </div>
               )}
