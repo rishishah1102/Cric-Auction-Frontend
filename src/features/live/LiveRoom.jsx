@@ -1,18 +1,31 @@
+import { useState } from 'react'
 import { Link, Navigate } from 'react-router'
-import EmptyState from '../../components/ui/EmptyState'
+import Sky from '../../components/atmosphere/Sky'
+import Towers from '../../components/atmosphere/Towers'
+import Turf from '../../components/atmosphere/Turf'
 import ErrorState from '../../components/ui/ErrorState'
+import Icon from '../../components/ui/Icon'
+import Segmented from '../../components/ui/Segmented'
+import Skeleton from '../../components/ui/Skeleton'
+import { useMediaQuery } from '../../lib/useMediaQuery'
 import { useAuction } from '../workspace/workspace-context'
+import '../teams/teams.css'
+import BidLadder from './BidLadder'
+import ConnBanner from './ConnBanner'
 import { useLive, useLiveActions, useLiveAllowed, useLiveReady } from './live-context'
+import Paddles from './Paddles'
+import PreLive from './PreLive'
+import Reactions, { ReactionFloat } from './Reactions'
+import RoomSummary from './RoomSummary'
+import { AdminSlot, BidSlot } from './slots'
+import SoldScene from './SoldScene'
+import Stage from './Stage'
+import TopBar from './TopBar'
+import WalkOut from './WalkOut'
+import './live.css'
 
-const CONN_TEXT = {
-  idle: 'Loading the room…',
-  connecting: 'Connecting…',
-  open: 'Connected',
-  reconnecting: 'Reconnecting…',
-  stopped: 'Disconnected',
-}
-const REASON_TEXT = {
-  restarting: 'Server restarting…',
+const STOP_TEXT = {
+  restarting: 'The server is restarting.',
   full: 'The room is full right now.',
   offline: "You're offline.",
   'role-changed': 'Your role changed.',
@@ -20,44 +33,130 @@ const REASON_TEXT = {
   auth: 'Your session ended.',
 }
 
-// Temporary debug view of the live store; Task 3 replaces it with the board.
+function Atmosphere({ desktop }) {
+  return (
+    <>
+      <Sky night />
+      <Towers beams={desktop} />
+      <Turf />
+    </>
+  )
+}
+
+function BoardSkeleton() {
+  return (
+    <div className="lv-skel" aria-busy="true" aria-label="Loading the room">
+      <Skeleton w={112} h={112} r={56} />
+      <Skeleton w="min(320px,80%)" h={36} />
+      <Skeleton w="min(240px,60%)" h={16} />
+      <Skeleton w="min(360px,90%)" h={96} r={12} />
+    </div>
+  )
+}
+
+function DesktopBoard() {
+  const canAdmin = useLive((s) => Boolean(s.me?.canAdmin))
+  return (
+    <div className="lv-board desk">
+      <aside className="lv-ladder"><BidLadder /></aside>
+      <section className="lv-center">
+        <div className="lv-stagebox">
+          <Stage />
+          <WalkOut />
+          <SoldScene />
+          <ReactionFloat />
+        </div>
+        <Reactions />
+        <div className="lv-bid"><BidSlot /></div>
+      </section>
+      <aside className="lv-side">
+        {/* Task 5: call tiles render above the admin controls. */}
+        {canAdmin && <AdminSlot />}
+      </aside>
+      <div className="lv-paddle-row"><Paddles /></div>
+    </div>
+  )
+}
+
+function PhoneBoard() {
+  const canAdmin = useLive((s) => Boolean(s.me?.canAdmin))
+  const [tab, setTab] = useState('bids')
+  const [adminOpen, setAdminOpen] = useState(false)
+  return (
+    <div className="lv-board mob">
+      <div className="lv-scroll">
+        {canAdmin && (
+          <div className="lv-admin-row">
+            <button type="button" className="btn ghost sm" aria-expanded={adminOpen} onClick={() => setAdminOpen((o) => !o)}>
+              <Icon name="cog" size={18} /><span className="btn-label">{adminOpen ? 'Close admin' : 'Admin'}</span>
+            </button>
+          </div>
+        )}
+        <div className="lv-stagebox">
+          <Stage />
+          <WalkOut />
+          <SoldScene />
+          <ReactionFloat />
+        </div>
+        <Reactions />
+        <Segmented
+          label="Bids or teams"
+          value={tab}
+          onChange={setTab}
+          options={[{ value: 'bids', label: 'Bids' }, { value: 'teams', label: 'Teams' }]}
+        />
+        <div className="lv-tab">{tab === 'bids' ? <BidLadder /> : <Paddles />}</div>
+      </div>
+      <div className="lv-bid"><BidSlot /></div>
+      {canAdmin && adminOpen && (
+        <div className="lv-admin-sheet" role="region" aria-label="Admin controls">
+          <AdminSlot />
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function LiveRoom() {
   const { base } = useAuction()
   const allowed = useLiveAllowed()
   const ready = useLiveReady()
-  const conn = useLive((s) => s.conn)
-  const auction = useLive((s) => s.auction)
-  const lot = useLive((s) => s.lot)
-  const me = useLive((s) => s.me)
-  const epoch = useLive((s) => s.epoch)
-  const seq = useLive((s) => s.seq)
-  const teamCount = useLive((s) => s.teamOrder.length)
+  const connState = useLive((s) => s.conn.state)
+  const code = useLive((s) => s.conn.code)
+  const reason = useLive((s) => s.conn.reason)
+  const status = useLive((s) => s.auction?.status)
   const { retry } = useLiveActions()
+  const desktop = useMediaQuery('(min-width: 1024px)')
 
   if (!allowed) return <Navigate to={base} replace />
-  if (conn.state === 'stopped' && conn.code === 4404) {
+  if (connState === 'stopped' && code === 4404) {
     return <ErrorState error={{ code: 'NOT_FOUND' }}><Link to="/home" className="btn ghost">Back home</Link></ErrorState>
   }
-  const status = REASON_TEXT[conn.reason] || CONN_TEXT[conn.state]
+
+  let body
+  if (connState === 'stopped') {
+    body = (
+      <div className="lv-state">
+        <ErrorState error={{ code: 'STOPPED', message: STOP_TEXT[reason] || 'The live connection stopped.' }} onRetry={retry}>
+          <Link to={base} className="btn ghost">Back to hub</Link>
+        </ErrorState>
+      </div>
+    )
+  } else if (!ready) body = <BoardSkeleton />
+  else if (status === 'live' || status === 'paused') body = desktop ? <DesktopBoard /> : <PhoneBoard />
+  else if (status === 'completed') body = <div className="lv-page"><RoomSummary /></div>
+  else body = <div className="lv-page"><PreLive /></div>
+
   return (
-    <section className="live-debug" data-conn={conn.state} style={{ padding: 16, overflow: 'auto', height: '100%' }}>
-      <p role="status">
-        {status}
-        {conn.state === 'reconnecting' && conn.attempt > 0 && ` (attempt ${conn.attempt})`}
-      </p>
-      {conn.state === 'stopped' && retry && <button type="button" className="btn" onClick={retry}>Retry</button>}
-      {!ready ? (
-        <EmptyState title="Live room" />
-      ) : (
-        <dl className="num">
-          <dt>Auction</dt><dd>{auction.name} · {auction.status} · round {auction.round}</dd>
-          <dt>Me</dt><dd>{me ? `${me.role}${me.canAdmin ? ' · admin' : ''}${me.canBid ? ' · can bid' : ''}` : '—'}</dd>
-          <dt>Lot</dt><dd>{lot ? `#${lot.lotNo} ${lot.player?.name} · top ${lot.top?.amount ?? '—'} · next ${lot.nextMin} · ${lot.bids.length} bids` : 'none'}</dd>
-          <dt>Teams</dt><dd>{teamCount}</dd>
-          <dt>Epoch / seq</dt><dd>{epoch ?? 'seed'} / {seq ?? '—'}</dd>
-        </dl>
+    <div className="lv" data-status={status || 'loading'}>
+      <Atmosphere desktop={desktop} />
+      {ready ? <TopBar /> : (
+        <header className="lv-top">
+          <Link to={base} className="btn icon lv-back" aria-label="Back to hub"><Icon name="back" size={22} /></Link>
+        </header>
       )}
-      <Link to={base} className="btn ghost">Back to hub</Link>
-    </section>
+      <ConnBanner />
+      {body}
+    </div>
   )
 }
