@@ -92,10 +92,12 @@ function parseJson(text) {
 function toError(res, text) {
   const j = text ? parseJson(text) : null
   const e = j?.error || {}
+  // A 5xx without our JSON envelope comes from a proxy/CDN (cold start, deploy, outage).
+  const unavailable = res.status >= 500 && !j?.error
   return new ApiError({
     status: res.status,
-    code: e.code || (res.status === 404 ? 'NOT_FOUND' : 'HTTP_' + res.status),
-    message: e.message || res.statusText || 'Request failed',
+    code: e.code || (unavailable ? 'UNAVAILABLE' : res.status === 404 ? 'NOT_FOUND' : 'HTTP_' + res.status),
+    message: unavailable ? 'The server is unavailable right now. Please try again shortly.' : e.message || res.statusText || 'Request failed',
     fields: e.fields,
     requestId: j?.requestId || res.headers.get('X-Request-ID'),
   })
@@ -115,7 +117,10 @@ export function refresh() {
   if (refreshing) return refreshing
   refreshing = (async () => {
     const s = getSession()
-    if (!s?.refreshToken) throw new ApiError({ status: 401, code: 'UNAUTHENTICATED', message: 'Signed out' })
+    if (!s?.refreshToken) {
+      signOut()
+      throw new ApiError({ status: 401, code: 'UNAUTHENTICATED', message: 'Signed out' })
+    }
     const { res, text } = await doFetch('/auth/refresh', { method: 'POST', body: { refreshToken: s.refreshToken }, auth: false })
     if (!res.ok) {
       const err = toError(res, text)
@@ -153,6 +158,11 @@ export async function api(path, { method = 'GET', body, query, signal, auth = tr
       }
     }
     ;({ res, text } = await doFetch(path, opts))
+    if (res.status === 401) {
+      // A freshly refreshed token was still rejected: the session is unusable.
+      if (getSession()) signOut()
+      throw toError(res, text)
+    }
   }
 
   if (!res.ok) throw toError(res, text)

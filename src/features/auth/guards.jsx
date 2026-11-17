@@ -13,8 +13,8 @@ export function RequireSession() {
   }
   if (me.data) return <Outlet />
   if (me.isError) {
-    // 401s end in the cric:signed-out redirect; anything else can be retried.
-    if (me.error?.status === 401) return <RouteFallback />
+    // 401s normally end in the cric:signed-out redirect; this is the backstop.
+    if (me.error?.status === 401) return <Navigate to={`/signin?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />
     return (
       <ErrorScreen>
         <ErrorState error={me.error} onRetry={() => me.refetch()} />

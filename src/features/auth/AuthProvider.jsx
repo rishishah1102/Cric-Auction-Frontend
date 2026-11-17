@@ -16,7 +16,7 @@ export default function AuthProvider({ children }) {
 
   useEffect(() => onSessionChange((s) => {
     setLocal(s)
-    if (!s) qc.removeQueries({ queryKey: ME_KEY })
+    if (!s) qc.clear() // also fires for sign-out in another tab: drop the previous user's cache
   }), [qc])
 
   const me = useQuery({
@@ -42,6 +42,8 @@ export default function AuthProvider({ children }) {
   const signIn = useCallback((result) => {
     setSignedOut(false)
     setSession({ accessToken: result.accessToken, refreshToken: result.refreshToken, expiresAt: result.expiresAt })
+    const prev = qc.getQueryData(ME_KEY)
+    if (prev?.id !== result.user?.id) qc.clear()
     qc.setQueryData(ME_KEY, result.user)
   }, [qc])
 
