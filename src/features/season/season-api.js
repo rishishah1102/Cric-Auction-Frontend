@@ -50,13 +50,15 @@ export async function getPlayerStandings(id, { teamId, limit } = {}, signal) {
 export const getFixturePoints = (id, fixtureId, signal) => api(`${base(id)}/fixtures/${encodeURIComponent(fixtureId)}/points`, { signal })
 export const putFixturePoints = (id, fixtureId, points) =>
   api(`${base(id)}/fixtures/${encodeURIComponent(fixtureId)}/points`, { method: 'PUT', body: { points } })
-export const cricbuzzPoints = (id, fixtureId, { apply, refresh, overwriteManual } = {}) =>
+// apply must send the previewed `hash`; a changed scorecard is 409 PREVIEW_STALE.
+export const cricbuzzPoints = (id, fixtureId, { apply, refresh, overwriteManual, hash } = {}) =>
   api(`${base(id)}/fixtures/${encodeURIComponent(fixtureId)}/points/cricbuzz`, {
     method: 'POST',
-    query: { apply: apply ? 'true' : undefined, refresh: refresh ? 'true' : undefined, overwriteManual: overwriteManual ? 'true' : undefined },
+    query: { apply: apply ? 'true' : undefined, refresh: refresh ? 'true' : undefined, overwriteManual: overwriteManual ? 'true' : undefined, hash: apply ? hash : undefined },
   })
 export const putMappings = (id, mappings) => api(`${base(id)}/cricbuzz/mappings`, { method: 'PUT', body: { mappings } })
 
+// Both are 404 until the backend sync endpoints ship; the UI hides Sync now then.
 export const syncNow = (id) => api(`${base(id)}/season/sync`, { method: 'POST' })
 export const getSeasonStatus = (id, signal) => api(`${base(id)}/season/status`, { signal })
 
@@ -65,3 +67,9 @@ export const getCbMatches = (id, { q, refresh } = {}, signal) =>
   api(`${base(id)}/cricbuzz/matches`, { query: { q, refresh: refresh ? 'true' : undefined }, signal })
 // {month, calls, quota, upstreamRemaining, exhausted, resetsAt}
 export const getCbUsage = (id, signal) => api(`${base(id)}/cricbuzz/usage`, { signal })
+
+// Local player search for mapping and manual entry (name + role).
+export async function searchPlayers(id, q, signal) {
+  return list(await api(`${base(id)}/players`, { query: { q, limit: 20 }, signal }))
+}
+export const playerSearchKey = (id, q) => [...seasonKey(id), 'player-search', q]

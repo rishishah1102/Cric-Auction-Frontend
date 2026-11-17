@@ -13,6 +13,7 @@ import { getStandings, standingsKey } from './season-api'
 import './season.css'
 
 const FixturePointsSheet = lazy(() => import('./FixturePointsSheet'))
+const EnterPoints = lazy(() => import('./EnterPoints'))
 const POLL_MS = 5000
 const POLL_MAX_MS = 120000
 
@@ -49,7 +50,7 @@ export default function PointsTable() {
       {tab === 'players' ? (
         <PlayersBoard auctionId={id} />
       ) : tab === 'enter' ? (
-        <EmptyState title="Enter points" body="Manual points entry arrives next." />
+        <Suspense fallback={<Skeleton h={120} r={12} />}><EnterPoints auctionId={id} /></Suspense>
       ) : q.isError ? (
         <ErrorState error={q.error} onRetry={() => q.refetch()} />
       ) : q.isPending ? (
