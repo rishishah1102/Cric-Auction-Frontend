@@ -66,7 +66,9 @@ export default function AdminConsole() {
     if (!lot || s.lot?.id !== lot.id || s.lot.top?.bidId !== top?.bidId) {
       return op.say('undo', { title: 'The bids just changed.', body: 'Check the board, then press Undo bid again.' })
     }
-    send('undo', 'undo', { lotId: lot.id })
+    // bidId: the top bid on screen. Today's backend decodes and ignores it on undo;
+    // a follow-up makes undo CONFLICT when it is no longer the latest bid.
+    send('undo', 'undo', { lotId: lot.id, bidId: top?.bidId })
   }
   // skip carries no lot id: only send it for the lot on screen.
   const skip = () => {

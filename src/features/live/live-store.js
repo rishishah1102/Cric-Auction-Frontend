@@ -69,6 +69,7 @@ export function reduce(state, msg) {
       return {
         ...state,
         lot: d.lot || null,
+        lastClosed: d.lot ? null : state.lastClosed, // the server clears it when a lot opens
         ...(d.teams ? teamMap(d.teams) : null),
         scene: d.lot ? { kind: 'walkout', key: d.lot.id, data: d.lot.player } : state.scene,
       }
@@ -99,7 +100,7 @@ export function reduce(state, msg) {
       return d.counts ? patchAuction(next, { counts: d.counts }) : next
     }
     case 'lot.skipped':
-      return { ...state, lot: null }
+      return { ...state, lot: null, lastClosed: null }
     case 'sale.undone': {
       const next = { ...state, lot: d.lot || null, lastClosed: null, ...withTeam(state, d.team), scene: NO_SCENE }
       return d.counts ? patchAuction(next, { counts: d.counts }) : next

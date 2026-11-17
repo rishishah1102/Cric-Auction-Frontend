@@ -82,9 +82,9 @@
 .pc-stats dt{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
 .pc-stats dd{margin:0;font:700 clamp(15px,1.6vw,22px)/1 var(--f-num)}
 
-.lv-price{position:relative;width:100%;max-width:min(100%,640px)}
+.lv-price{position:relative;width:100%;max-width:min(100%,640px);container-type:inline-size}
 .led-board{padding:6px 12px 8px;border-radius:12px;background:var(--board);border:2px solid var(--line2);box-shadow:inset 0 0 18px #000,0 0 30px -8px rgba(var(--acc-rgb),.5);overflow:hidden}
-.led-amt{display:inline-block;font:700 min(clamp(38px,8vw,104px),19cqw)/1.05 var(--f-num);color:var(--board-ink);text-shadow:0 0 18px rgba(var(--board-ink-rgb),.55);animation:lv-bump .35s ease-out;white-space:nowrap}
+.led-amt{display:inline-block;font:700 min(clamp(38px,8vw,104px),16cqi)/1.05 var(--f-num);color:var(--board-ink);text-shadow:0 0 18px rgba(var(--board-ink-rgb),.55);animation:lv-bump .35s ease-out;white-space:nowrap}
 .led-amt .money{font:inherit}
 @keyframes lv-bump{from{scale:1.08}}
 .lv-price[data-paused] .led-amt{opacity:.45}
@@ -201,7 +201,7 @@
   .pc-meta{font-size:clamp(14px,1vw,20px)}
   .pc-wrap{width:min(100%,720px)}
   .lv-price{max-width:100%}
-  .led-amt{font-size:min(12vw,19cqw)}
+  .led-amt{font-size:min(10vw,16cqi,180px)}
   .lad{font-size:14px}
   .lad-amt{font-size:16px}
   .pd strong{font-size:15px}

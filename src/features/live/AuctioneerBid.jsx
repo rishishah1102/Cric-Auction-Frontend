@@ -38,8 +38,8 @@ export default function AuctioneerBid() {
   // Why a team can't take any bid on this lot (amount aside).
   const structural = (t) => {
     if (top && top.teamId === t.id) return 'top bid'
-    if (t.squad.count >= rules.squadMax) return 'squad full'
-    if (p.overseas && t.squad.overseas >= rules.overseasMax) return 'overseas full'
+    if ((t.squad?.count ?? 0) >= rules.squadMax) return 'squad full'
+    if (p.overseas && (t.squad?.overseas ?? 0) >= rules.overseasMax) return 'overseas full'
     return null
   }
   // Highest ladder amount any team can still pay: the stepper stops there.

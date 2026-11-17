@@ -68,8 +68,8 @@ export default function OwnerBid() {
   // A pick that fell below nextMin (or off the list) moves to the first chip.
   const amountC = chipCents.includes(pick) ? pick : chipCents[0] ?? null
   const busy = op.isBusy('bid')
-  const full = Boolean(team && rules && team.squad.count >= rules.squadMax)
-  const overseasFull = Boolean(team && rules && p.overseas && team.squad.overseas >= rules.overseasMax)
+  const full = Boolean(team && rules && (team.squad?.count ?? 0) >= rules.squadMax)
+  const overseasFull = Boolean(team && rules && p.overseas && (team.squad?.overseas ?? 0) >= rules.overseasMax)
 
   let reason = null
   if (!team) reason = 'Your team is not in this auction.'
