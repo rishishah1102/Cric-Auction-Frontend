@@ -12,6 +12,10 @@ import { useMediaQuery } from '../../lib/useMediaQuery'
 import { useAuction } from '../workspace/workspace-context'
 import '../teams/teams.css'
 import BidLadder from './BidLadder'
+import CallAdmin from './call/CallAdmin'
+import CallDock from './call/CallDock'
+import CallProvider from './call/CallProvider'
+import VideoTiles from './call/VideoTiles'
 import ConnBanner from './ConnBanner'
 import { useLive, useLiveActions, useLiveAllowed, useLiveReady } from './live-context'
 import Paddles from './Paddles'
@@ -84,7 +88,9 @@ function DesktopBoard() {
         <div className="lv-bid"><BidSlot /></div>
       </section>
       <aside className="lv-side">
-        {/* Task 5: call tiles render above the admin controls. */}
+        <CallDock />
+        <VideoTiles />
+        {canAdmin && <CallAdmin />}
         {canAdmin && <AdminSlot />}
       </aside>
       <div className="lv-paddle-row"><Paddles /></div>
@@ -99,6 +105,7 @@ function PhoneBoard() {
   return (
     <div className="lv-board mob">
       <div className="lv-scroll">
+        <VideoTiles />
         {canAdmin && (
           <div className="lv-admin-row">
             <button type="button" className="btn ghost sm" aria-expanded={adminOpen} onClick={() => setAdminOpen((o) => !o)}>
@@ -122,6 +129,7 @@ function PhoneBoard() {
       <div className="lv-bid"><BidSlot /></div>
       {canAdmin && (
         <div className="lv-admin-sheet" role="region" aria-label="Admin controls" hidden={!adminOpen}>
+          <CallAdmin />
           <AdminSlot />
         </div>
       )}
@@ -159,9 +167,12 @@ export default function LiveRoom() {
   else if (status === 'completed') body = <div className="lv-page"><RoomSummary /></div>
   else body = <div className="lv-page"><PreLive /></div>
 
+  const inBoard = ready && connState !== 'stopped' && (status === 'live' || status === 'paused')
   return (
+    <CallProvider>
     <div className="lv" data-status={status || 'loading'}>
       <Atmosphere desktop={desktop} />
+      {inBoard && !desktop && <CallDock strip />}
       {ready ? <TopBar /> : (
         <header className="lv-top">
           <Link to={base} className="btn icon lv-back" aria-label="Back to hub"><Icon name="back" size={22} /></Link>
@@ -172,5 +183,6 @@ export default function LiveRoom() {
       <div className="lv-scenes"><WalkOut /><SoldScene /></div>
       <Announcer />
     </div>
+    </CallProvider>
   )
 }
