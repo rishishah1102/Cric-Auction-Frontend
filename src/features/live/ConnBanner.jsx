@@ -8,6 +8,7 @@ export default function ConnBanner() {
   const attempt = useLive((s) => s.conn.attempt)
   const { retry } = useLiveActions()
 
+  if (state === 'stopped') return null
   let text = null
   let canRetry = false
   if (reason === 'restarting') text = 'Server restarting…'

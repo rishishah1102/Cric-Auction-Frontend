@@ -51,7 +51,7 @@ function Tally() {
   const counts = {}
   for (const r of reactions) counts[r.emoji] = (counts[r.emoji] || 0) + 1
   return (
-    <p className="rx-tally num" role="status">
+    <p className="rx-tally num">
       {EMOJI.filter((e) => counts[e]).map((e) => <span key={e}>{e} {counts[e]}</span>)}
     </p>
   )

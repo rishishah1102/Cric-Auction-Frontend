@@ -34,7 +34,7 @@
 /* board shell */
 .lv-board{flex:1;min-height:0}
 .lv-h{font:800 13px/1 var(--f-disp);letter-spacing:.12em;text-transform:var(--disp-tt);color:var(--dim);font-style:var(--disp-fs);margin:0 0 8px}
-.lv-empty{margin:0;color:var(--faint);font-size:13px}
+.lv-empty{margin:0;color:var(--dim);font-size:13px}
 .lv-bid:empty{display:none}
 .lv-bid{flex:none}
 
@@ -79,7 +79,7 @@
 .pc-meta .ellipsis{max-width:16ch}
 .pc-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;margin:4px 0 0}
 .pc-stats>div{display:grid;gap:2px;padding:6px 2px;border-radius:10px;background:rgba(var(--deep-rgb),.55);border:1px solid var(--line2)}
-.pc-stats dt{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.pc-stats dt{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
 .pc-stats dd{margin:0;font:700 clamp(15px,1.6vw,22px)/1 var(--f-num)}
 
 .lv-price{position:relative;width:100%;max-width:min(100%,640px)}
@@ -146,7 +146,7 @@
 .wo-board{position:relative;max-width:100%;padding:4px 14px;border-radius:8px;background:var(--board);border:2px solid var(--line2);box-shadow:inset 0 0 14px #000}
 .wo-name{display:block;font:800 clamp(20px,3.4vw,38px)/1.1 var(--f-disp);letter-spacing:.05em;text-transform:var(--disp-tt);color:var(--board-ink);
   text-shadow:0 0 14px rgba(var(--board-ink-rgb),.5);animation:wo-type .55s steps(var(--k)) .6s both}
-.wo-stats{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.wo-stats{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
 .wo-stats span{display:grid;gap:2px}
 .wo-count{font-size:18px;letter-spacing:0;color:var(--ink);animation:wo-count .9s ease-out .8s both;counter-reset:v var(--wo-n)}
 .wo-count::after{content:counter(v)}
@@ -180,7 +180,7 @@
 .lv-pre-teams{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
 .lv-table{display:grid;gap:6px}
 .lv-tr{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(var(--deep-rgb),.55);border:1px solid var(--line2);font-size:13px}
-.lv-tr.head{padding-block:0;background:none;border:0;font:600 11px/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.lv-tr.head{padding-block:0;background:none;border:0;font:600 11px/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 .lv-tr.foot{border-color:var(--volt)}
 .lv-td{min-width:0}
 .lv-td.team{display:flex;align-items:center;gap:10px}
@@ -191,7 +191,7 @@
   .lv-tr{grid-template-columns:repeat(3,minmax(0,1fr))}
   .lv-tr.head{display:none}
   .lv-td.team{grid-column:1/-1}
-  .lv-td[data-label]::before{content:attr(data-label);display:block;font:600 10px/1.4 var(--f-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+  .lv-td[data-label]::before{content:attr(data-label);display:block;font:600 10px/1.4 var(--f-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 }
 
 /* TV */
@@ -221,3 +221,9 @@
   .pd,.rx-btn{transition:none}
 }
 .lv-price[data-paused] .led-board{padding-bottom:34px}
+
+.lv-admin-sheet[hidden]{display:none}
+/* scenes live at room level so the last SOLD and the first walk-out survive status changes */
+.lv-scenes{position:absolute;z-index:4;pointer-events:none;top:57px;left:0;right:0;height:min(60%,440px)}
+@media (min-width:1024px){.lv-scenes{height:auto;bottom:100px;left:220px;right:300px}}
+@media (min-width:1600px){.lv-scenes{left:260px;right:340px}}

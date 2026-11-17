@@ -33,9 +33,6 @@ export default function SoldScene() {
   const team = sold ? d.team || stored[d.teamId] || null : null
   return (
     <div className={`sd ${scene.kind}`} key={scene.kind + scene.key}>
-      <p className="sr-only" role="status">
-        {sold ? `${d.playerName} sold to ${team?.name || 'a team'} for ${d.price} crore.` : `${d.playerName} went unsold.`}
-      </p>
       {fx && <Suspense fallback={null}><FxCanvas kind="fireworks" duration={SHOW_MS + 600} /></Suspense>}
       <div className="sd-board"><div className="glow-v"><div className="sd-word led">{sold ? 'SOLD' : 'UNSOLD'}</div></div></div>
       {sold && team && <span className="sd-crest"><Crest team={team} size={64} /></span>}

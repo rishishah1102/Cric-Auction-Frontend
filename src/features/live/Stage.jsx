@@ -76,7 +76,7 @@ function Price() {
       <div className="led-board">
         <span key={amount} className="led-amt"><Money value={amount} /></span>
       </div>
-      {paused && <div className="lv-scrim" role="status"><span>Bidding paused</span></div>}
+      {paused && <div className="lv-scrim"><span>Bidding paused</span></div>}
     </div>
   )
 }
@@ -104,11 +104,9 @@ function NextUp() {
 export default function Stage() {
   const hasLot = useLive((s) => s.lot !== null)
   const player = useLive((s) => s.lot?.player ?? null)
-  const lotNo = useLive((s) => s.lot?.lotNo ?? null)
   if (!hasLot || !player) return <NextUp />
   return (
     <div className="stage">
-      <p className="sr-only" role="status">Lot {lotNo}: {player.name} is on the block.</p>
       <div className="pc-wrap">
         <PlayerCard player={player} />
       </div>

@@ -7,6 +7,7 @@ import ErrorState from '../../components/ui/ErrorState'
 import Icon from '../../components/ui/Icon'
 import Segmented from '../../components/ui/Segmented'
 import Skeleton from '../../components/ui/Skeleton'
+import { formatCr } from '../../lib/format'
 import { useMediaQuery } from '../../lib/useMediaQuery'
 import { useAuction } from '../workspace/workspace-context'
 import '../teams/teams.css'
@@ -43,6 +44,21 @@ function Atmosphere({ desktop }) {
   )
 }
 
+// The one polite live region: short strings for lot, sale and pause changes.
+function Announcer() {
+  const scene = useLive((s) => s.scene)
+  const paused = useLive((s) => s.auction?.status === 'paused')
+  const lotNo = useLive((s) => s.lot?.lotNo ?? null)
+  const name = useLive((s) => s.lot?.player?.name ?? '')
+  const team = useLive((s) => (scene.kind === 'sold' ? scene.data?.team?.name || s.teams[scene.data?.teamId]?.name || 'a team' : ''))
+  let msg = ''
+  if (paused) msg = 'Auction paused'
+  else if (scene.kind === 'sold') msg = `${scene.data?.playerName} sold to ${team} for ${formatCr(scene.data?.price)}`
+  else if (scene.kind === 'unsold') msg = `${scene.data?.playerName} unsold`
+  else if (lotNo !== null) msg = `Lot ${lotNo}: ${name} on the block`
+  return <p className="sr-only" aria-live="polite">{msg}</p>
+}
+
 function BoardSkeleton() {
   return (
     <div className="lv-skel" aria-busy="true" aria-label="Loading the room">
@@ -62,8 +78,6 @@ function DesktopBoard() {
       <section className="lv-center">
         <div className="lv-stagebox">
           <Stage />
-          <WalkOut />
-          <SoldScene />
           <ReactionFloat />
         </div>
         <Reactions />
@@ -94,8 +108,6 @@ function PhoneBoard() {
         )}
         <div className="lv-stagebox">
           <Stage />
-          <WalkOut />
-          <SoldScene />
           <ReactionFloat />
         </div>
         <Reactions />
@@ -108,8 +120,8 @@ function PhoneBoard() {
         <div className="lv-tab">{tab === 'bids' ? <BidLadder /> : <Paddles />}</div>
       </div>
       <div className="lv-bid"><BidSlot /></div>
-      {canAdmin && adminOpen && (
-        <div className="lv-admin-sheet" role="region" aria-label="Admin controls">
+      {canAdmin && (
+        <div className="lv-admin-sheet" role="region" aria-label="Admin controls" hidden={!adminOpen}>
           <AdminSlot />
         </div>
       )}
@@ -157,6 +169,8 @@ export default function LiveRoom() {
       )}
       <ConnBanner />
       {body}
+      <div className="lv-scenes"><WalkOut /><SoldScene /></div>
+      <Announcer />
     </div>
   )
 }
