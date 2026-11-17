@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 import { api } from '../../lib/api'
@@ -28,7 +28,7 @@ function useDebounced(value, ms) {
   return v
 }
 
-function Row({ p, team, onOpen }) {
+const Row = memo(function Row({ p, team, onOpen }) {
   const sold = p.status === 'sold' && p.sale
   const [label, tone] = STATUS_PILL[p.status] || [p.status, 'muted']
   return (
@@ -46,7 +46,7 @@ function Row({ p, team, onOpen }) {
       </button>
     </li>
   )
-}
+})
 
 export default function PlayerList() {
   const { auction, isAdmin } = useAuction()
@@ -61,7 +61,11 @@ export default function PlayerList() {
   const teams = useTeams(auction.id)
   const teamById = useMemo(() => new Map((teams.data || []).map((t) => [t.id, t])), [teams.data])
 
-  const setParam = (k, v) => setSp((p) => { const n = new URLSearchParams(p); if (v) n.set(k, v); else n.delete(k); return n }, { replace: true })
+  // Stable identity (setSp changes with the URL, so it is read through a ref) so memoised rows skip re-rendering.
+  const setSpRef = useRef(setSp)
+  useEffect(() => { setSpRef.current = setSp })
+  const setParam = useCallback((k, v) => setSpRef.current((p) => { const n = new URLSearchParams(p); if (v) n.set(k, v); else n.delete(k); return n }, { replace: true }), [])
+  const openPlayer = useCallback((pid) => setParam('player', pid), [setParam])
   useEffect(() => {
     if (typed !== q) setSp((p) => { const n = new URLSearchParams(p); if (typed) n.set('q', typed); else n.delete('q'); return n }, { replace: true })
     // only the debounced input should write the URL
@@ -148,7 +152,7 @@ export default function PlayerList() {
       ) : (
         <>
           <ul className="pl-list" aria-label="Players">
-            {players.map((p) => <Row key={p.id} p={p} team={p.sale ? teamById.get(p.sale.teamId) : undefined} onOpen={(pid) => setParam('player', pid)} />)}
+            {players.map((p) => <Row key={p.id} p={p} team={p.sale ? teamById.get(p.sale.teamId) : undefined} onOpen={openPlayer} />)}
           </ul>
           {hasNextPage && <div ref={sentinel} className="pl-more" aria-hidden="true">{isFetchingNextPage && <Skeleton h={60} r={12} />}</div>}
           {list.isFetchNextPageError && (

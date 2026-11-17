@@ -50,9 +50,9 @@ export default function ToastProvider({ children }) {
     <ToastContext.Provider value={value}>
       {children}
       {createPortal(
-        <div className="toasts">
+        <div className="toasts" aria-live="polite" aria-relevant="additions">
           {items.map((t) => (
-            <div key={t.id} className={`toast ${t.tone}`} role={t.tone === 'error' ? 'alert' : 'status'}>
+            <div key={t.id} className={`toast ${t.tone}`}>
               <div className="toast-text">
                 {t.title && <strong>{t.title}</strong>}
                 {t.body && <span>{t.body}</span>}

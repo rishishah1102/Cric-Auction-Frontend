@@ -8,7 +8,8 @@ const refreshRoleOnForbidden = (error) => {
 
 export const queryClient = new QueryClient({
   queryCache: new QueryCache({ onError: refreshRoleOnForbidden }),
-  // Global toast lives on the cache so per-mutation onError doesn't suppress it.
+  // Safety net: any mutation without meta.silent still tells the user it failed.
+  // Forms that render the error inline set meta.silent to avoid a duplicate toast.
   mutationCache: new MutationCache({
     onError: (error, _vars, _ctx, mutation) => {
       refreshRoleOnForbidden(error)

@@ -9,10 +9,8 @@ import Pill from '../../components/ui/Pill'
 import Skeleton from '../../components/ui/Skeleton'
 import { useToast } from '../../components/ui/toast-context'
 import { useMyAuctions } from '../lobby/useMyAuctions'
-import { ROLE_TONE, WorkspaceContext, auctionKey } from './workspace-context'
+import { AUCTION_STATUS, ROLE_TONE, WorkspaceContext, auctionKey } from './workspace-context'
 import './workspace.css'
-
-const STATUS = { draft: ['Draft', 'muted'], ready: ['Ready', 'ok'], live: ['Live', 'live'], paused: ['Paused', 'warn'], completed: ['Completed', 'muted'] }
 
 function Loading() {
   return (
@@ -82,7 +80,7 @@ export default function WorkspaceLayout() {
   }
   if (!ctx || mine.isPending) return <Loading />
 
-  const [statusLabel, tone] = STATUS[auction.status] || [auction.status, 'muted']
+  const [statusLabel, tone] = AUCTION_STATUS[auction.status] || [auction.status, 'muted']
   return (
     <WorkspaceContext.Provider value={ctx}>
       <div className="workspace" data-auction={auctionId}>

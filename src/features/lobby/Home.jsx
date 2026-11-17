@@ -8,11 +8,10 @@ import ErrorState from '../../components/ui/ErrorState'
 import Icon from '../../components/ui/Icon'
 import Pill from '../../components/ui/Pill'
 import Skeleton from '../../components/ui/Skeleton'
+import { AUCTION_STATUS, ROLE_TONE } from '../workspace/workspace-context'
 import { useMyAuctions } from './useMyAuctions'
 import './lobby.css'
 
-const ROLE_TONE = { admin: 'warn', owner: 'ok', viewer: 'muted' }
-const STATUS_LABEL = { draft: 'Draft', ready: 'Ready', live: 'Live', paused: 'Paused', completed: 'Completed' }
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
 
 function greeting() {
@@ -35,7 +34,7 @@ function progress(a) {
 
 function summary(a) {
   const c = a.counts || {}
-  return `${STATUS_LABEL[a.status] || a.status} · ${c.players || 0} players · ${c.teams || 0} teams`
+  return `${AUCTION_STATUS[a.status]?.[0] || a.status} · ${c.players || 0} players · ${c.teams || 0} teams`
 }
 
 function Fixture({ a }) {
