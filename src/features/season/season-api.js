@@ -48,8 +48,8 @@ export async function getPlayerStandings(id, { teamId, limit } = {}, signal) {
 }
 
 export const getFixturePoints = (id, fixtureId, signal) => api(`${base(id)}/fixtures/${encodeURIComponent(fixtureId)}/points`, { signal })
-export const putFixturePoints = (id, fixtureId, rows) =>
-  api(`${base(id)}/fixtures/${encodeURIComponent(fixtureId)}/points`, { method: 'PUT', body: { rows } })
+export const putFixturePoints = (id, fixtureId, points) =>
+  api(`${base(id)}/fixtures/${encodeURIComponent(fixtureId)}/points`, { method: 'PUT', body: { points } })
 export const cricbuzzPoints = (id, fixtureId, { apply, refresh, overwriteManual } = {}) =>
   api(`${base(id)}/fixtures/${encodeURIComponent(fixtureId)}/points/cricbuzz`, {
     method: 'POST',

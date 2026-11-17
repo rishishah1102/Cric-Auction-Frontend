@@ -73,7 +73,7 @@ export default function FixturePointsSheet({ auctionId, fixtureId, isAdmin, base
                   </li>
                 ))}
               </ul>
-              {isAdmin && <Link to={`${base}/points?tab=enter`} className="btn ghost md"><span className="btn-label">Fix in Enter points</span></Link>}
+              {isAdmin && <Link to={`${base}/points?tab=enter&fixture=${encodeURIComponent(fixtureId)}`} className="btn ghost md"><span className="btn-label">Fix in Enter points</span></Link>}
             </section>
           )}
         </div>
