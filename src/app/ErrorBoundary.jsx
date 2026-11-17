@@ -10,6 +10,10 @@ export default class ErrorBoundary extends Component {
     return { failed: true }
   }
 
+  componentDidCatch(error, info) {
+    console.error('App failed to render', error, info?.componentStack)
+  }
+
   render() {
     if (this.state.failed) return <RainStopped onRetry={() => location.reload()} />
     return this.props.children

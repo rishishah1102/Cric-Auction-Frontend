@@ -145,6 +145,10 @@ export async function api(path, { method = 'GET', body, query, signal, auth = tr
   const usedToken = getSession()?.accessToken
   let { res, text } = await doFetch(path, opts)
 
+  // No token was sent (signed out meanwhile, e.g. a late in-flight request):
+  // there is nothing to refresh, so don't trigger another sign-out.
+  if (res.status === 401 && auth && !usedToken) throw toError(res, text)
+
   if (res.status === 401 && auth) {
     const err = toError(res, text)
     // Any 401 on an authenticated call is retried through a refresh (expired,

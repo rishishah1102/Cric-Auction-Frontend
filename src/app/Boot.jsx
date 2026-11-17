@@ -22,11 +22,14 @@ function ColdFallback() {
 }
 
 // A deploy replaces hashed chunks, so a stale tab can fail to load one. Reload
-// once per session to pick up the new build; a second failure shows the boundary.
+// once per minute to pick up the new build; a repeat failure shows the boundary.
+// The guard is a timestamp so a later deploy can trigger one more reload.
+const RELOAD_GUARD_MS = 60_000
 window.addEventListener('vite:preloadError', (e) => {
   try {
-    if (sessionStorage.getItem('cric.reloaded')) return
-    sessionStorage.setItem('cric.reloaded', '1')
+    const last = Number(sessionStorage.getItem('cric.reloaded')) || 0
+    if (Date.now() - last < RELOAD_GUARD_MS) return
+    sessionStorage.setItem('cric.reloaded', String(Date.now()))
   } catch {
     return
   }
