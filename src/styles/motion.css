@@ -14,3 +14,47 @@
 
 /* animations pause while the tab is hidden (html[data-hidden] set by lib/visibility.js) */
 html[data-hidden] *,html[data-hidden] *::before,html[data-hidden] *::after{animation-play-state:paused!important}
+
+/* ── entrance motion ──
+   Pages ease up when their route mounts; cards and list rows stagger in.
+   Mount-only (CSS animations do not replay on re-render), transform/opacity only,
+   and the reduced-motion block above flattens all of it. */
+@keyframes page-in{from{opacity:0;translate:0 12px}}
+@keyframes item-in{from{opacity:0;translate:0 14px;scale:.985}}
+@keyframes ball-float{50%{translate:0 -6px}}
+
+:is(.dshell-main,.pshell-main,.bleed)>:not(.route-fallback),
+.ws-page>*{animation:page-in .45s cubic-bezier(.2,.8,.2,1) both}
+
+:is(.hub-grid,.tl-grid,.ps-grid,.td-grid,.prof-grid,.ac-grid,.lv-pre-teams,
+    .fp-list,.mp-list,.fxp-list,.tb-list,.ps-list,.pl-list,.pk-list,.pb-list,.mn-list,.fx-list)>*{
+  animation:item-in .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--st,10) * 45ms)}
+:is(.hub-grid,.tl-grid,.ps-grid,.td-grid,.prof-grid,.ac-grid,.lv-pre-teams,
+    .fp-list,.mp-list,.fxp-list,.tb-list,.ps-list,.pl-list,.pk-list,.pb-list,.mn-list,.fx-list)>*{--st:10}
+:is(.hub-grid,.tl-grid,.ps-grid,.td-grid,.prof-grid,.ac-grid,.lv-pre-teams,
+    .fp-list,.mp-list,.fxp-list,.tb-list,.ps-list,.pl-list,.pk-list,.pb-list,.mn-list,.fx-list)>:nth-child(1){--st:1}
+:is(.hub-grid,.tl-grid,.ps-grid,.td-grid,.prof-grid,.ac-grid,.lv-pre-teams,
+    .fp-list,.mp-list,.fxp-list,.tb-list,.ps-list,.pl-list,.pk-list,.pb-list,.mn-list,.fx-list)>:nth-child(2){--st:2}
+:is(.hub-grid,.tl-grid,.ps-grid,.td-grid,.prof-grid,.ac-grid,.lv-pre-teams,
+    .fp-list,.mp-list,.fxp-list,.tb-list,.ps-list,.pl-list,.pk-list,.pb-list,.mn-list,.fx-list)>:nth-child(3){--st:3}
+:is(.hub-grid,.tl-grid,.ps-grid,.td-grid,.prof-grid,.ac-grid,.lv-pre-teams,
+    .fp-list,.mp-list,.fxp-list,.tb-list,.ps-list,.pl-list,.pk-list,.pb-list,.mn-list,.fx-list)>:nth-child(4){--st:4}
+:is(.hub-grid,.tl-grid,.ps-grid,.td-grid,.prof-grid,.ac-grid,.lv-pre-teams,
+    .fp-list,.mp-list,.fxp-list,.tb-list,.ps-list,.pl-list,.pk-list,.pb-list,.mn-list,.fx-list)>:nth-child(5){--st:5}
+:is(.hub-grid,.tl-grid,.ps-grid,.td-grid,.prof-grid,.ac-grid,.lv-pre-teams,
+    .fp-list,.mp-list,.fxp-list,.tb-list,.ps-list,.pl-list,.pk-list,.pb-list,.mn-list,.fx-list)>:nth-child(6){--st:6}
+:is(.hub-grid,.tl-grid,.ps-grid,.td-grid,.prof-grid,.ac-grid,.lv-pre-teams,
+    .fp-list,.mp-list,.fxp-list,.tb-list,.ps-list,.pl-list,.pk-list,.pb-list,.mn-list,.fx-list)>:nth-child(7){--st:7}
+:is(.hub-grid,.tl-grid,.ps-grid,.td-grid,.prof-grid,.ac-grid,.lv-pre-teams,
+    .fp-list,.mp-list,.fxp-list,.tb-list,.ps-list,.pl-list,.pk-list,.pb-list,.mn-list,.fx-list)>:nth-child(8){--st:8}
+:is(.hub-grid,.tl-grid,.ps-grid,.td-grid,.prof-grid,.ac-grid,.lv-pre-teams,
+    .fp-list,.mp-list,.fxp-list,.tb-list,.ps-list,.pl-list,.pk-list,.pb-list,.mn-list,.fx-list)>:nth-child(9){--st:9}
+
+/* clickable cards lift under a real pointer */
+@media (hover:hover) and (pointer:fine){
+  :is(a,button).glass,:is(.tl-grid,.ps-grid,.td-grid)>:is(a,li>a){transition:translate .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s}
+  :is(a,button).glass:hover,:is(.tl-grid,.ps-grid,.td-grid)>:is(a,li>a):hover{translate:0 -3px;box-shadow:0 14px 34px -14px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06)}
+}
+
+/* the hero ball bobs while it spins */
+.cball.spin{animation:ball-float 3.4s ease-in-out infinite}
