@@ -145,7 +145,13 @@ export async function freshAccessToken(minValidityMs = 120_000) {
   const s = getSession()
   if (!s) return null
   const exp = Date.parse(s.expiresAt)
-  if (Number.isFinite(exp) && exp - Date.now() < minValidityMs && s.refreshToken) await refresh()
+  if (Number.isFinite(exp) && exp - Date.now() < minValidityMs && s.refreshToken) {
+    try {
+      await refresh()
+    } catch {
+      // 5xx or network error keeps the session: fall back to the current token below. Fatal failures already signed out.
+    }
+  }
   return getSession()?.accessToken ?? null
 }
 

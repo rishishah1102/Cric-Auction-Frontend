@@ -30,27 +30,17 @@ export default function AppShell() {
 
   return (
     <ShellContext.Provider value={ctx}>
-      {bare ? (
-        <main className="bleed">
+      {!bare && <Sky night />}
+      {/* One stable skeleton: only the chrome slots around <main> change (at 1024px or on full-bleed routes), so the routed page stays mounted. */}
+      <div className={bare ? 'bleed-wrap' : desktop ? 'dshell' : 'pshell'}>
+        {!bare && desktop && <DesktopRail />}
+        <main className={bare ? 'bleed' : desktop ? 'dshell-main' : 'pshell-main'}>
           <Suspense fallback={<RouteFallback />}>
             <Outlet />
           </Suspense>
         </main>
-      ) : (
-        <>
-          <Sky night />
-          {/* Fixed child slots: only the chrome around <main> changes at 1024px, so the routed page stays mounted. */}
-          <div className={desktop ? 'dshell' : 'pshell'}>
-            {desktop ? <DesktopRail /> : null}
-            <main className={desktop ? 'dshell-main' : 'pshell-main'}>
-              <Suspense fallback={<RouteFallback />}>
-                <Outlet />
-              </Suspense>
-            </main>
-            {desktop ? null : <PhoneDock />}
-          </div>
-        </>
-      )}
+        {!bare && !desktop && <PhoneDock />}
+      </div>
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </ShellContext.Provider>
   )

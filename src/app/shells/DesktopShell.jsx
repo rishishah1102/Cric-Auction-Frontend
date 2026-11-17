@@ -1,5 +1,5 @@
 import { Link, NavLink, useMatch } from 'react-router'
-import { useQuery } from '@tanstack/react-query'
+import { skipToken, useQuery } from '@tanstack/react-query'
 import Ball from '../../components/atmosphere/Ball'
 import Icon from '../../components/ui/Icon'
 import { auctionKey } from '../../features/workspace/workspace-context'
@@ -21,7 +21,7 @@ export default function DesktopRail() {
   const match = useMatch('/a/:auctionId/*')
   const id = match?.params.auctionId
   // Read from the cache the workspace layout fills; never fetches here.
-  const cached = useQuery({ queryKey: auctionKey(id), enabled: false })
+  const cached = useQuery({ queryKey: auctionKey(id), queryFn: skipToken })
   const base = id ? `/a/${encodeURIComponent(id)}` : ''
 
   return (
@@ -35,7 +35,13 @@ export default function DesktopRail() {
             <RailLink to={`${base}/members`} icon="users" label="Members" />
             <RailSoon icon="file" label="Rules" />
             <RailLink to={`${base}/live`} icon="bolt" label="Live" />
-            {cached.data?.kind === 'fantasy' && <RailLink to={`${base}/points`} icon="chart" label="Points" />}
+            {cached.data?.kind === 'fantasy' && (
+              <>
+                <RailLink to={`${base}/xi`} icon="user" label="XI" />
+                <RailLink to={`${base}/points`} icon="chart" label="Points" />
+                <RailLink to={`${base}/season`} icon="list" label="Fixtures" />
+              </>
+            )}
             <RailLink to={`${base}/settings`} icon="cog" label="Settings" />
           </>
         ) : (
