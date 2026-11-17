@@ -9,7 +9,7 @@ const Row = memo(function Row({ bid, team, top }) {
       {team ? <Crest team={team} size={28} /> : <span className="lad-nocrest" aria-hidden="true" />}
       <span className="lad-who">
         <strong className="ellipsis" title={team?.name}>{team?.name || 'Team'}</strong>
-        {bid.source === 'auctioneer' && <small>auctioneer</small>}
+        {bid.source === 'auctioneer' && <small>by admin</small>}
       </span>
       <Money value={bid.amount} className="lad-amt" />
     </li>

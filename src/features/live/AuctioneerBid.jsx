@@ -75,7 +75,7 @@ export default function AuctioneerBid() {
   const off = !open || paused || busy
   const msg = op.msg
   return (
-    <section className="ab" aria-label="Auctioneer bid">
+    <section className="ab" aria-label="Record a bid">
       <div className="ab-head">
         <span className="lv-h ab-title">Bid for a team</span>
         <Stepper label="Bid amount" value={fromCents(amountC)} onChange={onStep} min={lot.nextMin} max={fromCents(maxC)} step={fromCents(stepFor(incs, amountC))} />

@@ -1,12 +1,12 @@
 import { formatCr } from '../../lib/format'
 
 export const KINDS = [{ value: 'fantasy', label: 'Fantasy' }, { value: 'local', label: 'Local' }]
-export const MODES = [{ value: 'owners', label: 'Owners live' }, { value: 'auctioneer', label: 'Auctioneer' }, { value: 'both', label: 'Both' }]
-export const MODE_LABEL = { owners: 'Owners live', auctioneer: 'Auctioneer', both: 'Both' }
+export const MODES = [{ value: 'owners', label: 'Owners live' }, { value: 'auctioneer', label: 'Admin records' }, { value: 'both', label: 'Both' }]
+export const MODE_LABEL = { owners: 'Owners live', auctioneer: 'Admin records', both: 'Both' }
 export const MODE_HINT = {
   owners: 'Team owners place bids themselves from their phones.',
-  auctioneer: 'Only the auctioneer records bids, for in-room auctions.',
-  both: 'Owners can bid live and the auctioneer can record bids too.',
+  auctioneer: 'Only admins record bids, tapping the team that bid. For in-room auctions.',
+  both: 'Owners bid from their phones and admins can record bids too.',
 }
 
 // Matches DefaultRules() in the backend, in crore. upTo "" on the last tier = no limit.

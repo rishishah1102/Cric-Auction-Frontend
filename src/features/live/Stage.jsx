@@ -89,7 +89,7 @@ function NextUp() {
     <div className="stage idle">
       <Ball size={72} spin />
       <h2 className="h-display">{paused ? 'Bidding paused' : 'Next player coming up'}</h2>
-      <p className="dim">{paused ? 'The auctioneer will resume shortly.' : 'The auctioneer is choosing the next lot.'}</p>
+      <p className="dim">{paused ? 'An admin will resume shortly.' : 'An admin is choosing the next player.'}</p>
       {last && (
         <p className="lv-last">
           <span className="label">Last lot</span>

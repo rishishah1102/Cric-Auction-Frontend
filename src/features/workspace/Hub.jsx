@@ -99,7 +99,7 @@ function HubSkeleton() {
 export default function Hub() {
   const { auction, isAdmin, base } = useAuction()
   const inRoom = auction.status === 'live' || auction.status === 'paused'
-  const roomLink = inRoom ? 'Join live room' : isAdmin && auction.status !== 'completed' ? 'Open live room' : null
+  const roomLink = inRoom ? 'Join live room' : isAdmin && auction.status !== 'completed' ? 'Start auction' : null
   const q = useQuery({
     queryKey: hubKey(auction.id),
     queryFn: ({ signal }) => api(`/auctions/${encodeURIComponent(auction.id)}/hub`, { signal }),

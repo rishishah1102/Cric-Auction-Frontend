@@ -10,12 +10,31 @@ export default function PreLive() {
   const order = useLive((s) => s.teamOrder)
   const canAdmin = useLive((s) => Boolean(s.me?.canAdmin))
   const players = useLive((s) => s.auction?.counts?.players ?? 0)
+  const teamCount = order.length
+  const pool = `${players} ${players === 1 ? 'player is' : 'players are'} in the pool.`
+  // Any admin starts the auction: there is no separate auctioneer role.
+  const needs = []
+  if (teamCount < 2) needs.push(`at least 2 teams (has ${teamCount})`)
+  if (players < 1) needs.push('at least 1 player')
   return (
     <div className="lv-pre">
       <div className="lv-pre-head">
         <Ball size={64} spin />
-        <h2 className="h-display">Waiting for the auctioneer</h2>
-        <p className="dim">The auction has not gone live yet. {players} {players === 1 ? 'player is' : 'players are'} in the pool.</p>
+        {canAdmin ? (
+          <>
+            <h2 className="h-display">Ready when you are</h2>
+            <p className="dim">
+              {needs.length
+                ? `Before going live, add ${needs.join(' and ')}.`
+                : `Press Go live to open the auction for everyone. ${pool}`}
+            </p>
+          </>
+        ) : (
+          <>
+            <h2 className="h-display">Waiting for an admin to start</h2>
+            <p className="dim">The auction has not gone live yet. {pool}</p>
+          </>
+        )}
       </div>
       {canAdmin && <div className="lv-pre-admin"><AdminSlot /></div>}
       <section aria-label="Teams">

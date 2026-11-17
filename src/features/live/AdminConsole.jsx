@@ -140,7 +140,7 @@ export default function AdminConsole() {
   const lcTeam = confirm?.lc?.teamId ? teams[confirm.lc.teamId] : null
   return (
     <section className="ac" ref={root} aria-label="Auction controls">
-      <h2 className="lv-h">Auctioneer</h2>
+      <h2 className="lv-h">Admin controls</h2>
       <div className="ac-grid">{controls}</div>
       <div className={`ac-msg${msg ? ` ${msg.tone}` : ''}`} role="status">
         {msg ? (
