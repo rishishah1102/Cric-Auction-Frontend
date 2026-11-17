@@ -20,8 +20,9 @@ export default function DesktopRail() {
   const { openPalette } = useShell()
   const match = useMatch('/a/:auctionId/*')
   const id = match?.params.auctionId
-  // Read from the cache the workspace layout fills; never fetches here.
-  const cached = useQuery({ queryKey: auctionKey(id), queryFn: skipToken })
+  // Read from the cache the workspace layout fills; never fetches here. `enabled: false` keeps
+  // this observer out of invalidation refetches, which would otherwise run the skipToken fn and error the query.
+  const cached = useQuery({ queryKey: auctionKey(id), queryFn: skipToken, enabled: false })
   const base = id ? `/a/${encodeURIComponent(id)}` : ''
 
   return (
