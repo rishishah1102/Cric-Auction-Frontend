@@ -22,6 +22,8 @@ export default function CricbuzzPanel({ auctionId, fixture, fixtureTitles }) {
   const [mapping, setMapping] = useState(false)
   const [mapNote, setMapNote] = useState(null)
   const coolTimer = useRef(0)
+  const confirmRef = useRef(null)
+  useEffect(() => { if (confirmRefresh) confirmRef.current?.querySelector('button')?.focus() }, [confirmRefresh])
   useEffect(() => () => clearTimeout(coolTimer.current), [])
 
   const usage = useQuery({ queryKey: cbUsageKey(auctionId), queryFn: ({ signal }) => getCbUsage(auctionId, signal), retry: false })
@@ -88,16 +90,16 @@ export default function CricbuzzPanel({ auctionId, fixture, fixtureTitles }) {
       </div>
       <p className="mini">Match #{fixture.cricbuzzMatchId}. Preview first, then apply. Manual rows are kept unless you overwrite them.</p>
       <label className="ep-check">
-        <input type="checkbox" checked={overwrite} onChange={(e) => setOverwrite(e.target.checked)} />
-        <span>Overwrite manual points</span>
+        <input type="checkbox" checked={overwrite} disabled={Boolean(preview) || busy} onChange={(e) => setOverwrite(e.target.checked)} />
+        <span>Overwrite manual points{preview ? <small className="mini"> (set before previewing)</small> : null}</span>
       </label>
       <div className="cb-actions">
         <Button variant={preview ? 'ghost' : 'volt'} loading={busy && !run.variables?.apply && !run.variables?.refresh} disabled={busy} onClick={doPreview}>{preview ? 'Preview again' : 'Preview'}</Button>
-        <Button disabled={!preview || busy} loading={busy && run.variables?.apply} onClick={doApply}>Apply</Button>
+        <Button disabled={!preview || preview.applied || busy} loading={busy && run.variables?.apply} onClick={doApply}>Apply</Button>
         <Button variant="ghost" disabled={busy || cool || exhausted || usage.isError} onClick={() => setConfirmRefresh(true)}>{cool ? 'Refreshed' : 'Refresh scorecard'}</Button>
       </div>
       {confirmRefresh && (
-        <div className="ws-confirm" role="alertdialog" aria-label="Confirm refresh">
+        <div className="ws-confirm" role="alertdialog" aria-label="Confirm refresh" ref={confirmRef} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setConfirmRefresh(false) } }}>
           <p>Refreshing fetches the scorecard from Cricbuzz again and {left !== null ? <>uses 1 of <b className="num">{left}</b> {left === 1 ? 'call' : 'calls'} left this month</> : 'uses 1 Cricbuzz call'}.</p>
           <div className="ws-form-foot">
             <Button variant="ghost" size="sm" onClick={() => setConfirmRefresh(false)}>Cancel</Button>

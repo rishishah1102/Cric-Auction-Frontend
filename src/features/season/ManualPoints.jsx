@@ -134,7 +134,7 @@ export default function ManualPoints({ auctionId, fixture }) {
                   <div className="mn-fields">
                     <div className={`field${er.points ? ' has-error' : ''}`}>
                       <label htmlFor={pid} className="field-label">Points</label>
-                      <input id={pid} className="field-input num" inputMode="numeric" autoComplete="off" value={e.cleared ? '' : e.points} placeholder={e.cleared ? 'Cleared' : ''} disabled={e.cleared}
+                      <input id={pid} className="field-input num" inputMode="text" pattern="-?[0-9]*" autoComplete="off" value={e.cleared ? '' : e.points} placeholder={e.cleared ? 'Cleared' : ''} disabled={e.cleared}
                         aria-invalid={er.points ? true : undefined} aria-describedby={er.points ? `${pid}-err` : undefined}
                         onChange={(ev) => patch(row.id, row, { points: ev.target.value })} />
                     </div>
@@ -150,6 +150,7 @@ export default function ManualPoints({ auctionId, fixture }) {
                       <Button variant="ghost" size="sm" aria-label={`Remove ${row.name}`} onClick={() => { setAdded((a) => a.filter((x) => x.id !== row.id)); setEdits((all) => { const n = { ...all }; delete n[row.id]; return n }) }}>Remove</Button>
                     )}
                   </div>
+                  {row.orig && !e.cleared && e.points.trim() === '' && <p className="mini">Use Clear to remove</p>}
                   {er.points && <p id={`${pid}-err`} className="field-msg err" role="alert">{er.points}</p>}
                   {er.note && <p id={`${nid}-err`} className="field-msg err" role="alert">{er.note}</p>}
                   {er.playerId && <p className="field-msg err" role="alert">{row.name}: {er.playerId}</p>}
