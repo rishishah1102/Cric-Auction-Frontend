@@ -22,7 +22,16 @@ const stitches = ROWS.flatMap(([x, bow, dir]) =>
     const cy = u * u * 3 + 2 * u * t * 50 + t * t * 97
     // Foreshortened near the poles: stitches there look shorter.
     const k = 0.55 + 0.45 * Math.sin(Math.PI * t)
-    return { key: `${x}-${i}`, cx: +cx.toFixed(2), cy: +cy.toFixed(2), ry: +(2.55 * k).toFixed(2), rot: dir * 38 }
+    // Small deterministic jitter so the thread doesn't look machine-stamped.
+    const j = Math.sin(i * 12.9898 + x * 78.233) * 43758.5453
+    const n = j - Math.floor(j) - 0.5
+    return {
+      key: `${x}-${i}`,
+      cx: +cx.toFixed(2),
+      cy: +cy.toFixed(2),
+      ry: +(2.55 * k * (1 + n * 0.12)).toFixed(2),
+      rot: +(dir * (38 + n * 8)).toFixed(1),
+    }
   }),
 )
 
@@ -39,10 +48,10 @@ export default function Ball({ size = 72, spin = false, style }) {
       <svg className="cb-body" viewBox="0 0 100 100" focusable="false">
         <defs>
           <radialGradient id={id('leather')} cx="42%" cy="38%" r="68%">
-            <stop offset="0" stopColor="#c42129" />
-            <stop offset=".55" stopColor="#a3161d" />
-            <stop offset=".85" stopColor="#7c0d12" />
-            <stop offset="1" stopColor="#5a070b" />
+            <stop offset="0" stopColor="#d9301f" />
+            <stop offset=".55" stopColor="#a8180d" />
+            <stop offset=".85" stopColor="#801007" />
+            <stop offset="1" stopColor="#5e0904" />
           </radialGradient>
           <linearGradient id={id('band')} x1="0" x2="1">
             <stop offset="0" stopColor="#000" stopOpacity="0" />
@@ -50,6 +59,13 @@ export default function Ball({ size = 72, spin = false, style }) {
             <stop offset=".5" stopColor="#3a0306" stopOpacity=".1" />
             <stop offset=".8" stopColor="#3a0306" stopOpacity=".22" />
             <stop offset="1" stopColor="#000" stopOpacity="0" />
+          </linearGradient>
+          {/* thread: lit in the middle, falling off at the sides, like a round cord */}
+          <linearGradient id={id('thread')} x1="0" x2="1">
+            <stop offset="0" stopColor="#b48660" />
+            <stop offset=".45" stopColor="#fbead3" />
+            <stop offset=".7" stopColor="#efd5b3" />
+            <stop offset="1" stopColor="#a87a55" />
           </linearGradient>
           <clipPath id={id('clip')}><circle cx="50" cy="50" r="48" /></clipPath>
           <filter id={id('grain')} x="0" y="0" width="100%" height="100%">
@@ -64,16 +80,21 @@ export default function Ball({ size = 72, spin = false, style }) {
           {/* stitched band, slightly sunken */}
           <path d="M34 3Q29 50 34 97L66 97Q71 50 66 3Z" fill={url('band')} />
           {/* centre ridge: a raised, darker fold with a lit edge */}
-          <path d="M50 2V98" stroke="#4e0509" strokeWidth="5.2" />
-          <path d="M50 2V98" stroke="#8e1118" strokeWidth="2.4" />
-          <path d="M49.2 4V96" stroke="#d2464c" strokeWidth=".5" opacity=".55" />
+          <path d="M50 2V98" stroke="#3f0502" strokeWidth="6" opacity=".55" />
+          <path d="M50 2V98" stroke="#7a0e06" strokeWidth="4.4" />
+          <path d="M50 2V98" stroke="#a5190c" strokeWidth="2.6" />
+          <path d="M48.9 4V96" stroke="#e2604a" strokeWidth=".6" opacity=".5" />
+          <path d="M51.3 4V96" stroke="#2c0301" strokeWidth=".5" opacity=".45" />
           {ROWS.map(([x, bow]) => (
-            <path key={x} d={rowPath(x, bow)} stroke="#4a0408" strokeWidth="3.8" opacity=".5" />
+            <path key={x} d={rowPath(x, bow)} stroke="#3a0402" strokeWidth="3.9" opacity=".45" />
           ))}
           {stitches.map((st) => (
             <g key={st.key} transform={`translate(${st.cx} ${st.cy}) rotate(${st.rot})`}>
-              <ellipse rx="1.3" ry={st.ry} fill="#c99a76" />
-              <ellipse rx=".8" ry={st.ry * 0.78} cx="-.3" fill="#f6e2c8" />
+              {/* cast shadow on the leather, then the cord, its twist groove and a glint */}
+              <ellipse rx="1.35" ry={st.ry} cx=".45" cy=".6" fill="#2a0300" opacity=".5" />
+              <ellipse rx="1.35" ry={st.ry} fill={url('thread')} />
+              <path d={`M-.9 ${-st.ry * 0.35}L.9 ${st.ry * 0.35}`} stroke="#9c7350" strokeWidth=".3" opacity=".7" />
+              <ellipse rx=".32" ry={st.ry * 0.45} cx="-.35" cy={-st.ry * 0.2} fill="#fff" opacity=".45" />
             </g>
           ))}
         </g>
