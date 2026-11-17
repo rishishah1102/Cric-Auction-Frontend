@@ -7,7 +7,8 @@ import { getUsage, muteAll, setMicsLocked, setProject } from './media-api'
 import './call.css'
 
 // Admin call controls: mute everyone, lock mics, switch project, minutes used this month.
-export default function CallAdmin() {
+// open: the panel is showing (the phone sheet stays mounted while folded); usage loads on first open.
+export default function CallAdmin({ open = true }) {
   const { auction } = useAuction()
   const id = auction.id
   const project = useLive((s) => s.media?.project ?? 'primary')
@@ -15,22 +16,23 @@ export default function CallAdmin() {
   const configured = useLive((s) => s.media?.configured !== false)
   const [usage, setUsage] = useState(null)
   const [usageErr, setUsageErr] = useState(false)
-  const [loading, setLoading] = useState(configured)
+  const [busy, setBusy] = useState(false)
   const op = useLiveOp({
     onError: (m) => window.dispatchEvent(new CustomEvent('cric:toast', { detail: { type: m.tone, message: m.title } })),
   })
 
   const load = useCallback(() => {
-    setLoading(true)
+    setBusy(true)
     setUsageErr(false)
-    getUsage(id).then(setUsage, () => setUsageErr(true)).finally(() => setLoading(false))
+    getUsage(id).then(setUsage, () => setUsageErr(true)).finally(() => setBusy(false))
   }, [id])
   useEffect(() => {
-    if (!configured) return undefined
+    if (!configured || !open || usage) return undefined
     let off = false
-    getUsage(id).then((d) => { if (!off) setUsage(d) }, () => { if (!off) setUsageErr(true) }).finally(() => { if (!off) setLoading(false) })
+    getUsage(id).then((d) => { if (!off) setUsage(d) }, () => { if (!off) setUsageErr(true) })
     return () => { off = true }
-  }, [configured, id])
+  }, [configured, open, id]) // eslint-disable-line react-hooks/exhaustive-deps
+  const loading = busy || (open && !usage && !usageErr)
 
   if (!configured) return null
   const both = usage ? usage.projects.filter((p) => p.configured).length > 1 : false

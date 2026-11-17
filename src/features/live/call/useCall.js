@@ -5,7 +5,9 @@ import { getMediaToken } from './media-api'
 import { useAutoLeave } from './useAutoLeave'
 
 const toast = (tone, message) => window.dispatchEvent(new CustomEvent('cric:toast', { detail: { type: tone, message } }))
-const MAX_REJOINS = 2
+const MAX_REJOINS = 2 // per window
+// Dev only: ?rejoinWindowMs=3000 shrinks the window so the budget can be tried quickly.
+const REJOIN_WINDOW_MS = (import.meta.env.DEV && Number(new URLSearchParams(location.search).get('rejoinWindowMs'))) || 60_000
 const NO_PEOPLE = []
 
 // One LiveKit call for the room. LiveKit itself loads only when join() runs.
@@ -27,7 +29,11 @@ export function useCall() {
   const [participants, setParticipants] = useState(NO_PEOPLE)
   const [self, setSelf] = useState({ mic: false, cam: false })
 
-  const h = useRef({ handle: null, gen: 0, project: null, rejoins: 0, busy: false, lk: null })
+  const h = useRef({ handle: null, gen: 0, project: null, rejoinAt: [], busy: false, lk: null, state: 'idle' })
+  const put = useCallback((v) => {
+    h.current.state = v
+    setState(v)
+  }, [])
   const connectRef = useRef(null)
   const callRef = useRef(call)
   useEffect(() => { callRef.current = call })
@@ -42,11 +48,14 @@ export function useCall() {
       setParticipants(NO_PEOPLE)
       setSelf({ mic: false, cam: false })
       callRef.current(false)
-      if (info.retry && r.rejoins < MAX_REJOINS) {
-        r.rejoins += 1
-        setTimeout(() => { if (gen === r.gen) connectRef.current(true) }, 800 * r.rejoins)
+      const now = Date.now()
+      r.rejoinAt = r.rejoinAt.filter((t) => now - t < REJOIN_WINDOW_MS)
+      if (info.retry && r.rejoinAt.length < MAX_REJOINS) {
+        r.rejoinAt.push(now)
+        put('joining')
+        setTimeout(() => { if (gen === r.gen) connectRef.current() }, 800 * r.rejoinAt.length)
       } else {
-        setState(info.reason === 'DUPLICATE_IDENTITY' ? 'idle' : 'error')
+        put(info.reason === 'DUPLICATE_IDENTITY' ? 'idle' : 'error')
         setError(info.reason === 'DUPLICATE_IDENTITY' ? null : 'The call dropped.')
         if (info.reason === 'DUPLICATE_IDENTITY') toast('info', 'You joined the call from another tab.')
       }
@@ -55,15 +64,15 @@ export function useCall() {
     if (!r.lk) return
     setParticipants(r.lk.snapshot(room))
     setSelf({ mic: room.localParticipant.isMicrophoneEnabled, cam: room.localParticipant.isCameraEnabled })
-  }, [])
+  }, [put])
 
   // Fetches a token (always fresh: they last 15 minutes) and connects, falling back once
   // when the primary project cannot be reached and the server agrees it is down.
-  const connect = useCallback(async (isRejoin = false, pre = null) => {
+  const connect = useCallback(async (pre = null) => {
     const r = h.current
     const gen = ++r.gen
     r.busy = true
-    setState('joining')
+    put('joining')
     setError(null)
     try {
       let tok = pre || (await getMediaToken(auctionId))
@@ -87,40 +96,54 @@ export function useCall() {
       }
       r.handle = handle
       r.project = tok.project
-      if (!isRejoin) r.rejoins = 0
       setUnavailable(false)
-      setState('in')
+      put('in')
       onChange(gen)(handle.room)
     } catch (e) {
       if (gen !== r.gen) return
       if (e?.code === 'MEDIA_UNAVAILABLE') {
         setUnavailable(true)
-        setState('idle')
+        put('idle')
       } else {
-        setState('error')
+        put('error')
         setError(e?.code === 'UPSTREAM_UNAVAILABLE' ? "The call service isn't responding." : "Couldn't join the call.")
       }
     } finally {
       if (gen === r.gen) r.busy = false
     }
-  }, [auctionId, onChange])
+  }, [auctionId, onChange, put])
   useEffect(() => { connectRef.current = connect })
 
   const teardown = useCallback((next, tell = true) => {
     const r = h.current
-    r.gen += 1
+    r.gen += 1 // also cancels a join still in flight
+    r.busy = false
     const handle = r.handle
     r.handle = null
     setParticipants(NO_PEOPLE)
     setSelf({ mic: false, cam: false })
-    setState(next)
+    put(next)
     if (handle) handle.leave().catch(() => {})
     if (tell) callRef.current(false)
-  }, [])
+  }, [put])
+
+  // Dev only: acts like LiveKit giving up on the connection (for exercising the rejoin budget).
+  useEffect(() => {
+    if (!import.meta.env.DEV) return undefined
+    window.__cricCallDrop = () => {
+      const r = h.current
+      const handle = r.handle
+      if (!handle) return false
+      handle.leave().catch(() => {})
+      onChange(r.gen)(handle.room, 'disconnected', { reason: 'UNKNOWN', retry: true })
+      return true
+    }
+    return () => { delete window.__cricCallDrop }
+  }, [onChange])
 
   const join = useCallback(() => {
     if (h.current.busy || h.current.handle) return
-    connect(false)
+    connect()
   }, [connect])
   const leave = useCallback(() => teardown('idle'), [teardown])
 
@@ -131,12 +154,12 @@ export function useCall() {
 
   // No socket for good: leave the call too.
   useEffect(() => {
-    if (connState === 'stopped' && h.current.handle) teardown('idle', false)
+    if (connState === 'stopped' && h.current.state !== 'idle') teardown('idle', false)
   }, [connState, teardown])
 
   // Page leave, and unmount.
   useEffect(() => {
-    const out = () => { if (h.current.handle) teardown('idle') }
+    const out = () => { if (h.current.state === 'joining' || h.current.state === 'in') teardown('idle') }
     window.addEventListener('pagehide', out)
     return () => {
       window.removeEventListener('pagehide', out)
@@ -146,7 +169,8 @@ export function useCall() {
 
   useAutoLeave(state === 'in', () => teardown('left-hidden'))
 
-  // media.state: the project moved (failover or an admin switch). Fetch a fresh token and re-join once.
+  // media.state with a new project (failover or an admin switch): fetch a fresh token and re-join once.
+  // A mics-lock flip needs no new token: the server updates the permission of everyone in the call.
   useEffect(() => {
     const r = h.current
     if (state !== 'in' || !r.handle) return undefined
@@ -154,10 +178,10 @@ export function useCall() {
     getMediaToken(auctionId).then((tok) => {
       if (off || !h.current.handle || tok.project === h.current.project) return
       teardown('joining', false)
-      connect(true, tok)
+      connect(tok)
     }, () => {})
     return () => { off = true }
-  }, [project, locked]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [project]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Locked: nobody but admins keeps a mic on.
   useEffect(() => {
@@ -169,7 +193,7 @@ export function useCall() {
   useEffect(() => {
     if (mutedKey === seenMuted.current) return
     seenMuted.current = mutedKey
-    if (!mutedKey || canAdmin) return
+    if (!mutedKey || canAdmin || h.current.state !== 'in') return
     toast('info', 'An admin muted everyone.')
     h.current.handle?.setMic(false).catch(() => {})
   }, [mutedKey, canAdmin])

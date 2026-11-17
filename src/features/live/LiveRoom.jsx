@@ -129,7 +129,7 @@ function PhoneBoard() {
       <div className="lv-bid"><BidSlot /></div>
       {canAdmin && (
         <div className="lv-admin-sheet" role="region" aria-label="Admin controls" hidden={!adminOpen}>
-          <CallAdmin />
+          <CallAdmin open={adminOpen} />
           <AdminSlot />
         </div>
       )}
@@ -138,7 +138,7 @@ function PhoneBoard() {
 }
 
 export default function LiveRoom() {
-  const { base } = useAuction()
+  const { base, auction } = useAuction()
   const allowed = useLiveAllowed()
   const ready = useLiveReady()
   const connState = useLive((s) => s.conn.state)
@@ -169,7 +169,7 @@ export default function LiveRoom() {
 
   const inBoard = ready && connState !== 'stopped' && (status === 'live' || status === 'paused')
   return (
-    <CallProvider>
+    <CallProvider key={auction.id}>
     <div className="lv" data-status={status || 'loading'}>
       <Atmosphere desktop={desktop} />
       {inBoard && !desktop && <CallDock strip />}

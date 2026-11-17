@@ -18,7 +18,7 @@ function Tile({ p }) {
   return (
     <figure className={`vt${p.speaking ? ' speaking' : ''}`} data-speaking={p.speaking ? '1' : '0'} aria-label={`${p.name}${p.local ? ' (you)' : ''}${p.speaking ? ', speaking' : ''}`}>
       {track ? <video ref={ref} className="vt-video" autoPlay playsInline muted={p.local} /> : <span className="vt-av" aria-hidden="true">{initials(p.name)}</span>}
-      <figcaption className="vt-name">{p.local ? 'You' : p.name}{p.mic ? '' : ' (muted)'}</figcaption>
+      <figcaption className="vt-name">{p.local ? 'You' : p.name}{p.mic ? '' : ' (muted)'}{p.speaking ? ' · speaking' : ''}</figcaption>
     </figure>
   )
 }
