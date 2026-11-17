@@ -1,6 +1,6 @@
 import './ui.css'
 import { useRef, useState } from 'react'
-import { uploadImage } from '../../lib/cloudinary'
+import { imgUrl, uploadImage } from '../../lib/cloudinary'
 import Button from './Button'
 import Icon from './Icon'
 
@@ -30,7 +30,7 @@ export default function ImageField({ label, value, onChange, error }) {
     <div className="group image-field">
       <span className="field-label">{label}</span>
       <div className="img-row">
-        {value ? <img className="img-thumb" src={value} alt="" /> : <span className="img-thumb blank" aria-hidden="true"><Icon name="camera" /></span>}
+        {value ? <img className="img-thumb" src={imgUrl(value, 128)} width="64" height="64" alt="" decoding="async" /> : <span className="img-thumb blank" aria-hidden="true"><Icon name="camera" /></span>}
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={pick} />
         <Button variant="ghost" size="sm" loading={uploading} onClick={() => fileRef.current?.click()}><Icon name="upload" size={16} />{value ? 'Change' : 'Upload'}</Button>
         {value && <button type="button" className="text-link" onClick={() => { setUpErr(''); onChange('') }}>Remove</button>}
