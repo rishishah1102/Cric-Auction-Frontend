@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
+import { serverErrors } from '../../lib/server-errors'
 import Avatar from '../../components/ui/Avatar'
 import Button from '../../components/ui/Button'
 import EmptyState from '../../components/ui/EmptyState'
@@ -15,7 +16,8 @@ import Skeleton from '../../components/ui/Skeleton'
 import { useToast } from '../../components/ui/toast-context'
 import { useAuth } from '../auth/auth-context'
 import { MINE_KEY } from '../lobby/useMyAuctions'
-import { ROLE_TONE, auctionKey, hubKey, membersKey, roleLabel, useAuction } from './workspace-context'
+import { useMemberList } from '../teams/useTeams'
+import { ROLE_TONE, auctionKey, hubKey, roleLabel, useAuction } from './workspace-context'
 
 const ROLES = [{ value: 'viewer', label: 'Viewer' }, { value: 'owner', label: 'Owner' }, { value: 'admin', label: 'Admin' }]
 const RANK = { admin: 0, owner: 1, viewer: 2 }
@@ -25,9 +27,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 function inlineError(e) {
   if (e.code === 'ALREADY_EXISTS') return { email: 'That person is already in this auction.' }
   if (e.code === 'LAST_ADMIN') return { form: 'An auction needs at least one admin.' }
-  const flat = e.fieldsFlat?.() || {}
-  if (Object.keys(flat).length) return flat
-  return { form: e.message }
+  return serverErrors(e, ['email', 'role', 'teamId'])
 }
 
 function TeamSelect({ teams, value, onChange, error }) {
@@ -200,13 +200,7 @@ export default function Members() {
   const [inviting, setInviting] = useState(false)
   const [editing, setEditing] = useState(null)
 
-  const q = useQuery({
-    queryKey: membersKey(auction.id),
-    queryFn: async ({ signal }) => {
-      const r = await api(`/auctions/${encodeURIComponent(auction.id)}/members`, { signal })
-      return Array.isArray(r) ? r : r?.data || []
-    },
-  })
+  const q = useMemberList(auction.id)
   // Team choices come from the hub so the list is shared with the hub page.
   const hub = useQuery({
     queryKey: hubKey(auction.id),

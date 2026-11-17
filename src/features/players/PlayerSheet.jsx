@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
 import { formatCr } from '../../lib/format'
+import { serverErrors } from '../../lib/server-errors'
 import Button from '../../components/ui/Button'
 import Chip from '../../components/ui/Chip'
 import ErrorState from '../../components/ui/ErrorState'
@@ -56,8 +57,9 @@ function PlayerForm({ player, onClose, onReload }) {
         onReload?.()
         return
       }
-      const flat = e.fieldsFlat()
-      setErrors(Object.keys(flat).length ? flat : { form: e.message })
+      // The form shows the stats under bare keys; the API nests them in "stats".
+      const flat = Object.fromEntries(Object.entries(e.fieldsFlat?.() || {}).map(([k, v]) => [k.replace(/^stats\./, ''), v]))
+      setErrors(serverErrors(e, PLAYER_FIELDS, flat))
     },
   })
 
@@ -173,6 +175,8 @@ function Pinned({ data, onClose, onReload }) {
 }
 
 // New player when playerId is missing, otherwise the existing player (fetched fresh for its version).
+const PLAYER_FIELDS = ['name', 'role', 'country', 'basePrice', 'overseas', 'set', 'realTeam', 'battingStyle', 'bowlingStyle', 'cricbuzzName', 'photoUrl', 'matches', 'runs', 'wickets', 'strikeRate']
+
 export default function PlayerSheet({ playerId, onClose }) {
   const { auction } = useAuction()
   const id = encodeURIComponent(auction.id)

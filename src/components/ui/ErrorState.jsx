@@ -6,6 +6,7 @@ function errorCopy(error) {
   switch (error?.code) {
     case 'NETWORK':
     case 'TIMEOUT':
+    case 'UNAVAILABLE':
       return { title: 'Rain stopped play', body: "We can't reach the ground right now." }
     case 'FORBIDDEN':
       return { title: "You're not on the team sheet", body: error.message }

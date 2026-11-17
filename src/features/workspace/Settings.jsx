@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
 import { toLocalInput } from '../../lib/format'
+import { serverErrors } from '../../lib/server-errors'
 import Button from '../../components/ui/Button'
 import ErrorState from '../../components/ui/ErrorState'
 import Field from '../../components/ui/Field'
@@ -12,7 +13,9 @@ import { useToast } from '../../components/ui/toast-context'
 import { BiddingFields, BudgetFields } from '../rules/RulesFields'
 import { buildRules, friendlyRuleErrors, rulesToForm } from '../rules/rules-model'
 import { MINE_KEY } from '../lobby/useMyAuctions'
-import { auctionKey, useAuction } from './workspace-context'
+import { auctionKey, hubKey, useAuction } from './workspace-context'
+
+const SETTINGS_FIELDS = ['name', 'imageUrl', 'scheduledAt', 'rules.purse', 'rules.basePrice', 'rules.squadMin', 'rules.squadMax', 'rules.overseasMax', 'rules.bidMode', 'rules.increments']
 
 const ruleKey = (f) => JSON.stringify([f.purse, f.basePrice, f.squadMin, f.squadMax, f.overseasMax, f.bidMode, f.tiers.map((t) => [String(t.upTo).trim(), String(t.step).trim()])])
 
@@ -54,7 +57,8 @@ function SettingsForm({ snap: initial, onReload }) {
     meta: { silent: true },
     onSuccess: (a) => {
       qc.setQueryData(auctionKey(snap.id), a)
-      qc.invalidateQueries({ queryKey: auctionKey(snap.id) })
+      qc.invalidateQueries({ queryKey: auctionKey(snap.id), exact: true })
+      qc.invalidateQueries({ queryKey: hubKey(snap.id) })
       qc.invalidateQueries({ queryKey: MINE_KEY })
       show({ tone: 'ok', title: 'Settings saved.' })
       onReload(a) // re-seed the form from the server's response
@@ -70,8 +74,7 @@ function SettingsForm({ snap: initial, onReload }) {
         setErrors({ form: e.message })
         return
       }
-      const flat = friendlyRuleErrors(e.fieldsFlat(), f)
-      setErrors(Object.keys(flat).length ? flat : { form: e.message })
+      setErrors(serverErrors(e, SETTINGS_FIELDS, friendlyRuleErrors(e.fieldsFlat(), f)))
     },
   })
 

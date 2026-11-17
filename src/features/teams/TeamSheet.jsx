@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
+import { serverErrors } from '../../lib/server-errors'
 import Button from '../../components/ui/Button'
 import Field from '../../components/ui/Field'
 import ImageField from '../../components/ui/ImageField'
@@ -50,7 +51,7 @@ function TeamForm({ team, taken, onClose, onSaved, onReload }) {
       }
       const flat = e.fieldsFlat()
       if (e.code === 'ALREADY_EXISTS') for (const k of Object.keys(flat)) flat[k] = e.message
-      setErrors(Object.keys(flat).length ? flat : { form: e.message })
+      setErrors(serverErrors(e, ['name', 'shortCode', 'color', 'logoUrl'], flat))
     },
   })
 
