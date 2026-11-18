@@ -47,3 +47,10 @@ Static build in `dist/`, deployable to Cloudflare Pages (recommended, free) or N
 - `public/_headers` sets a Content-Security-Policy on all paths and immutable caching on `/assets/*` (hashed files). HTML keeps the host default (revalidated on every load), so a deploy is picked up immediately.
 - Replace the placeholder API origin `https://api.example.com` in the CSP `connect-src` with the origin of `VITE_API_URL` before deploying.
 - Set the `VITE_*` variables in the host's build environment.
+
+## Live room and season notes
+
+- `VITE_WS_URL` is the socket URL (for example `wss://api.example.com/ws`). The access token goes only in the first socket message, never in the URL.
+- LiveKit loads on demand: the `livekit-client` chunk (about 205 KB gzip) is fetched only when someone presses Join call. Its URL comes from the media-token response, so `VITE_LIVEKIT_URL` stays unused.
+- CSP at deploy: `connect-src` needs the API origin (`https://...`) and the socket origin (`wss://...`; the `wss:` scheme is already allowed), plus `https://*.livekit.cloud` for calls. Also set `CORS_ORIGINS` on the backend to the site origin, since the socket checks the origin too.
+- Budgets: `npm run size` caps the entry at 90 KB gzip, every route at 150 KB, and the on-demand LiveKit chunk at 260 KB.
