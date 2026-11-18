@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Suspense, lazy, useState } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
 import { formatCr } from '../../lib/format'
@@ -19,6 +19,9 @@ import TeamSheet from './TeamSheet'
 import { SQUAD_ROLE_ORDER, refreshTeams, share } from './teams-model'
 import './teams.css'
 
+// Opened over the team page; loaded only when a player is tapped.
+const PlayerSheet = lazy(() => import('../players/PlayerSheet'))
+
 export default function TeamDetail() {
   const { teamId } = useParams()
   const { auction, isAdmin, base } = useAuction()
@@ -27,6 +30,9 @@ export default function TeamDetail() {
   const { show } = useToast()
   const id = encodeURIComponent(auction.id)
   const [editing, setEditing] = useState(false)
+  const [sp, setSp] = useSearchParams()
+  const playerParam = sp.get('player')
+  const closePlayer = () => setSp((p) => { const n = new URLSearchParams(p); n.delete('player'); return n }, { replace: true })
   const [epoch, setEpoch] = useState(0)
   const [confirm, setConfirm] = useState(false)
   const [delErr, setDelErr] = useState('')
@@ -133,7 +139,7 @@ export default function TeamDetail() {
               <ul>
                 {list.map((p) => (
                   <li key={p.id}>
-                    <Link to={`${base}/players?player=${encodeURIComponent(p.id)}`} className="td-p">
+                    <Link to={`?player=${encodeURIComponent(p.id)}`} replace className="td-p">
                       <Jersey number={p.number} color={t.color} size={30} />
                       <span className="ellipsis">{p.name}{p.overseas && auction.kind !== 'local' && <small className="os"> OS</small>}</span>
                       <Money value={p.price} />
@@ -146,6 +152,11 @@ export default function TeamDetail() {
         </section>
       </div>
 
+      {playerParam && (
+        <Suspense fallback={null}>
+          <PlayerSheet key={playerParam} playerId={playerParam} onClose={closePlayer} />
+        </Suspense>
+      )}
       {editing && <TeamSheet key={epoch} team={t} onClose={() => setEditing(false)} onReload={async () => { await q.refetch(); setEpoch((n) => n + 1) }} />}
     </section>
   )
