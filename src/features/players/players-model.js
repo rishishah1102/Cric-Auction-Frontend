@@ -24,7 +24,7 @@ export function playerToForm(p) {
   return {
     name: p?.name || '', role: p?.role || '', country: p?.country || '', overseas: Boolean(p?.overseas),
     basePrice: p ? String(Number(p.basePrice)) : '', set: p?.set || '', realTeam: p?.realTeam || '',
-    battingStyle: p?.battingStyle || '', bowlingStyle: p?.bowlingStyle || '', cricbuzzName: p?.cricbuzzName || '',
+    cricbuzzName: p?.cricbuzzName || '',
     photoUrl: p?.photoUrl || '',
   }
 }
@@ -37,7 +37,7 @@ export function buildPlayer(f, errs, { creating }) {
   if (!f.role) errs.role = 'Pick a role.'
   const body = {
     name, role: f.role, country: f.country.trim(), overseas: f.overseas, set: f.set.trim(), realTeam: f.realTeam.trim(),
-    battingStyle: f.battingStyle.trim(), bowlingStyle: f.bowlingStyle.trim(), cricbuzzName: f.cricbuzzName.trim(), photoUrl: f.photoUrl,
+    cricbuzzName: f.cricbuzzName.trim(), photoUrl: f.photoUrl,
   }
   const price = f.basePrice.trim()
   if (price) {

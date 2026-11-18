@@ -127,8 +127,6 @@ function PlayerForm({ player, onClose, onReload }) {
         <div className="ps-grid">
           <Field label="Set" value={f.set} maxLength={40} onChange={(e) => set({ set: e.target.value })} error={errors.set} />
           <Field label="Real team" value={f.realTeam} maxLength={60} onChange={(e) => set({ realTeam: e.target.value })} error={errors.realTeam} />
-          <Field label="Batting style" value={f.battingStyle} maxLength={60} onChange={(e) => set({ battingStyle: e.target.value })} error={errors.battingStyle} />
-          <Field label="Bowling style" value={f.bowlingStyle} maxLength={60} onChange={(e) => set({ bowlingStyle: e.target.value })} error={errors.bowlingStyle} />
         </div>
         <Field label="Cricbuzz name" value={f.cricbuzzName} maxLength={100} onChange={(e) => set({ cricbuzzName: e.target.value })} error={errors.cricbuzzName} />
         <ImageField label="Photo" value={f.photoUrl} onChange={(photoUrl) => set({ photoUrl })} error={errors.photoUrl} />
@@ -173,7 +171,7 @@ function Pinned({ data, onClose, onReload }) {
 }
 
 // New player when playerId is missing, otherwise the existing player (fetched fresh for its version).
-const PLAYER_FIELDS = ['name', 'role', 'country', 'basePrice', 'overseas', 'set', 'realTeam', 'battingStyle', 'bowlingStyle', 'cricbuzzName', 'photoUrl']
+const PLAYER_FIELDS = ['name', 'role', 'country', 'basePrice', 'overseas', 'set', 'realTeam', 'cricbuzzName', 'photoUrl']
 
 export default function PlayerSheet({ playerId, onClose }) {
   const { auction } = useAuction()
