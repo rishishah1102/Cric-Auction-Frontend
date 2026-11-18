@@ -217,6 +217,14 @@
   .lv-top{min-height:48px;padding-block:2px}
 }
 
+/* phone landscape: stage scrolls on the left, bid controls sit beside it instead of eating the height */
+@media (max-height:480px) and (max-width:1023px){
+  .lv-board.mob{flex-direction:row}
+  .lv-board.mob .lv-scroll{flex:1 1 0;min-width:0}
+  .lv-board.mob .lv-bid{flex:0 0 min(46%,320px);overflow-y:auto;border-top:0;border-left:1px solid var(--line)}
+  .lv-bid:empty{display:none}
+}
+
 @media (prefers-reduced-motion:reduce){
   .pd,.rx-btn{transition:none}
 }
