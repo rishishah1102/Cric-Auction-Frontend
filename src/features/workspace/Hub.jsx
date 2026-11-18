@@ -120,17 +120,30 @@ export default function Hub() {
   return (
     <div className={`hub-grid${isAdmin ? '' : ' no-qa'}`}>
       <section className="glass card cd-card" aria-labelledby="hub-cd">
-        <h2 id="hub-cd" className="card-h">{at ? 'Bidding opens' : 'No date set'}</h2>
-        {at ? (
+        {completed ? (
           <>
+            <h2 id="hub-cd" className="card-h">Auction completed</h2>
+            <p className="dim">Bidding is over. Squads are final on the Teams tab.</p>
+          </>
+        ) : inRoom ? (
+          <>
+            <h2 id="hub-cd" className="card-h">{auction.status === 'paused' ? 'Bidding paused' : 'Bidding is live'}</h2>
+            <p className="dim">{auction.status === 'paused' ? 'An admin paused the auction. It resumes in the live room.' : 'The auction is running now.'}</p>
+          </>
+        ) : at ? (
+          <>
+            <h2 id="hub-cd" className="card-h">Bidding opens</h2>
             <span className="pill muted-pill num">{formatDate(at)} · {formatTime(at)}</span>
-            <Countdown at={at} />
+            <Countdown at={at} whenDone={<p className="dim">{isAdmin ? 'Start time reached. Open the live room and go live.' : 'Waiting for an admin to start.'}</p>} />
           </>
         ) : (
-          <p className="dim">
-            Pick a date so everyone knows when to show up.{' '}
-            {isAdmin && <Link to={`${base}/settings`} className="check-link">Schedule it</Link>}
-          </p>
+          <>
+            <h2 id="hub-cd" className="card-h">No date set</h2>
+            <p className="dim">
+              Pick a date so everyone knows when to show up.{' '}
+              {isAdmin && <Link to={`${base}/settings`} className="check-link">Schedule it</Link>}
+            </p>
+          </>
         )}
         {roomLink && (
           <div className="cd-actions">

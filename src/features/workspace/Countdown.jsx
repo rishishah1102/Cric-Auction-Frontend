@@ -21,11 +21,13 @@ function parts(ms) {
   return { d: Math.floor(total / 86400), h: Math.floor((total % 86400) / 3600), m: Math.floor((total % 3600) / 60), s: total % 60 }
 }
 
-// LED-dot digits counting down to `at`.
-export default function Countdown({ at }) {
+// LED-dot digits counting down to `at`. Past `at`, `whenDone` (if given)
+// replaces the frozen 00:00:00.
+export default function Countdown({ at, whenDone = null }) {
   const now = useNow()
   const target = new Date(at).getTime()
   const left = target - now
+  if (left <= 0 && whenDone) return whenDone
   const { d, h, m, s } = parts(left)
   const text = `${d > 0 ? `${d}d ` : ''}${pad(h)}:${pad(m)}:${pad(s)}`
   const spoken = left <= 0 ? 'The scheduled time has arrived.'
