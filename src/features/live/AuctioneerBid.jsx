@@ -6,6 +6,7 @@ import Crest from '../teams/Crest'
 import { useLive, useLiveActions } from './live-context'
 import { fromCents, stepFor, toCents } from './money'
 import { useLiveOp } from './useLiveOp'
+import { useHasOverseas } from '../workspace/workspace-context'
 
 // The ladder of valid amounts from nextMin upwards (cents), k steps up.
 function climb(increments, fromC, k) {
@@ -16,6 +17,7 @@ function climb(increments, fromC, k) {
 
 // Auctioneer mode: an admin bids for a team in the room by tapping it.
 export default function AuctioneerBid() {
+  const os = useHasOverseas()
   const lot = useLive((s) => s.lot)
   const teams = useLive((s) => s.teams)
   const order = useLive((s) => s.teamOrder)
@@ -39,7 +41,7 @@ export default function AuctioneerBid() {
   const structural = (t) => {
     if (top && top.teamId === t.id) return 'top bid'
     if ((t.squad?.count ?? 0) >= rules.squadMax) return 'squad full'
-    if (p.overseas && (t.squad?.overseas ?? 0) >= rules.overseasMax) return 'overseas full'
+    if (os && p.overseas && (t.squad?.overseas ?? 0) >= rules.overseasMax) return 'overseas full'
     return null
   }
   // Highest ladder amount any team can still pay: the stepper stops there.

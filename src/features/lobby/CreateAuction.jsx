@@ -8,7 +8,7 @@ import Field from '../../components/ui/Field'
 import ImageField from '../../components/ui/ImageField'
 import Segmented from '../../components/ui/Segmented'
 import { BiddingFields, BudgetFields } from '../rules/RulesFields'
-import { KINDS, MODE_LABEL, RULE_DEFAULTS, buildRules, crText, friendlyRuleErrors } from '../rules/rules-model'
+import { KINDS, KIND_LABEL, MODE_LABEL, hasOverseas, RULE_DEFAULTS, buildRules, crText, friendlyRuleErrors } from '../rules/rules-model'
 import { MINE_KEY } from './useMyAuctions'
 import './lobby.css'
 
@@ -118,7 +118,7 @@ export default function CreateAuction() {
             <span className="field-label">Kind</span>
             <Segmented label="Kind" options={KINDS} value={f.kind} onChange={(kind) => set({ kind })} />
             {err('kind') && <p className="field-msg err">{err('kind')}</p>}
-            <p className="field-msg">{f.kind === 'fantasy' ? 'Fantasy: a pool of players, teams built by owners.' : 'Local: your own club or friends, players and teams you set up.'}</p>
+            <p className="field-msg">{f.kind === 'fantasy' ? 'IPL: real IPL players, overseas limits, and a fantasy points season after the auction.' : 'Local: your own club or friends. No overseas limits, no points season.'}</p>
           </div>
           <Field label="Date and time (optional)" type="datetime-local" value={f.when} onChange={(e) => set({ when: e.target.value }, 'scheduledAt', 'when')} error={err('scheduledAt')} />
           <ImageField label="Cover image (optional)" value={f.imageUrl} onChange={(imageUrl) => set({ imageUrl })} error={err('imageUrl')} />
@@ -126,7 +126,7 @@ export default function CreateAuction() {
       )}
 
       {step === 1 && (
-        <div className="wz-body"><BudgetFields f={f} set={set} err={err} /></div>
+        <div className="wz-body"><BudgetFields f={f} set={set} err={err} kind={f.kind} /></div>
       )}
 
       {step === 2 && (
@@ -137,12 +137,12 @@ export default function CreateAuction() {
         <div className="wz-body">
           <dl className="glass review">
             <div><dt>Name</dt><dd className="ellipsis" title={f.name}>{f.name.trim()}</dd></div>
-            <div><dt>Kind</dt><dd>{f.kind === 'fantasy' ? 'Fantasy' : 'Local'}</dd></div>
+            <div><dt>Kind</dt><dd>{KIND_LABEL[f.kind]}</dd></div>
             <div><dt>When</dt><dd>{f.when ? new Date(f.when).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : 'Not scheduled'}</dd></div>
             <div><dt>Purse</dt><dd className="num">{formatCr(f.purse)}</dd></div>
             <div><dt>Base price</dt><dd className="num">{formatCr(f.basePrice)}</dd></div>
             <div><dt>Squad</dt><dd className="num">{f.squadMin} to {f.squadMax}</dd></div>
-            <div><dt>Overseas cap</dt><dd className="num">{f.overseasMax}</dd></div>
+            {hasOverseas(f.kind) && <div><dt>Overseas cap</dt><dd className="num">{f.overseasMax}</dd></div>}
             <div><dt>Bid mode</dt><dd>{MODE_LABEL[f.bidMode]}</dd></div>
             <div><dt>Increments</dt><dd className="num">{f.tiers.map((t, i) => `${i === f.tiers.length - 1 ? `Above ${crText(f.tiers[i - 1]?.upTo || 0)}` : `Up to ${crText(t.upTo)}`}: ${crText(t.step)}`).join(' · ')}</dd></div>
           </dl>

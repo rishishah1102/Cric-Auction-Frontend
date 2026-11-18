@@ -5,7 +5,7 @@ import Icon from '../../components/ui/Icon'
 import Segmented from '../../components/ui/Segmented'
 import Slider from '../../components/ui/Slider'
 import Stepper from '../../components/ui/Stepper'
-import { MODES, MODE_HINT, round2 } from './rules-model'
+import { MODES, MODE_HINT, hasOverseas, round2 } from './rules-model'
 import './rules.css'
 
 // Props shared by both groups:
@@ -14,7 +14,7 @@ import './rules.css'
 //   err    (key) -> message to show for a field
 //   disabled  locks every control (rules lock once the auction has gone live)
 
-export function BudgetFields({ f, set, err, disabled = false }) {
+export function BudgetFields({ f, set, err, disabled = false, kind = 'fantasy' }) {
   return (
     <fieldset className="rules-fs" disabled={disabled}>
       <div className={`glass rule${err('rules.purse') ? ' bad' : ''}`}>
@@ -42,11 +42,13 @@ export function BudgetFields({ f, set, err, disabled = false }) {
           {err('rules.squadMax') && <p className="field-msg err" role="alert">{err('rules.squadMax')}</p>}
         </div>
       </div>
-      <div className={`glass rule${err('rules.overseasMax') ? ' bad' : ''}`}>
-        <span className="r-l">Overseas players per squad (max)</span>
-        <Stepper label="Overseas cap" value={f.overseasMax} min={0} max={f.squadMax} format={String} onChange={(overseasMax) => set({ overseasMax }, 'rules.overseasMax')} />
-        {err('rules.overseasMax') && <p className="field-msg err" role="alert">{err('rules.overseasMax')}</p>}
-      </div>
+      {hasOverseas(kind) && (
+        <div className={`glass rule${err('rules.overseasMax') ? ' bad' : ''}`}>
+          <span className="r-l">Overseas players per squad (max)</span>
+          <Stepper label="Overseas cap" value={f.overseasMax} min={0} max={f.squadMax} format={String} onChange={(overseasMax) => set({ overseasMax }, 'rules.overseasMax')} />
+          {err('rules.overseasMax') && <p className="field-msg err" role="alert">{err('rules.overseasMax')}</p>}
+        </div>
+      )}
     </fieldset>
   )
 }

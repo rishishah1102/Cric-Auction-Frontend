@@ -7,17 +7,19 @@ import { formatCr } from '../../lib/format'
 import { useLive, useLiveActions } from './live-context'
 import { bidChips, fromCents, toCents } from './money'
 import { useLiveOp } from './useLiveOp'
+import { useHasOverseas } from '../workspace/workspace-context'
 
 const MSG_MS = 4000
 
 // Purse, squad and how high this owner can go; shown with or without a lot.
 function MyMeta({ team, rules }) {
+  const os = useHasOverseas()
   if (!team) return null
   return (
     <dl className="ob-meta">
       <div><dt>Purse</dt><dd><Money value={team.purse?.left} /></dd></div>
       <div><dt>Squad</dt><dd className="num">{team.squad?.count ?? 0}/{rules?.squadMax ?? '–'}</dd></div>
-      <div><dt>Overseas</dt><dd className="num">{team.squad?.overseas ?? 0}/{rules?.overseasMax ?? '–'}</dd></div>
+      {os && <div><dt>Overseas</dt><dd className="num">{team.squad?.overseas ?? 0}/{rules?.overseasMax ?? '–'}</dd></div>}
       <div><dt>Max bid</dt><dd><Money value={team.maxBid} /></dd></div>
     </dl>
   )
@@ -37,6 +39,7 @@ function Won({ scene, team }) {
 
 // Screen 12: an owner bids for their own team by holding the big button.
 export default function OwnerBid() {
+  const os = useHasOverseas()
   const myTeamId = useLive((s) => s.me?.teamId ?? null)
   const team = useLive((s) => (s.me?.teamId ? s.teams[s.me.teamId] ?? null : null))
   const lot = useLive((s) => s.lot)
@@ -69,7 +72,7 @@ export default function OwnerBid() {
   const amountC = chipCents.includes(pick) ? pick : chipCents[0] ?? null
   const busy = op.isBusy('bid')
   const full = Boolean(team && rules && (team.squad?.count ?? 0) >= rules.squadMax)
-  const overseasFull = Boolean(team && rules && p.overseas && (team.squad?.overseas ?? 0) >= rules.overseasMax)
+  const overseasFull = Boolean(os && team && rules && p.overseas && (team.squad?.overseas ?? 0) >= rules.overseasMax)
 
   let reason = null
   if (!team) reason = 'Your team is not in this auction.'

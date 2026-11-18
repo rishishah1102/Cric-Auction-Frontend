@@ -6,7 +6,7 @@ import Pill from '../../components/ui/Pill'
 import Sheet from '../../components/ui/Sheet'
 import { api } from '../../lib/api'
 import { roleLabel } from '../players/players-model'
-import { playersKey } from '../workspace/workspace-context'
+import { playersKey, useHasOverseas } from '../workspace/workspace-context'
 
 const LIMIT = 20
 
@@ -29,6 +29,7 @@ function usePlayers(auctionId, q, status, enabled) {
 }
 
 function Group({ title, query, onPick }) {
+  const os = useHasOverseas()
   const rows = query.data?.data || []
   return (
     <section className="pk-group" aria-label={title}>
@@ -45,7 +46,7 @@ function Group({ title, query, onPick }) {
                       <strong className="ellipsis" title={p.name}>{p.name}</strong>
                       <small>{roleLabel(p.role)}{p.set ? ` · ${p.set}` : ''}</small>
                     </span>
-                    {p.overseas && <Pill tone="warn">OS</Pill>}
+                    {os && p.overseas && <Pill tone="warn">OS</Pill>}
                     <Money value={p.basePrice} />
                   </button>
                 </li>

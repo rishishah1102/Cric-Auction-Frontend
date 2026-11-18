@@ -25,7 +25,7 @@ export function SquadCount({ squad, rules }) {
   )
 }
 
-export function SlotGrid({ squad, overseasMax }) {
+export function SlotGrid({ squad, overseasMax, overseas = true }) {
   const os = squad.overseas
   const osWarn = overseasMax > 0 && os >= overseasMax
   return (
@@ -33,15 +33,17 @@ export function SlotGrid({ squad, overseasMax }) {
       {SLOTS.map(([k, label]) => (
         <span key={k} role="listitem">{label}<b className="num">{squad[k]}</b></span>
       ))}
-      <span role="listitem" className={osWarn ? 'warn' : ''} title={osWarn ? 'Overseas limit reached' : undefined}>
-        OS<b className="num">{os}{overseasMax ? `/${overseasMax}` : ''}</b>
-        {osWarn && <span className="sr-only"> Overseas limit reached</span>}
-      </span>
+      {overseas && (
+        <span role="listitem" className={osWarn ? 'warn' : ''} title={osWarn ? 'Overseas limit reached' : undefined}>
+          OS<b className="num">{os}{overseasMax ? `/${overseasMax}` : ''}</b>
+          {osWarn && <span className="sr-only"> Overseas limit reached</span>}
+        </span>
+      )}
     </div>
   )
 }
 
-function Card({ t, owners, base, rules }) {
+function Card({ t, owners, base, rules, overseas }) {
   return (
     <li>
       <Link to={`${base}/teams/${encodeURIComponent(t.id)}`} className="tcard glass" style={{ '--c': t.color }}>
@@ -59,7 +61,7 @@ function Card({ t, owners, base, rules }) {
             <i style={{ transform: `scaleX(${share(t)})` }} />
           </div>
         </div>
-        <SlotGrid squad={t.squad} overseasMax={rules?.overseasMax} />
+        <SlotGrid squad={t.squad} overseasMax={rules?.overseasMax} overseas={overseas} />
       </Link>
     </li>
   )
@@ -103,7 +105,7 @@ export default function TeamList() {
         />
       ) : (
         <ul className="tl-grid">
-          {list.map((t) => <Card key={t.id} t={t} owners={ownersBy.get(t.id) || []} base={base} rules={auction.rules} />)}
+          {list.map((t) => <Card key={t.id} t={t} owners={ownersBy.get(t.id) || []} base={base} rules={auction.rules} overseas={auction.kind !== 'local'} />)}
         </ul>
       )}
       {creating && <TeamSheet taken={(list || []).map((t) => t.color?.toLowerCase())} onClose={() => setNew(false)} />}

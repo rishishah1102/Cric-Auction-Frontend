@@ -7,6 +7,11 @@ export function useAuction() {
   return useContext(WorkspaceContext)
 }
 
+// Only IPL auctions have overseas players; local ones never show them.
+export function useHasOverseas() {
+  return useContext(WorkspaceContext)?.auction?.kind !== 'local'
+}
+
 export const roleLabel = (r) => (r === 'admin' ? 'Admin' : r === 'owner' ? 'Owner' : 'Viewer')
 export const ROLE_TONE = { admin: 'warn', owner: 'ok', viewer: 'muted' }
 // status -> [label, pill tone]

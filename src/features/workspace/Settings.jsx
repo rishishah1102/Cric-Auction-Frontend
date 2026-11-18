@@ -133,7 +133,7 @@ function SettingsForm({ snap: initial, onReload }) {
         <section className="ws-block">
           <h2 className="card-h">Budget and squad</h2>
           {locked && <p className="ws-note" role="status">Rules are locked once the auction has gone live. You can still change the name, cover image and date.</p>}
-          <BudgetFields f={f} set={locked ? noop : set} err={err} disabled={locked} />
+          <BudgetFields f={f} set={locked ? noop : set} err={err} disabled={locked} kind={snap.kind} />
         </section>
 
         </div>

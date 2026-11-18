@@ -114,12 +114,16 @@ function PlayerForm({ player, onClose, onReload }) {
           <Field label="Base price (Cr)" inputMode="decimal" value={f.basePrice} disabled={locked} placeholder={creating ? `Default ${formatCr(auction.rules?.basePrice)}` : ''}
             onChange={(e) => set({ basePrice: e.target.value })} error={errors.basePrice} />
         </div>
-        <label className="ps-check">
-          <input type="checkbox" checked={f.overseas} disabled={locked} onChange={(e) => set({ overseas: e.target.checked })} />
-          <span>Overseas player</span>
-        </label>
-        {errors.overseas && <p className="field-msg err">{errors.overseas}</p>}
-        {locked && <p className="mini">Role, base price and overseas status are locked while a player is {player.status === 'sold' ? 'sold' : 'on the block'}.</p>}
+        {auction.kind !== 'local' && (
+          <>
+            <label className="ps-check">
+              <input type="checkbox" checked={f.overseas} disabled={locked} onChange={(e) => set({ overseas: e.target.checked })} />
+              <span>Overseas player</span>
+            </label>
+            {errors.overseas && <p className="field-msg err">{errors.overseas}</p>}
+          </>
+        )}
+        {locked && <p className="mini">Role, base price{auction.kind !== 'local' ? ' and overseas status' : ''} are locked while a player is {player.status === 'sold' ? 'sold' : 'on the block'}.</p>}
         <div className="ps-grid">
           <Field label="Set" value={f.set} maxLength={40} onChange={(e) => set({ set: e.target.value })} error={errors.set} />
           <Field label="Real team" value={f.realTeam} maxLength={60} onChange={(e) => set({ realTeam: e.target.value })} error={errors.realTeam} />

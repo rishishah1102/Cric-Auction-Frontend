@@ -108,7 +108,7 @@ export default function TeamDetail() {
             <div><dt>Total</dt><dd className="num">{formatCr(t.purse.total)}</dd></div>
             <div><dt>Spent</dt><dd className="num">{formatCr(t.purse.spent)}</dd></div>
           </dl>
-          <SlotGrid squad={t.squad} overseasMax={auction.rules?.overseasMax} />
+          <SlotGrid squad={t.squad} overseasMax={auction.rules?.overseasMax} overseas={auction.kind !== 'local'} />
         </section>
 
         <section className="glass card" aria-labelledby="td-owners">
@@ -135,7 +135,7 @@ export default function TeamDetail() {
                   <li key={p.id}>
                     <Link to={`${base}/players?player=${encodeURIComponent(p.id)}`} className="td-p">
                       <Jersey number={p.number} color={t.color} size={30} />
-                      <span className="ellipsis">{p.name}{p.overseas && <small className="os"> OS</small>}</span>
+                      <span className="ellipsis">{p.name}{p.overseas && auction.kind !== 'local' && <small className="os"> OS</small>}</span>
                       <Money value={p.price} />
                     </Link>
                   </li>

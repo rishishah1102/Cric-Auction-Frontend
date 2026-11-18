@@ -13,7 +13,7 @@ import Pill from '../../components/ui/Pill'
 import Segmented from '../../components/ui/Segmented'
 import Skeleton from '../../components/ui/Skeleton'
 import { useTeams } from '../teams/useTeams'
-import { playersKey, useAuction } from '../workspace/workspace-context'
+import { playersKey, useAuction, useHasOverseas } from '../workspace/workspace-context'
 import ImportPlayers from './ImportPlayers'
 import PlayerSheet from './PlayerSheet'
 import { PAGE_SIZE, ROLES, STATUS_FILTERS, STATUS_PILL, roleLabel } from './players-model'
@@ -29,6 +29,7 @@ function useDebounced(value, ms) {
 }
 
 const Row = memo(function Row({ p, team, onOpen }) {
+  const os = useHasOverseas()
   const sold = p.status === 'sold' && p.sale
   const [label, tone] = STATUS_PILL[p.status] || [p.status, 'muted']
   return (
@@ -37,7 +38,7 @@ const Row = memo(function Row({ p, team, onOpen }) {
         <Jersey number={p.number} color={sold ? team?.color : undefined} size={36} />
         <span className="pl-txt">
           <strong className="ellipsis">{p.name}</strong>
-          <small className="ellipsis">{[roleLabel(p.role), p.country].filter(Boolean).join(' · ')}{p.overseas ? ' · OS' : ''}</small>
+          <small className="ellipsis">{[roleLabel(p.role), p.country].filter(Boolean).join(' · ')}{os && p.overseas ? ' · OS' : ''}</small>
         </span>
         <span className="pl-r">
           <b className="num">{formatCr(sold ? p.sale.price : p.basePrice)}</b>

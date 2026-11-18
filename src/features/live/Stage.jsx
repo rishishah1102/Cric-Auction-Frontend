@@ -7,11 +7,13 @@ import { imgUrl } from '../../lib/cloudinary'
 import { ROLES, labelOf } from '../profile/options'
 import Crest from '../teams/Crest'
 import { useLive } from './live-context'
+import { useHasOverseas } from '../workspace/workspace-context'
 
 const PHOTO = 112
 
 // Static for the whole lot: it takes the player object, which a bid never replaces.
 const PlayerCard = memo(function PlayerCard({ player: p }) {
+  const os = useHasOverseas()
   const [broken, setBroken] = useState(false)
   const role = labelOf(ROLES, p.role) || p.role
   const styles = [p.battingStyle && `Bats ${p.battingStyle}`, p.bowlingStyle && p.bowlingStyle !== 'none' && `Bowls ${p.bowlingStyle}`].filter(Boolean)
@@ -30,7 +32,7 @@ const PlayerCard = memo(function PlayerCard({ player: p }) {
       <p className="pc-meta">
         <span>{role}</span>
         {p.country && <span>{p.country}</span>}
-        {p.overseas && <Pill tone="warn">Overseas</Pill>}
+        {os && p.overseas && <Pill tone="warn">Overseas</Pill>}
       </p>
       {(styles.length > 0 || p.set || p.realTeam) && (
         <p className="pc-meta dim">
