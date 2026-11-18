@@ -59,9 +59,10 @@ function Check({ c, base, isAdmin }) {
     <li className="check">
       <span className={c.done ? 'ok' : 'ok wt'} aria-hidden="true">{c.done ? <Icon name="check" size={13} /> : '!'}</span>
       <div>
-        <span>{c.label}</span>
-        <span className="sr-only">{c.done ? ' (done)' : ' (to do)'}</span>
+        <span>{c.label}{c.action === 'schedule' || c.key === 'schedule' ? ' (optional)' : ''}</span>
+        <span className="sr-only">{c.done ? ' (done)' : c.action === 'schedule' || c.key === 'schedule' ? ' (optional)' : ' (to do)'}</span>
         {c.detail && <small>{c.detail}</small>}
+        {c.action === 'members' && !c.done && isAdmin && <small>Owners join with the invite code, then you assign them in Members.</small>}
       </div>
       {show && <Link to={`${base}/${route}`} className="check-link">{c.done ? 'View' : 'Fix'}</Link>}
     </li>
@@ -112,7 +113,9 @@ export default function Hub() {
   const teams = hub.teams || []
   const activity = hub.activity || []
   const at = hub.scheduledAt
-  const open = readiness.filter((c) => !c.done).length
+  const optional = (c) => c.action === 'schedule' || c.key === 'schedule'
+  const open = readiness.filter((c) => !c.done && !optional(c)).length
+  const completed = auction.status === 'completed'
 
   return (
     <div className={`hub-grid${isAdmin ? '' : ' no-qa'}`}>
@@ -137,8 +140,10 @@ export default function Hub() {
       </section>
 
       <section className="glass card rd-card" aria-labelledby="hub-rd">
-        <h2 id="hub-rd" className="card-h">{open ? `Ready to start: ${open} to do` : 'Ready to start'}</h2>
-        <ul className="checks">{readiness.map((c) => <Check key={c.key} c={c} base={base} isAdmin={isAdmin} />)}</ul>
+        <h2 id="hub-rd" className="card-h">{completed ? 'Auction completed' : open ? `Ready to start: ${open} to do` : 'Ready to start'}</h2>
+        {completed
+          ? <p className="dim">This auction has ended. Squads and purses are final.</p>
+          : <ul className="checks">{readiness.map((c) => <Check key={c.key} c={c} base={base} isAdmin={isAdmin} />)}</ul>}
       </section>
 
       {isAdmin && (

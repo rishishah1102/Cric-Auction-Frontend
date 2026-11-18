@@ -1,6 +1,8 @@
+import { Link } from 'react-router'
 import Ball from '../../components/atmosphere/Ball'
 import Money from '../../components/ui/Money'
 import Crest from '../teams/Crest'
+import { useAuction } from '../workspace/workspace-context'
 import { useLive } from './live-context'
 import { AdminSlot } from './slots'
 
@@ -10,6 +12,7 @@ export default function PreLive() {
   const order = useLive((s) => s.teamOrder)
   const canAdmin = useLive((s) => Boolean(s.me?.canAdmin))
   const players = useLive((s) => s.auction?.counts?.players ?? 0)
+  const { base } = useAuction()
   const teamCount = order.length
   const pool = `${players} ${players === 1 ? 'player is' : 'players are'} in the pool.`
   // Any admin starts the auction: there is no separate auctioneer role.
@@ -22,7 +25,7 @@ export default function PreLive() {
         <Ball size={64} spin />
         {canAdmin ? (
           <>
-            <h2 className="h-display">Ready when you are</h2>
+            <h2 className="h-display">{needs.length ? 'Almost ready' : 'Ready when you are'}</h2>
             <p className="dim">
               {needs.length
                 ? `Before going live, add ${needs.join(' and ')}.`
@@ -36,7 +39,13 @@ export default function PreLive() {
           </>
         )}
       </div>
-      {canAdmin && <div className="lv-pre-admin"><AdminSlot /></div>}
+      {canAdmin && needs.length > 0 && (
+        <p className="dim">
+          <Link to={`${base}/teams`} className="check-link">Teams</Link>{' · '}
+          <Link to={`${base}/players`} className="check-link">Players</Link>
+        </p>
+      )}
+      {canAdmin && !needs.length && <div className="lv-pre-admin"><AdminSlot /></div>}
       <section aria-label="Teams">
         <h3 className="lv-h">Teams and purses</h3>
         {order.length === 0 ? (
