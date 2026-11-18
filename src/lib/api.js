@@ -1,7 +1,7 @@
 import { getSession, setSession, clearSession } from './session'
 
 const BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
-const TIMEOUT_MS = 20_000
+const TIMEOUT_MS = 12_000
 
 export class ApiError extends Error {
   constructor({ status = 0, code = 'UNKNOWN', message = 'Something went wrong', fields, requestId } = {}) {

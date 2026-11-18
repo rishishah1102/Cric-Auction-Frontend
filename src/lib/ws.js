@@ -23,6 +23,12 @@ const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine ===
 
 export function liveSocketUrl() {
   const explicit = import.meta.env.VITE_WS_URL
+  // A path (e.g. /ws behind the dev proxy) resolves against the page.
+  if (explicit && explicit.startsWith('/')) {
+    const u = new URL(explicit, location.origin)
+    u.protocol = u.protocol === 'https:' ? 'wss:' : 'ws:'
+    return u.toString()
+  }
   if (explicit) return explicit
   const u = new URL(import.meta.env.VITE_API_URL || '/', location.origin)
   u.protocol = u.protocol === 'https:' ? 'wss:' : 'ws:'

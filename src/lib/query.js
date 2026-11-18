@@ -20,7 +20,7 @@ export const queryClient = new QueryClient({
   }),
   defaultOptions: {
     queries: {
-      retry: (n, e) => n < 2 && (e?.code === 'NETWORK' || e?.code === 'TIMEOUT' || e?.status >= 500),
+      retry: (n, e) => (e?.code === 'TIMEOUT' ? n < 1 : n < 2 && (e?.code === 'NETWORK' || e?.status >= 500)),
       retryDelay: (n) => Math.min(500 * 2 ** n, 4000),
       staleTime: 30_000,
       refetchOnWindowFocus: true,
