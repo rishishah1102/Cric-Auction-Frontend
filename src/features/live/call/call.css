@@ -17,3 +17,13 @@
 .ca-line{margin:0;font-size:.8125rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ca-usage{display:grid;gap:4px}
 @media (prefers-reduced-motion:reduce){.vt{transition:none}}
+
+/* compact header controls (phones and tablets) */
+.cb{display:flex;align-items:center;gap:6px;margin-inline-start:auto;flex:none}
+.cb-join{gap:6px;padding-inline:12px}
+.cb-i{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--line2);background:rgba(var(--deep-rgb),.6);color:var(--dim);transition:background .15s,color .15s,border-color .15s}
+.cb-i.on{background:var(--volt);border-color:var(--volt);color:#0b0d12}
+.cb-i.leave{color:#ff6b5a;border-color:rgba(255,107,90,.45)}
+.cb-i:disabled{opacity:.45}
+.cb-count{min-width:22px;height:22px;padding:0 6px;border-radius:11px;display:grid;place-items:center;font-size:.75rem;font-weight:700;background:rgba(255,255,255,.1)}
+@media (max-width:440px){.cb-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.cb-join{padding-inline:0;width:44px}}

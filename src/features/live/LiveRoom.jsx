@@ -179,12 +179,7 @@ export default function LiveRoom() {
     <CallProvider key={auction.id}>
     <div className="lv" data-status={status || 'loading'}>
       <Atmosphere desktop={desktop} />
-      {inBoard && !desktop && <CallDock strip />}
-      {/* Holds the strip's place while the room loads, so it does not push the board down. */}
-      {!ready && !desktop && connState !== 'stopped' && (auction.status === 'live' || auction.status === 'paused') && (
-        <div className="cd strip" aria-hidden="true"><Button size="sm" disabled style={{ visibility: 'hidden' }}>Join call</Button></div>
-      )}
-      {ready ? <TopBar /> : (
+      {ready ? <TopBar>{inBoard && !desktop && <CallDock bar />}</TopBar> : (
         <header className="lv-top">
           <Link to={base} className="btn icon lv-back" aria-label="Back to hub"><Icon name="back" size={22} /></Link>
         </header>
