@@ -58,3 +58,10 @@ html[data-hidden] *,html[data-hidden] *::before,html[data-hidden] *::after{anima
 
 /* the hero ball bobs while it spins */
 .cball.spin{animation:ball-float 3.4s ease-in-out infinite}
+
+/* Only the first nine rows stagger: past that they would all wait out the same delay and
+   animate at once (a pop-in on long lists and on every appended page). The live console's
+   buttons swap with each lot, so they never fade in either. */
+:is(.hub-grid,.tl-grid,.ps-grid,.td-grid,.prof-grid,.lv-pre-teams,
+    .fp-list,.mp-list,.fxp-list,.tb-list,.ps-list,.pl-list,.pk-list,.pb-list,.mn-list,.fx-list)>:nth-child(n+10),
+.ac-grid>*{animation:none}
