@@ -25,6 +25,10 @@ export default function WorkspaceLayout() {
   const q = useQuery({
     queryKey: auctionKey(auctionId),
     queryFn: ({ signal }) => api(`/auctions/${id}`, { signal }),
+    // Draft/ready pages have no socket yet: poll (visible tab only) so a go-live shows up. Focus refetch is the default.
+    refetchInterval: (query) => (['draft', 'ready'].includes(query.state.data?.status) ? 20000 : false),
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: (query) => ['draft', 'ready'].includes(query.state.data?.status) && 'always',
     retry: (n, e) => n < 2 && (e?.code === 'NETWORK' || e?.code === 'TIMEOUT' || e?.status >= 500),
   })
   const mine = useMyAuctions()
