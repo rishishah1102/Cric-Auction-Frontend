@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { formatDate, formatRelative, formatTime } from '../../lib/format'
 import Button from '../../components/ui/Button'
 import { useToast } from '../../components/ui/toast-context'
-import { getSeasonStatus, invalidateSeason, seasonStatusKey, syncNow } from './season-api'
+import { getSeasonStatus, invalidateSeason, seasonStatusKey, standingsKey, syncNow } from './season-api'
 
 const POLL_MS = 3000
 const POLL_MAX_MS = 120000
@@ -41,6 +41,15 @@ export default function SeasonStatus({ auctionId }) {
       invalidateSeason(qc, auctionId)
     }
   }, [running, status.isSuccess, qc, auctionId])
+  // The standings sync line reads its own query: refresh it whenever the last-sync time moves.
+  const lastSync = s?.lastSyncAt
+  const seenSync = useRef(lastSync)
+  useEffect(() => {
+    if (lastSync !== seenSync.current) {
+      seenSync.current = lastSync
+      qc.invalidateQueries({ queryKey: standingsKey(auctionId) })
+    }
+  }, [lastSync, qc, auctionId])
   // Stop polling messaging at the cap.
   useEffect(() => {
     if (!running) return undefined
@@ -58,6 +67,7 @@ export default function SeasonStatus({ auctionId }) {
         return
       }
       show({ tone: 'ok', title: 'Sync finished.' })
+      qc.invalidateQueries({ queryKey: standingsKey(auctionId) })
       invalidateSeason(qc, auctionId)
     },
     onError: (e) => {
