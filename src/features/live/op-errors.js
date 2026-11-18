@@ -50,6 +50,10 @@ export function opMessage(err, op, ctx = {}) {
     if (status === 'completed' || /\bcompleted\b/.test(message)) return { tone: 'warn', title: 'This auction has ended.' }
   }
 
+  if (/main list done/i.test(message)) {
+    return { tone: 'warn', title: 'All players have been up once.', body: 'Start the unsold round to bring back unsold players.' }
+  }
+
   if (code === 'VALIDATION_FAILED') {
     const f = fieldText(err.fields)
     return { tone: 'warn', title: message, body: f || undefined }
