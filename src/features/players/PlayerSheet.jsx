@@ -124,11 +124,18 @@ function PlayerForm({ player, onClose, onReload }) {
           </>
         )}
         {locked && <p className="mini">Role, base price{auction.kind !== 'local' ? ' and overseas status' : ''} are locked while a player is {player.status === 'sold' ? 'sold' : 'on the block'}.</p>}
-        <div className="ps-grid">
+        {auction.kind === 'local' ? (
           <Field label="Set" value={f.set} maxLength={40} onChange={(e) => set({ set: e.target.value })} error={errors.set} />
-          <Field label="Real team" value={f.realTeam} maxLength={60} onChange={(e) => set({ realTeam: e.target.value })} error={errors.realTeam} />
-        </div>
-        <Field label="Cricbuzz name" value={f.cricbuzzName} maxLength={100} onChange={(e) => set({ cricbuzzName: e.target.value })} error={errors.cricbuzzName} />
+        ) : (
+          <>
+            <div className="ps-grid">
+              <Field label="Set" value={f.set} maxLength={40} onChange={(e) => set({ set: e.target.value })} error={errors.set} />
+              <Field label="Real team" value={f.realTeam} maxLength={60} onChange={(e) => set({ realTeam: e.target.value })} error={errors.realTeam} />
+            </div>
+            {/* IPL only: matches the player to Cricbuzz scorecards for points. */}
+            <Field label="Cricbuzz name" value={f.cricbuzzName} maxLength={100} onChange={(e) => set({ cricbuzzName: e.target.value })} error={errors.cricbuzzName} />
+          </>
+        )}
         <ImageField label="Photo" value={f.photoUrl} onChange={(photoUrl) => set({ photoUrl })} error={errors.photoUrl} />
       </fieldset>
 
