@@ -14,14 +14,22 @@ const asDevOrigin = (proxy) => {
 
 export default defineConfig({
   plugins: [react()],
-  server: target
-    ? {
-        proxy: {
+  server: {
+    // Poll for changes instead of using inotify: the system-wide watch limit is
+    // often used up by editors, which made the dev server spam ENOSPC errors.
+    // Only the app's own files are watched, so polling stays cheap.
+    watch: {
+      usePolling: true,
+      interval: 300,
+      ignored: ['**/node_modules/**', '**/dist/**', '**/.git/**', '**/.claude/**', '**/.superpowers/**', '**/docs/**', '**/scripts/**'],
+    },
+    proxy: target
+      ? {
           '/api': { target, changeOrigin: true, configure: asDevOrigin },
           '/ws': { target, ws: true, changeOrigin: true, configure: asDevOrigin },
-        },
-      }
-    : undefined,
+        }
+      : undefined,
+  },
   build: {
     target: 'es2022',
     cssCodeSplit: true,
