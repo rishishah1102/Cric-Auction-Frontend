@@ -37,9 +37,12 @@ export function buildPlayer(f, errs, { creating, local = false }) {
   if (name.length < 2 || name.length > 100) errs.name = 'Name must be 2 to 100 characters.'
   if (local) {
     // Local auctions: the role is optional and the email identifies the player.
+    // Players added before emails existed may have none: only a new player must
+    // give one, and an empty field on an edit leaves the email untouched.
     const email = f.email.trim().toLowerCase()
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errs.email = 'Enter a valid email address.'
-    const body = { name, role: f.role, email, photoUrl: f.photoUrl }
+    if (email ? !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) : creating) errs.email = 'Enter a valid email address.'
+    const body = { name, role: f.role, photoUrl: f.photoUrl }
+    if (email) body.email = email
     addPrice(f, errs, body, creating)
     return body
   }

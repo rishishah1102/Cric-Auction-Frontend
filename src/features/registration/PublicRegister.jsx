@@ -49,9 +49,17 @@ function RegisterForm({ token, info, onDone, onClosed }) {
     onSuccess: (r) => { writeDone(token, r.name); onDone(r.name) },
     onError: (e) => {
       if (e.status === 410) { onClosed(e.fields?.reason || 'invalid'); return }
+      // Keys that match a question go under it; anything else becomes the banner.
+      const ids = new Set(info.questions.map((q) => q.id))
       const out = {}
-      for (const [k, v] of Object.entries(e.fieldsFlat?.() || {})) out[k.replace(/^answers\./, '')] = v
-      setErrors(Object.keys(out).length ? out : { form: e.message })
+      const stray = []
+      for (const [k, v] of Object.entries(e.fieldsFlat?.() || {})) {
+        const id = k.replace(/^answers\./, '')
+        if (ids.has(id)) out[id] = v
+        else stray.push(v)
+      }
+      if (stray.length || !Object.keys(out).length) out.form = stray.length ? stray.join(' ') : e.message
+      setErrors(out)
     },
   })
   const set = (id, v) => {
