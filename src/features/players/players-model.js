@@ -26,19 +26,33 @@ export function playerToForm(p) {
     basePrice: p ? String(Number(p.basePrice)) : '', set: p?.set || '', realTeam: p?.realTeam || '',
     cricbuzzName: p?.cricbuzzName || '',
     photoUrl: p?.photoUrl || '',
+    email: p?.email || '', answers: { ...(p?.answers || {}) },
   }
 }
 
 
 // Request body from the form; problems go into errs (field name -> message).
-export function buildPlayer(f, errs, { creating }) {
+export function buildPlayer(f, errs, { creating, local = false }) {
   const name = f.name.trim()
   if (name.length < 2 || name.length > 100) errs.name = 'Name must be 2 to 100 characters.'
+  if (local) {
+    // Local auctions: the role is optional and the email identifies the player.
+    const email = f.email.trim().toLowerCase()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errs.email = 'Enter a valid email address.'
+    const body = { name, role: f.role, email, photoUrl: f.photoUrl }
+    addPrice(f, errs, body, creating)
+    return body
+  }
   if (!f.role) errs.role = 'Pick a role.'
   const body = {
     name, role: f.role, country: f.country.trim(), overseas: f.overseas, set: f.set.trim(), realTeam: f.realTeam.trim(),
     cricbuzzName: f.cricbuzzName.trim(), photoUrl: f.photoUrl,
   }
+  addPrice(f, errs, body, creating)
+  return body
+}
+
+function addPrice(f, errs, body, creating) {
   const price = f.basePrice.trim()
   if (price) {
     const v = toCr(price, 'basePrice', errs)
@@ -47,7 +61,6 @@ export function buildPlayer(f, errs, { creating }) {
       else body.basePrice = v
     }
   } else if (!creating) errs.basePrice = 'Enter a base price in Cr.'
-  return body
 }
 
 // After any change to players: lists, the counts on the auction, the hub and team purses.

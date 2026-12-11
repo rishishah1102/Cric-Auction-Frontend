@@ -14,6 +14,7 @@ import { ApiError } from '../lib/api'
 const Splash = lazy(() => import('../features/auth/Splash'))
 const SignIn = lazy(() => import('../features/auth/SignIn'))
 const VerifyOtp = lazy(() => import('../features/auth/VerifyOtp'))
+const PublicRegister = lazy(() => import('../features/registration/PublicRegister'))
 const EditCard = lazy(() => import('../features/profile/EditCard'))
 const PlayerCard = lazy(() => import('../features/profile/PlayerCard'))
 const AppShell = lazy(() => import('./shells/AppShell'))
@@ -70,6 +71,7 @@ const routes = [
       { path: '/', element: <Splash /> },
       { path: '/signin', element: <SignIn /> },
       { path: '/signin/verify', element: <VerifyOtp /> },
+      { path: '/r/:token', element: <PublicRegister /> },
       {
         element: <RequireSession />,
         children: [

@@ -15,6 +15,19 @@ import { useToast } from '../../components/ui/toast-context'
 import { playersKey, useAuction } from '../workspace/workspace-context'
 import { useTeams } from '../teams/useTeams'
 import { ROLES, STATUS_PILL, buildPlayer, playerToForm, refreshAuctionData } from './players-model'
+import QuestionInput from '../registration/QuestionInput'
+import { BUILTIN, answered, regKey, toAnswer } from '../registration/registration-model'
+
+// The local auction's custom registration questions (built-ins have their own fields).
+function useCustomQuestions(auction) {
+  const local = auction.kind === 'local'
+  const q = useQuery({
+    queryKey: regKey(auction.id),
+    queryFn: ({ signal }) => api(`/auctions/${encodeURIComponent(auction.id)}/registration`, { signal }),
+    enabled: local,
+  })
+  return local ? (q.data?.form.questions || []).filter((x) => !BUILTIN.has(x.type)) : []
+}
 
 function PlayerForm({ player, onClose, onReload }) {
   const { auction, isAdmin } = useAuction()
@@ -24,6 +37,8 @@ function PlayerForm({ player, onClose, onReload }) {
   const creating = !player
   const teams = useTeams(auction.id)
   const [f, setF] = useState(() => playerToForm(player))
+  const local = auction.kind === 'local'
+  const custom = useCustomQuestions(auction)
   const [errors, setErrors] = useState({})
   const [confirm, setConfirm] = useState('') // '', 'delete' or 'release'
   const [actErr, setActErr] = useState('')
@@ -66,7 +81,22 @@ function PlayerForm({ player, onClose, onReload }) {
   const submit = (e) => {
     e.preventDefault()
     const errs = {}
-    const body = buildPlayer(f, errs, { creating })
+    const body = buildPlayer(f, errs, { creating, local })
+    if (local) {
+      // New players send every answer; edits send only what changed (null clears).
+      const answers = {}
+      for (const q of custom) {
+        const v = toAnswer(q, f.answers[q.id])
+        const was = player?.answers?.[q.id]
+        if (creating) {
+          if (answered(v)) answers[q.id] = v
+          else if (q.required) errs[`answers.${q.id}`] = 'Please answer this.'
+        } else if (JSON.stringify(answered(v) ? v : null) !== JSON.stringify(was ?? null)) {
+          answers[q.id] = answered(v) ? v : null
+        }
+      }
+      if (Object.keys(answers).length) body.answers = answers
+    }
     setErrors(errs)
     if (Object.keys(errs).length) return
     save.mutate(body)
@@ -92,6 +122,7 @@ function PlayerForm({ player, onClose, onReload }) {
         <div className="ps-meta">
           <Pill tone={tone}>{label}</Pill>
           <span className="mini num">#{player.number}</span>
+          {player.source === 'registration' && <Pill tone="ok">Registered via link</Pill>}
           {player.sale && <span className="mini">Sold to {team?.name || 'a team'} for {formatCr(player.sale.price)}</span>}
         </div>
       )}
@@ -99,18 +130,22 @@ function PlayerForm({ player, onClose, onReload }) {
       {errors.form && <p className="field-msg err ws-banner" role="alert">{errors.form}</p>}
       <fieldset className="ps-fields" disabled={!isAdmin || save.isPending}>
         <Field label="Name" value={f.name} maxLength={100} data-autofocus={creating || undefined} onChange={(e) => set({ name: e.target.value })} error={errors.name} />
+        {local && isAdmin && (
+          <Field label="Email" type="email" value={f.email} maxLength={254} autoCapitalize="none" spellCheck={false}
+            onChange={(e) => set({ email: e.target.value })} error={errors.email} hint="Only admins see this." />
+        )}
         <div className="group">
-          <span className="field-label" id="ps-role">Role</span>
+          <span className="field-label" id="ps-role">Role{local ? ' (optional)' : ''}</span>
           <div className="pl-chips" role="radiogroup" aria-labelledby="ps-role">
             {ROLES.map((r) => (
               <Chip key={r.value} on={f.role === r.value} role="radio" aria-checked={f.role === r.value} aria-pressed={undefined} disabled={locked}
-                onClick={() => set({ role: r.value })}>{r.label}</Chip>
+                onClick={() => set({ role: local && f.role === r.value ? '' : r.value })}>{r.label}</Chip>
             ))}
           </div>
           {errors.role && <p className="field-msg err">{errors.role}</p>}
         </div>
         <div className="ps-grid">
-          <Field label="Country" value={f.country} maxLength={60} onChange={(e) => set({ country: e.target.value })} error={errors.country} />
+          {!local && <Field label="Country" value={f.country} maxLength={60} onChange={(e) => set({ country: e.target.value })} error={errors.country} />}
           <Field label="Base price (Cr)" inputMode="decimal" value={f.basePrice} disabled={locked} placeholder={creating ? `Default ${formatCr(auction.rules?.basePrice)}` : ''}
             onChange={(e) => set({ basePrice: e.target.value })} error={errors.basePrice} />
         </div>
@@ -124,9 +159,7 @@ function PlayerForm({ player, onClose, onReload }) {
           </>
         )}
         {locked && <p className="mini">Role, base price{auction.kind !== 'local' ? ' and overseas status' : ''} are locked while a player is {player.status === 'sold' ? 'sold' : 'on the block'}.</p>}
-        {auction.kind === 'local' ? (
-          <Field label="Set" value={f.set} maxLength={40} onChange={(e) => set({ set: e.target.value })} error={errors.set} />
-        ) : (
+        {local ? null : (
           <>
             <div className="ps-grid">
               <Field label="Set" value={f.set} maxLength={40} onChange={(e) => set({ set: e.target.value })} error={errors.set} />
@@ -137,6 +170,10 @@ function PlayerForm({ player, onClose, onReload }) {
           </>
         )}
         <ImageField label="Photo" value={f.photoUrl} onChange={(photoUrl) => set({ photoUrl })} error={errors.photoUrl} />
+        {isAdmin && custom.map((q) => (
+          <QuestionInput key={q.id} q={q} value={f.answers[q.id] ?? (q.type === 'multi' ? [] : '')} error={errors[`answers.${q.id}`]}
+            onChange={(v) => { set({ answers: { ...f.answers, [q.id]: v } }); setErrors((e) => { const n = { ...e }; delete n[`answers.${q.id}`]; return n }) }} />
+        ))}
       </fieldset>
 
       {confirm && (
@@ -178,7 +215,7 @@ function Pinned({ data, onClose, onReload }) {
 }
 
 // New player when playerId is missing, otherwise the existing player (fetched fresh for its version).
-const PLAYER_FIELDS = ['name', 'role', 'country', 'basePrice', 'overseas', 'set', 'realTeam', 'cricbuzzName', 'photoUrl']
+const PLAYER_FIELDS = ['name', 'role', 'country', 'basePrice', 'overseas', 'set', 'realTeam', 'cricbuzzName', 'photoUrl', 'email', 'answers.']
 
 export default function PlayerSheet({ playerId, onClose }) {
   const { auction } = useAuction()
