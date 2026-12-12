@@ -20,7 +20,7 @@
 .card-h{font:800 14px/1.1 var(--f-disp);letter-spacing:.1em;text-transform:var(--disp-tt)}
 .mini{color:var(--dim);font-size:12px}
 
-/* hub: hero row, then readiness + purses as an equal-height pair, then activity */
+/* hub: hero with player counts, readiness, activity, then delete */
 .hub-grid{display:grid;gap:var(--s4);grid-template-columns:minmax(0,1fr);min-width:0}
 .hub-grid>*{min-width:0}
 .card{padding:var(--s4);display:grid;gap:var(--s3);align-content:start;min-width:0}
@@ -43,7 +43,6 @@
 .cd{container-type:inline-size}
 .cd-time{font:700 min(56px,13cqw)/1 var(--f-num);color:var(--volt);letter-spacing:.02em;white-space:nowrap}
 
-.hub-pair{display:grid;gap:var(--s4);grid-template-columns:minmax(0,1fr)}
 .hc-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:28px}
 .hc-head .check-link{min-height:28px;padding:0}
 .hc-count{font:700 11px/1 var(--f-ui);letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;border-radius:999px}
@@ -52,7 +51,7 @@
 .rd-bar{height:6px;border-radius:3px;background:var(--line2);overflow:hidden}
 .rd-bar i{display:block;height:100%;background:var(--led);transform-origin:left;transition:transform .5s}
 
-.checks,.purses,.acts,.members{list-style:none;margin:0;padding:0}
+.checks,.acts,.members{list-style:none;margin:0;padding:0}
 .check{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);min-height:52px}
 .check:last-child{border:0}
 .check .ok{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(var(--ok-rgb),.15);color:var(--led);font-weight:800;font-size:13px}
@@ -63,14 +62,6 @@
 .check-link{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 var(--s2);color:var(--volt);font-size:13px;font-weight:600;text-decoration:none;background:none;border:0;cursor:pointer;font-family:inherit}
 .check-link.inline{min-height:0;min-width:0;padding:0}
 
-.purses{display:grid;grid-template-columns:minmax(0,1fr)}
-.purse-row{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}
-.purse-row:last-child{border:0}
-.pr-main{display:grid;gap:6px;min-width:0}
-.pr-top{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3)}
-.pr-name{min-width:0;font-weight:600;font-size:14px}
-.pr-bar{height:5px;border-radius:3px;background:var(--line2);overflow:hidden}
-.pr-bar i{display:block;height:100%;width:100%;background:var(--led);transform-origin:left;transition:transform .5s}
 
 .acts{display:grid;grid-template-columns:minmax(0,1fr);column-gap:var(--s6)}
 .act{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--dim);min-width:0}
@@ -86,9 +77,6 @@
   .hh-stats>div:nth-child(odd){border-left:1px solid var(--line2);padding-left:var(--s3)}
   .hh-stats>div:first-child{border-left:0;padding-left:0}
   .acts{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media (min-width:960px){
-  .hub-pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
 }
 
 /* members */
@@ -142,3 +130,13 @@
 
 .ws-cog-s{display:none}
 @media (max-width:479px){.ws-cog-l{display:none}.ws-cog-s{display:inline}}
+/* Two-column lists: dividers sit above each item (not the first row), so rows always line up. */
+@media (min-width:1100px){
+  .rd-card .checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--s6)}
+  .rd-card .check{border-bottom:0;border-top:1px solid var(--line)}
+  .rd-card .check:nth-child(-n+2){border-top:0}
+}
+@media (min-width:700px){
+  .acts .act{border-bottom:0;border-top:1px solid var(--line)}
+  .acts .act:nth-child(-n+2){border-top:0}
+}
