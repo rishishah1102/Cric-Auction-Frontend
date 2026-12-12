@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 import { api } from '../../lib/api'
+import { imgUrl } from '../../lib/cloudinary'
 import { formatCr } from '../../lib/format'
 import Button from '../../components/ui/Button'
 import Chip from '../../components/ui/Chip'
@@ -28,6 +29,27 @@ function useDebounced(value, ms) {
   return v
 }
 
+// Photo when the player has one, else a jersey in the team colour (accent until sold).
+function Art({ p, color }) {
+  const [broken, setBroken] = useState(false)
+  return (
+    <span className="pl-art">
+      {p.photoUrl && !broken
+        ? <img src={imgUrl(p.photoUrl, 112)} width={56} height={56} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />
+        : <Jersey number={p.number} color={color || 'var(--volt)'} size={40} />}
+    </span>
+  )
+}
+
+// Page indexes to show (0-based); -1 marks a gap. Keeps first, last and the neighbours of the current page.
+function pageList(cur, total) {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i)
+  const keep = new Set([0, total - 1, cur - 1, cur, cur + 1].filter((n) => n >= 0 && n < total))
+  const out = []
+  ;[...keep].sort((a, b) => a - b).forEach((n, i, arr) => { if (i && n - arr[i - 1] > 1) out.push(-1); out.push(n) })
+  return out
+}
+
 const Row = memo(function Row({ p, team, onOpen }) {
   const os = useHasOverseas()
   const sold = p.status === 'sold' && p.sale
@@ -35,7 +57,7 @@ const Row = memo(function Row({ p, team, onOpen }) {
   return (
     <li className="pl-item">
       <button type="button" className="pl-row" onClick={() => onOpen(p.id)}>
-        <Jersey number={p.number} color={sold ? team?.color : undefined} size={36} />
+        <Art p={p} color={sold ? team?.color : undefined} />
         <span className="pl-txt">
           <strong className="ellipsis">{p.name}</strong>
           <small className="ellipsis">{[roleLabel(p.role), p.country].filter(Boolean).join(' · ')}{os && p.overseas ? ' · OS' : ''}</small>
@@ -72,7 +94,11 @@ export default function PlayerList() {
     // only the debounced input should write the URL
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [typed])
-  useEffect(() => { window.scrollTo(0, 0) }, [q, status, role])
+  // One page of PAGE_SIZE players on screen; the page resets whenever the filters change.
+  const filterKey = `${q}|${status}|${role}`
+  const [pg, setPg] = useState({ key: filterKey, n: 0 })
+  const wanted = pg.key === filterKey ? pg.n : 0
+  useEffect(() => { window.scrollTo(0, 0) }, [q, status, role, wanted])
 
   const list = useInfiniteQuery({
     placeholderData: keepPreviousData,
@@ -84,21 +110,30 @@ export default function PlayerList() {
   })
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = list
 
-  // Pages may overlap while the list changes under us; show each player once.
-  const players = useMemo(() => {
-    const seen = new Map()
-    for (const pg of list.data?.pages || []) for (const p of pg.data || []) if (!seen.has(p.id)) seen.set(p.id, p)
-    return [...seen.values()]
-  }, [list.data])
-
-  const sentinel = useRef(null)
-  useEffect(() => {
-    const el = sentinel.current
-    if (!el || !hasNextPage || isFetchingNextPage) return undefined
-    const io = new IntersectionObserver((e) => { if (e[0].isIntersecting) fetchNextPage() }, { rootMargin: '600px 0px' })
-    io.observe(el)
-    return () => io.disconnect()
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage, players.length])
+  // Pages load one at a time as the user steps forward; a page already loaded shows instantly.
+  const pages = list.data?.pages || []
+  const page = Math.min(wanted, Math.max(0, pages.length - 1))
+  const players = pages[page]?.data || []
+  const canNext = page < pages.length - 1 || hasNextPage
+  const goTo = (n) => setPg({ key: filterKey, n })
+  // Pages are cursor-based, so jumping ahead loads each page in between first.
+  const [jumping, setJumping] = useState(false)
+  const jump = async (n) => {
+    let have = pages.length
+    if (n >= have) {
+      setJumping(true)
+      try {
+        while (have <= n) {
+          const r = await fetchNextPage()
+          const got = r.data?.pages.length || 0
+          if (r.isError || got <= have) break
+          have = got
+        }
+      } finally { setJumping(false) }
+    }
+    goTo(Math.min(n, have - 1))
+  }
+  const next = () => jump(page + 1)
 
   const playerParam = sp.get('player')
   const creating = isAdmin && sp.get('new') === '1'
@@ -111,6 +146,8 @@ export default function PlayerList() {
   const countOf = { '': total, upcoming, sold: c.sold ?? 0, unsold: c.unsold ?? 0 }
   const options = STATUS_FILTERS.map((o) => ({ value: o.value, label: <span className="seg-l">{o.label}<b className="num">{countOf[o.value]}</b></span> }))
   const filtered = Boolean(q || status || role)
+  // The total is only known when no search or role filter narrows the list.
+  const pageCount = q || role ? 0 : Math.max(page + 1, Math.ceil(countOf[status] / PAGE_SIZE))
 
   return (
     <section className="pl-page" aria-label="Players">
@@ -123,6 +160,7 @@ export default function PlayerList() {
           />
         </label>
         {isAdmin && <Button variant="ghost" onClick={() => setParam('import', '1')}><Icon name="upload" size={18} />Import</Button>}
+        {isAdmin && <Button onClick={() => setParam('new', '1')}><Icon name="plus" size={18} />Player</Button>}
       </div>
       <Segmented label="Status" options={options} value={status} onChange={(v) => setParam('status', v)} />
       <div className="pl-chips" role="group" aria-label="Role">
@@ -131,7 +169,7 @@ export default function PlayerList() {
 
       {list.isPending ? (
         <div className="pl-skel" aria-busy="true" aria-label="Loading players">
-          {Array.from({ length: 7 }, (_, i) => <Skeleton key={i} h={60} r={12} />)}
+          {Array.from({ length: 7 }, (_, i) => <Skeleton key={i} h={74} r={14} />)}
         </div>
       ) : list.isError ? (
         <ErrorState error={list.error} onRetry={() => list.refetch()} />
@@ -155,16 +193,23 @@ export default function PlayerList() {
           <ul className="pl-list" aria-label="Players">
             {players.map((p) => <Row key={p.id} p={p} team={p.sale ? teamById.get(p.sale.teamId) : undefined} onOpen={openPlayer} />)}
           </ul>
-          {hasNextPage && <div ref={sentinel} className="pl-more" aria-hidden="true">{isFetchingNextPage && <Skeleton h={60} r={12} />}</div>}
           {list.isFetchNextPageError && (
-            <p className="field-msg err" role="alert">Could not load more. <button type="button" className="text-link" onClick={() => fetchNextPage()}>Retry</button></p>
+            <p className="field-msg err" role="alert">Could not load the next page. <button type="button" className="text-link" onClick={next}>Retry</button></p>
           )}
-          {!hasNextPage && <p className="mini pl-end">{players.length} {players.length === 1 ? 'player' : 'players'}</p>}
+          {(page > 0 || canNext) && (
+            <nav className="pl-pager" aria-label="Pages">
+              <button type="button" className="pg-btn pg-step" disabled={page === 0 || jumping} onClick={() => goTo(page - 1)} aria-label="Previous page">‹</button>
+              {pageList(page, pageCount || pages.length + (hasNextPage ? 1 : 0)).map((n, i) => (n < 0
+                ? <span key={`gap${i}`} className="pg-gap" aria-hidden="true">…</span>
+                : <button key={n} type="button" className={`pg-btn num${n === page ? ' on' : ''}`} aria-current={n === page ? 'page' : undefined}
+                    disabled={jumping} onClick={() => n !== page && jump(n)}>{n + 1}</button>))}
+              <button type="button" className="pg-btn pg-step" disabled={!canNext || jumping} onClick={next} aria-label="Next page">
+                {isFetchingNextPage || jumping ? <span className="pg-spin" aria-hidden="true" /> : '›'}
+              </button>
+              <span className="sr-only" aria-live="polite">Page {page + 1}{pageCount ? ` of ${pageCount}` : ''}</span>
+            </nav>
+          )}
         </>
-      )}
-
-      {isAdmin && (
-        <button type="button" className="fab" onClick={() => setParam('new', '1')}><Icon name="plus" size={18} />Player</button>
       )}
 
       {creating && <PlayerSheet key="new" onClose={closeSheet('new')} />}
