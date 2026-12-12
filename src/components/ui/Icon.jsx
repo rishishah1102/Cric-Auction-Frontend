@@ -9,6 +9,8 @@ const PATHS = {
   check: <path d="m5 12 5 5L20 7" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
   dot: <circle cx="12" cy="12" r="3" />,
+  grid: <><rect x="4" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" /></>,
+  live: <><circle cx="12" cy="12" r="2.5" /><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2" /></>,
   back: <path d="m15 6-6 6 6 6" />,
   mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>,
   bolt: <path d="M13 2 4 14h7l-1 8 9-12h-7z" />,

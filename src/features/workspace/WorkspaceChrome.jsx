@@ -1,5 +1,5 @@
 import { Suspense } from 'react'
-import { Link, NavLink, Outlet } from 'react-router'
+import { Outlet } from 'react-router'
 import RouteFallback from '../../app/shells/RouteFallback'
 import Icon from '../../components/ui/Icon'
 import Pill from '../../components/ui/Pill'
@@ -25,10 +25,8 @@ function CodeChip({ code }) {
 
 // Header and tab strip around the workspace pages; the live room renders outside it.
 export default function WorkspaceChrome() {
-  const { auction, role, isAdmin, base, isFantasy } = useAuction()
-  const canRegister = isAdmin && auction.kind === 'local'
+  const { auction, role } = useAuction()
   const [statusLabel, tone] = AUCTION_STATUS[auction.status] || [auction.status, 'muted']
-  const inRoom = auction.status === 'live' || auction.status === 'paused'
   return (
     <div className="workspace" data-auction={auction.id}>
       <header className="ws-head">
@@ -39,26 +37,8 @@ export default function WorkspaceChrome() {
         <h1 className="h-display ws-title scrim">{auction.name}</h1>
         <div className="ws-meta">
           <CodeChip code={auction.code} />
-          {isAdmin && (
-            <Link to={`${base}/setup`} className="ws-cog" aria-label="Auction setup"><Icon name="cog" size={16} /><span className="ws-cog-l">Auction setup</span><span className="ws-cog-s" aria-hidden="true">Setup</span></Link>
-          )}
         </div>
       </header>
-      <nav className="ws-tabs" aria-label="Auction sections">
-        <NavLink to={base} end>Hub</NavLink>
-        <NavLink to={`${base}/players`}>Players</NavLink>
-        <NavLink to={`${base}/teams`}>Teams</NavLink>
-        <NavLink to={`${base}/members`}>Members</NavLink>
-        {canRegister && <NavLink to={`${base}/registration`}>Registration</NavLink>}
-        {inRoom && <NavLink to={`${base}/live`}>Live<i className="ws-dot" aria-hidden="true" /></NavLink>}
-        {isFantasy && (
-          <>
-            <NavLink to={`${base}/xi`}>XI</NavLink>
-            <NavLink to={`${base}/points`}>Points</NavLink>
-            <NavLink to={`${base}/season`}>Fixtures</NavLink>
-          </>
-        )}
-      </nav>
       <Suspense fallback={<RouteFallback />}>
         <Outlet />
       </Suspense>

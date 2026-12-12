@@ -26,7 +26,6 @@
 .rail-i.active{color:var(--volt);background:rgba(var(--acc-rgb),.08)}
 .rail-i.soon{opacity:.45;cursor:not-allowed}
 .rail-i.soon:hover{color:var(--faint)}
-.rail-search{margin-top:auto}
 .dshell-main{min-width:0}
 
 /* stub pages */
@@ -46,3 +45,34 @@
 /* chrome-less routes (live room): no sky, rail or dock */
 .bleed{height:100dvh;min-height:100dvh;overflow:hidden;background:var(--page-bg);
   padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+
+/* phone dock: ball button into the live room (inside an auction) */
+.dock-ball{position:relative;display:grid;justify-items:center;gap:2px;margin-top:-30px;text-decoration:none;color:var(--dim);font:700 10px/1 var(--f-ui);letter-spacing:.12em;text-transform:uppercase;-webkit-tap-highlight-color:transparent}
+.dock-ball .cball{border-radius:50%;box-shadow:0 0 0 4px var(--deep),0 10px 24px -6px rgba(217,48,31,.7);transition:transform .2s}
+.dock-ball:active .cball{transform:scale(.93)}
+.dock-ball.on{color:var(--ball)}
+.dock-ball.on .cball{animation:dock-pulse 1.6s ease-in-out infinite}
+@keyframes dock-pulse{0%,100%{box-shadow:0 0 0 4px var(--deep),0 0 0 6px rgba(255,75,62,.0)}50%{box-shadow:0 0 0 4px var(--deep),0 0 0 10px rgba(255,75,62,.35)}}
+.dock-live-ic{position:relative;display:grid;place-items:center}
+.dock-live.on{color:var(--ball)}
+.dock-live.on .ic{animation:breathe 1.2s infinite}
+.dock-badge{position:absolute;top:-6px;right:-10px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--ball);color:#fff;font-size:10px;line-height:16px;text-align:center}
+
+/* phone More sheet */
+.more-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
+.more-tile{display:grid;justify-items:center;gap:8px;padding:var(--s4) var(--s2);border-radius:14px;border:1px solid var(--line2);background:rgba(var(--deep-rgb),.5);color:var(--dim);font:600 12px/1.2 var(--f-ui);text-decoration:none;text-align:center;animation:more-in .35s cubic-bezier(.2,.8,.2,1) both}
+.more-tile:nth-child(2){animation-delay:.04s}.more-tile:nth-child(3){animation-delay:.08s}.more-tile:nth-child(4){animation-delay:.12s}.more-tile:nth-child(5){animation-delay:.16s}
+.more-tile.active{color:var(--on-acc);background:var(--volt);border-color:var(--volt)}
+.more-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(var(--acc-rgb),.08);color:var(--volt)}
+.more-tile.active .more-ic{background:rgba(0,0,0,.12);color:var(--on-acc)}
+.more-foot{display:grid;gap:4px;margin-top:var(--s3)}
+.more-row{display:flex;align-items:center;gap:var(--s3);min-height:48px;padding:0 var(--s3);border-radius:12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.more-row:hover{background:rgba(var(--deep-rgb),.6)}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--ball);animation:breathe 1.1s infinite}
+
+/* rail extras */
+.rail-end{margin-top:auto}
+.rail-live{color:var(--ball)}
+.rail-live .ic{animation:breathe 1.2s infinite}
+@keyframes more-in{from{opacity:0;transform:translateY(10px) scale(.96)}}
+@media (prefers-reduced-motion:reduce){.more-tile,.dock-ball.on .cball{animation:none}}
