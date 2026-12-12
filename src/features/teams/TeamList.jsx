@@ -5,6 +5,8 @@ import EmptyState from '../../components/ui/EmptyState'
 import ErrorState from '../../components/ui/ErrorState'
 import Icon from '../../components/ui/Icon'
 import Money from '../../components/ui/Money'
+import Pager from '../../components/ui/Pager'
+import { slideClass, usePaged } from '../../lib/paging'
 import Pill from '../../components/ui/Pill'
 import Skeleton from '../../components/ui/Skeleton'
 import { useAuction } from '../workspace/workspace-context'
@@ -48,7 +50,7 @@ function Card({ t, owners, base, rules, overseas }) {
     <li>
       <Link to={`${base}/teams/${encodeURIComponent(t.id)}`} className="tcard glass" style={{ '--c': t.color }}>
         <div className="tc-top">
-          <Crest team={t} />
+          <Crest team={t} size={56} />
           <div>
             <strong className="ellipsis">{t.name}</strong>
             <small className="ellipsis">{owners.length ? owners.join(' · ') : 'No owner yet'}</small>
@@ -86,6 +88,7 @@ export default function TeamList() {
   }, [members.data])
 
   const list = teams.data
+  const [shown, pager] = usePaged(list)
   return (
     <section className="tl-page" aria-label="Teams">
       <div className="tl-head">
@@ -104,9 +107,12 @@ export default function TeamList() {
           action={isAdmin && <Button onClick={() => setNew(true)}><Icon name="plus" size={18} />Add a team</Button>}
         />
       ) : (
-        <ul className="tl-grid">
-          {list.map((t) => <Card key={t.id} t={t} owners={ownersBy.get(t.id) || []} base={base} rules={auction.rules} overseas={auction.kind !== 'local'} />)}
+        <>
+        <ul key={pager.page} className={`tl-grid ${slideClass(pager.dir)}`}>
+          {shown.map((t) => <Card key={t.id} t={t} owners={ownersBy.get(t.id) || []} base={base} rules={auction.rules} overseas={auction.kind !== 'local'} />)}
         </ul>
+        <Pager {...pager} label="Team pages" />
+        </>
       )}
       {creating && <TeamSheet taken={(list || []).map((t) => t.color?.toLowerCase())} onClose={() => setNew(false)} />}
     </section>

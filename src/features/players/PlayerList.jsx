@@ -10,7 +10,9 @@ import EmptyState from '../../components/ui/EmptyState'
 import ErrorState from '../../components/ui/ErrorState'
 import Icon from '../../components/ui/Icon'
 import Jersey from '../../components/ui/Jersey'
+import Pager from '../../components/ui/Pager'
 import Pill from '../../components/ui/Pill'
+import { slideClass } from '../../lib/paging'
 import Segmented from '../../components/ui/Segmented'
 import Skeleton from '../../components/ui/Skeleton'
 import { useTeams } from '../teams/useTeams'
@@ -39,15 +41,6 @@ function Art({ p, color }) {
         : <Jersey number={p.number} color={color || 'var(--volt)'} size={40} />}
     </span>
   )
-}
-
-// Page indexes to show (0-based); -1 marks a gap. Keeps first, last and the neighbours of the current page.
-function pageList(cur, total) {
-  if (total <= 7) return Array.from({ length: total }, (_, i) => i)
-  const keep = new Set([0, total - 1, cur - 1, cur, cur + 1].filter((n) => n >= 0 && n < total))
-  const out = []
-  ;[...keep].sort((a, b) => a - b).forEach((n, i, arr) => { if (i && n - arr[i - 1] > 1) out.push(-1); out.push(n) })
-  return out
 }
 
 const Row = memo(function Row({ p, team, onOpen }) {
@@ -96,7 +89,7 @@ export default function PlayerList() {
   }, [typed])
   // One page of PAGE_SIZE players on screen; the page resets whenever the filters change.
   const filterKey = `${q}|${status}|${role}`
-  const [pg, setPg] = useState({ key: filterKey, n: 0 })
+  const [pg, setPg] = useState({ key: filterKey, n: 0, dir: 0 })
   const wanted = pg.key === filterKey ? pg.n : 0
   useEffect(() => { window.scrollTo(0, 0) }, [q, status, role, wanted])
 
@@ -115,7 +108,8 @@ export default function PlayerList() {
   const page = Math.min(wanted, Math.max(0, pages.length - 1))
   const players = pages[page]?.data || []
   const canNext = page < pages.length - 1 || hasNextPage
-  const goTo = (n) => setPg({ key: filterKey, n })
+  const goTo = (n) => setPg({ key: filterKey, n, dir: Math.sign(n - page) })
+  const dir = pg.key === filterKey ? pg.dir : 0
   // Pages are cursor-based, so jumping ahead loads each page in between first.
   const [jumping, setJumping] = useState(false)
   const jump = async (n) => {
@@ -190,24 +184,15 @@ export default function PlayerList() {
         )
       ) : (
         <>
-          <ul className="pl-list" aria-label="Players">
+          <ul key={page} className={`pl-list ${slideClass(dir)}`} aria-label="Players">
             {players.map((p) => <Row key={p.id} p={p} team={p.sale ? teamById.get(p.sale.teamId) : undefined} onOpen={openPlayer} />)}
           </ul>
           {list.isFetchNextPageError && (
             <p className="field-msg err" role="alert">Could not load the next page. <button type="button" className="text-link" onClick={next}>Retry</button></p>
           )}
           {(page > 0 || canNext) && (
-            <nav className="pl-pager" aria-label="Pages">
-              <button type="button" className="pg-btn pg-step" disabled={page === 0 || jumping} onClick={() => goTo(page - 1)} aria-label="Previous page">‹</button>
-              {pageList(page, pageCount || pages.length + (hasNextPage ? 1 : 0)).map((n, i) => (n < 0
-                ? <span key={`gap${i}`} className="pg-gap" aria-hidden="true">…</span>
-                : <button key={n} type="button" className={`pg-btn num${n === page ? ' on' : ''}`} aria-current={n === page ? 'page' : undefined}
-                    disabled={jumping} onClick={() => n !== page && jump(n)}>{n + 1}</button>))}
-              <button type="button" className="pg-btn pg-step" disabled={!canNext || jumping} onClick={next} aria-label="Next page">
-                {isFetchingNextPage || jumping ? <span className="pg-spin" aria-hidden="true" /> : '›'}
-              </button>
-              <span className="sr-only" aria-live="polite">Page {page + 1}{pageCount ? ` of ${pageCount}` : ''}</span>
-            </nav>
+            <Pager page={page} total={pageCount || pages.length} more={!pageCount && Boolean(hasNextPage)}
+              busy={isFetchingNextPage || jumping} onPage={jump} />
           )}
         </>
       )}

@@ -4,8 +4,8 @@ export const KINDS = [{ value: 'fantasy', label: 'IPL' }, { value: 'local', labe
 export const KIND_LABEL = { fantasy: 'IPL', local: 'Local' }
 // Only IPL auctions have overseas players; local auctions have no overseas cap.
 export const hasOverseas = (kind) => kind !== 'local'
-export const MODES = [{ value: 'owners', label: 'Owners live' }, { value: 'auctioneer', label: 'Admin records' }, { value: 'both', label: 'Both' }]
-export const MODE_LABEL = { owners: 'Owners live', auctioneer: 'Admin records', both: 'Both' }
+export const MODES = [{ value: 'owners', label: 'Owner' }, { value: 'auctioneer', label: 'Admin' }, { value: 'both', label: 'Both' }]
+export const MODE_LABEL = { owners: 'Owner', auctioneer: 'Admin', both: 'Both' }
 export const MODE_HINT = {
   owners: 'Team owners place bids themselves from their phones.',
   auctioneer: 'Only admins record bids, tapping the team that bid. For in-room auctions.',

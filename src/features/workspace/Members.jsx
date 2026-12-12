@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
@@ -9,6 +9,8 @@ import EmptyState from '../../components/ui/EmptyState'
 import ErrorState from '../../components/ui/ErrorState'
 import Field from '../../components/ui/Field'
 import Icon from '../../components/ui/Icon'
+import Pager from '../../components/ui/Pager'
+import { slideClass, usePaged } from '../../lib/paging'
 import Pill from '../../components/ui/Pill'
 import Segmented from '../../components/ui/Segmented'
 import Sheet from '../../components/ui/Sheet'
@@ -208,13 +210,14 @@ export default function Members() {
     enabled: isAdmin,
   })
   const teams = hub.data?.teams || []
+  const list = useMemo(() => [...(q.data || [])].sort((a, b) => (RANK[a.role] - RANK[b.role]) || (a.name || a.email).localeCompare(b.name || b.email)), [q.data])
+  const [shown, pager] = usePaged(list)
 
   if (q.isPending) {
     return <section className="ws-page" aria-busy="true"><Skeleton h={64} r={14} /><Skeleton h={64} r={14} /><Skeleton h={64} r={14} /></section>
   }
   if (q.isError) return <section className="ws-page"><ErrorState error={q.error} onRetry={() => q.refetch()} /></section>
 
-  const list = [...q.data].sort((a, b) => (RANK[a.role] - RANK[b.role]) || (a.name || a.email).localeCompare(b.name || b.email))
   return (
     <section className="ws-page">
       <div className="ws-sec-h">
@@ -222,7 +225,10 @@ export default function Members() {
         {isAdmin && <Button size="sm" onClick={() => setInviting(true)}><Icon name="plus" size={16} />Invite</Button>}
       </div>
       {list.length ? (
-        <ul className="members">{list.map((m) => <Row key={m.id} m={m} canEdit={isAdmin} onEdit={setEditing} />)}</ul>
+        <>
+          <ul key={pager.page} className={`members ${slideClass(pager.dir)}`}>{shown.map((m) => <Row key={m.id} m={m} canEdit={isAdmin} onEdit={setEditing} />)}</ul>
+          <Pager {...pager} label="Member pages" />
+        </>
       ) : <EmptyState title="No members" body="Invite people with their email or share the join code." />}
       {isAdmin && <InviteSheet open={inviting} onClose={() => setInviting(false)} auctionId={auction.id} teams={teams} />}
       {isAdmin && editing && <EditSheet key={editing.id} member={editing} onClose={() => setEditing(null)} auctionId={auction.id} auctionName={auction.name} teams={teams} />}

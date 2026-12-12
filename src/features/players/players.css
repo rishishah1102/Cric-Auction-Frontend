@@ -20,15 +20,6 @@
 .pl-r{display:grid;gap:4px;justify-items:end;flex:none}
 .pl-r b{font-size:13px}
 .pl-skel{display:grid;gap:var(--s2)}
-.pl-pager{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--s2);padding:var(--s3) 0 var(--s2)}
-.pg-btn{display:grid;place-items:center;min-width:44px;height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line2);background:var(--glass2);color:var(--dim);
-  font:700 15px/1 var(--f-ui);cursor:pointer;transition:color .2s,border-color .2s,background-color .2s}
-.pg-btn:hover:not(:disabled){color:var(--ink);border-color:var(--volt)}
-.pg-btn.on{background:var(--volt);border-color:var(--volt);color:var(--on-acc);box-shadow:0 0 18px -6px rgba(var(--acc-rgb),.9)}
-.pg-btn:disabled:not(.on){opacity:.4;cursor:default}
-.pg-step{font-size:22px;font-weight:600}
-.pg-gap{min-width:20px;text-align:center;color:var(--faint)}
-.pg-spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
 @media (max-width:599px){
   .pl-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .pl-bar .pl-search{grid-column:1/-1}

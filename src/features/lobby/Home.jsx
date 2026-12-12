@@ -6,6 +6,8 @@ import Button from '../../components/ui/Button'
 import EmptyState from '../../components/ui/EmptyState'
 import ErrorState from '../../components/ui/ErrorState'
 import Icon from '../../components/ui/Icon'
+import Pager from '../../components/ui/Pager'
+import { slideClass, usePaged } from '../../lib/paging'
 import Pill from '../../components/ui/Pill'
 import Skeleton from '../../components/ui/Skeleton'
 import { AUCTION_STATUS, ROLE_TONE } from '../workspace/workspace-context'
@@ -92,6 +94,7 @@ export default function Home() {
   const navigate = useNavigate()
   const q = useMyAuctions()
   const list = Array.isArray(q.data) ? q.data : []
+  const [shown, pager] = usePaged(list)
   const live = list.find((a) => a.status === 'live' || a.status === 'paused')
   const first = (user?.name || '').trim().split(/\s+/)[0]
 
@@ -128,7 +131,8 @@ export default function Home() {
         <>
           {live && <LiveCard a={live} />}
           <h2 className="sec-h"><span>Your auctions</span><span className="num dim">{list.length}</span></h2>
-          <div className="fixtures">{list.map((a) => <Fixture key={a.id} a={a} />)}</div>
+          <div key={pager.page} className={`fixtures ${slideClass(pager.dir)}`}>{shown.map((a) => <Fixture key={a.id} a={a} />)}</div>
+          <Pager {...pager} label="Auction pages" />
         </>
       )}
     </section>

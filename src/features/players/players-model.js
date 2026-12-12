@@ -17,7 +17,7 @@ export const STATUS_FILTERS = [
 ]
 export const STATUS_PILL = { upcoming: ['Upcoming', 'muted'], onBlock: ['On block', 'live'], sold: ['Sold', 'ok'], unsold: ['Unsold', 'warn'] }
 
-export const PAGE_SIZE = 10
+export { PAGE_SIZE } from '../../lib/paging'
 
 // Form state (all strings) from a server player, or blanks for a new one.
 export function playerToForm(p) {
