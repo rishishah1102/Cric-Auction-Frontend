@@ -186,10 +186,16 @@ function Row({ m, canEdit, onEdit }) {
   const pending = !m.userId
   return (
     <li className="glass member">
-      <Avatar name={m.name || m.email} src={m.photoUrl} size={40} />
+      <Avatar name={m.name || m.email} src={m.photoUrl} size={48} />
       <div className="m-main">
         <strong className="ellipsis" title={m.name || m.email}>{m.name || m.email}</strong>
-        <span className="mini ellipsis" title={m.email}>{pending ? 'Invited, not signed in yet' : m.email}{m.teamName ? ` · ${m.teamName}` : ''}</span>
+        {m.name && <span className="mini ellipsis" title={m.email}>{m.email}</span>}
+        {(pending || m.teamName) && (
+          <span className="m-meta">
+            {m.teamName && <span className="m-team ellipsis" title={m.teamName}><Icon name="shield" size={13} />{m.teamName}</span>}
+            {pending && <span className="m-pending" title="Invited, not signed in yet">Invite pending</span>}
+          </span>
+        )}
       </div>
       <Pill tone={ROLE_TONE[m.role] || 'muted'}>{roleLabel(m.role)}</Pill>
       {canEdit && <button type="button" className="step-btn m-edit" aria-label={`Edit ${m.name || m.email}`} onClick={() => onEdit(m)}><Icon name="cog" size={18} /></button>}
@@ -211,7 +217,12 @@ export default function Members() {
   })
   const teams = hub.data?.teams || []
   const list = useMemo(() => [...(q.data || [])].sort((a, b) => (RANK[a.role] - RANK[b.role]) || (a.name || a.email).localeCompare(b.name || b.email)), [q.data])
-  const [shown, pager] = usePaged(list)
+  const [search, setSearch] = useState('')
+  const needle = search.trim().toLowerCase()
+  const matches = useMemo(() => (needle
+    ? list.filter((m) => (m.name || '').toLowerCase().includes(needle) || (m.email || '').toLowerCase().includes(needle))
+    : list), [list, needle])
+  const [shown, pager] = usePaged(matches, needle)
 
   if (q.isPending) {
     return <section className="ws-page" aria-busy="true"><Skeleton h={64} r={14} /><Skeleton h={64} r={14} /><Skeleton h={64} r={14} /></section>
@@ -221,10 +232,19 @@ export default function Members() {
   return (
     <section className="ws-page">
       <div className="ws-sec-h">
-        <h2 className="card-h">{list.length} {list.length === 1 ? 'member' : 'members'}</h2>
+        <h2 className="card-h">{needle ? `${matches.length} of ${list.length}` : list.length} {list.length === 1 ? 'member' : 'members'}</h2>
         {isAdmin && <Button size="sm" onClick={() => setInviting(true)}><Icon name="plus" size={16} />Invite</Button>}
       </div>
-      {list.length ? (
+      {list.length > 0 && (
+        <label className="m-search glass">
+          <Icon name="search" size={18} />
+          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} maxLength={100}
+            placeholder="Search by name or email" aria-label="Search members" autoComplete="off" />
+        </label>
+      )}
+      {list.length && !matches.length ? (
+        <EmptyState title="No members match" body="Try another name or email." />
+      ) : list.length ? (
         <>
           <ul key={pager.page} className={`members ${slideClass(pager.dir)}`}>{shown.map((m) => <Row key={m.id} m={m} canEdit={isAdmin} onEdit={setEditing} />)}</ul>
           <Pager {...pager} label="Member pages" />
