@@ -11,7 +11,9 @@ import Skeleton from '../../components/ui/Skeleton'
 import Countdown from './Countdown'
 import DeleteAuction from './DeleteAuction'
 import { hubKey, useAuction } from './workspace-context'
+import { useState } from 'react'
 import { teamVars } from '../../lib/color'
+import Crest from '../teams/Crest'
 
 // Readiness `action` values from the server, mapped to routes under the auction.
 const ACTION_ROUTE = { players: 'players', teams: 'teams', members: 'members', rules: 'setup', schedule: 'setup' }
@@ -75,20 +77,20 @@ function Check({ c, base, isAdmin }) {
 
 function Purse({ t }) {
   const share = t.total > 0 ? Math.max(0, Math.min(1, t.left / t.total)) : 0
+  const ink = teamVars(t.color)['--ct']
   return (
     <li className="purse-row">
-      <div className="pr-top">
-        <span className="pr-name ellipsis" title={t.name}>
-          <i className="pr-dot" style={{ background: teamVars(t.color)['--ct'] || 'var(--faint)' }} aria-hidden="true" />{t.name}
-        </span>
-        <Money value={t.left} />
+      <Crest team={t} size={34} />
+      <div className="pr-main">
+        <div className="pr-top">
+          <span className="pr-name ellipsis" title={t.name}>{t.name}</span>
+          <Money value={t.left} />
+        </div>
+        <div className="pr-bar" role="progressbar" aria-label={`${t.name} purse left`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(share * 100)}>
+          <i style={{ transform: `scaleX(${share})`, background: ink || undefined }} />
+        </div>
+        <span className="mini">{t.squadCount} in squad · {t.owners} {t.owners === 1 ? 'owner' : 'owners'} · spent {formatCr(t.spent)}</span>
       </div>
-      <div className="pr-bar" role="progressbar" aria-label={`${t.name} purse left`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(share * 100)}>
-        <i style={{ transform: `scaleX(${share})`, background: teamVars(t.color)['--ct'] || undefined }} />
-      </div>
-      <span className="mini">
-        {t.squadCount} in squad · {t.owners} {t.owners === 1 ? 'owner' : 'owners'} · spent {formatCr(t.spent)}
-      </span>
     </li>
   )
 }
@@ -96,13 +98,18 @@ function Purse({ t }) {
 function HubSkeleton() {
   return (
     <div className="hub-grid" aria-busy="true" aria-label="Loading hub">
-      {[170, 220, 200, 180].map((h, i) => <div key={i} className="glass card" style={{ gridArea: ['cd', 'rd', 'pu', 'act'][i] }}><Skeleton h={h} r={10} /></div>)}
+      <div className="glass card hub-hero"><Skeleton h={150} r={10} /></div>
+      <div className="hub-pair">{[0, 1].map((i) => <div key={i} className="glass card"><Skeleton h={280} r={10} /></div>)}</div>
+      <div className="glass card"><Skeleton h={160} r={10} /></div>
     </div>
   )
 }
 
+const ACT_SHOWN = 8
+
 export default function Hub() {
   const { auction, isAdmin, base } = useAuction()
+  const [allActs, setAllActs] = useState(false)
   const inRoom = auction.status === 'live' || auction.status === 'paused'
   const roomLink = inRoom ? 'Join live room' : isAdmin && auction.status !== 'completed' ? 'Start auction' : null
   const q = useQuery({
@@ -118,73 +125,89 @@ export default function Hub() {
   const activity = hub.activity || []
   const at = hub.scheduledAt
   const optional = (c) => c.action === 'schedule' || c.key === 'schedule'
-  const open = readiness.filter((c) => !c.done && !optional(c)).length
+  const required = readiness.filter((c) => !optional(c))
+  const open = required.filter((c) => !c.done).length
   const completed = auction.status === 'completed'
+  const sold = teams.reduce((n, t) => n + t.squadCount, 0)
+  const owners = teams.reduce((n, t) => n + t.owners, 0)
+  const spent = teams.reduce((n, t) => n + t.spent, 0)
+  const acts = allActs ? activity : activity.slice(0, ACT_SHOWN)
+
+  let eyebrow; let title; let body
+  if (completed) { eyebrow = 'Auction'; title = 'Completed'; body = <p className="dim">Bidding is over. Squads are final on the Teams tab.</p> }
+  else if (inRoom) { eyebrow = 'Live room'; title = auction.status === 'paused' ? 'Bidding paused' : 'Bidding is live'; body = <p className="dim">{auction.status === 'paused' ? 'An admin paused the auction. It resumes in the live room.' : 'The auction is running now.'}</p> }
+  else if (at) {
+    eyebrow = 'Bidding opens'; title = `${formatDate(at)} · ${formatTime(at)}`
+    body = <Countdown at={at} whenDone={<p className="dim">{isAdmin ? 'Start time reached. Open the live room and go live.' : 'Waiting for an admin to start.'}</p>} />
+  } else {
+    eyebrow = 'Bidding opens'; title = 'No date set'
+    body = <p className="dim">Pick a date so everyone knows when to show up.{' '}{isAdmin && <Link to={`${base}/setup`} className="check-link inline">Schedule it</Link>}</p>
+  }
 
   return (
-    <div className={`hub-grid${isAdmin ? '' : ' no-del'}`}>
-      <div className="hub-col">
-      <section className="glass card cd-card" aria-labelledby="hub-cd">
-        {completed ? (
-          <>
-            <h2 id="hub-cd" className="card-h">Auction completed</h2>
-            <p className="dim">Bidding is over. Squads are final on the Teams tab.</p>
-          </>
-        ) : inRoom ? (
-          <>
-            <h2 id="hub-cd" className="card-h">{auction.status === 'paused' ? 'Bidding paused' : 'Bidding is live'}</h2>
-            <p className="dim">{auction.status === 'paused' ? 'An admin paused the auction. It resumes in the live room.' : 'The auction is running now.'}</p>
-          </>
-        ) : at ? (
-          <>
-            <h2 id="hub-cd" className="card-h">Bidding opens</h2>
-            <span className="pill muted-pill num">{formatDate(at)} · {formatTime(at)}</span>
-            <Countdown at={at} whenDone={<p className="dim">{isAdmin ? 'Start time reached. Open the live room and go live.' : 'Waiting for an admin to start.'}</p>} />
-          </>
-        ) : (
-          <>
-            <h2 id="hub-cd" className="card-h">No date set</h2>
-            <p className="dim">
-              Pick a date so everyone knows when to show up.{' '}
-              {isAdmin && <Link to={`${base}/setup`} className="check-link">Schedule it</Link>}
-            </p>
-          </>
-        )}
+    <div className="hub-grid">
+      <section className="glass card hub-hero" aria-labelledby="hub-cd">
+        <div className="hh-main">
+          <span className="hh-eyebrow">{eyebrow}</span>
+          <h2 id="hub-cd" className="hh-title">{title}</h2>
+          {body}
+        </div>
         {roomLink && (
-          <div className="cd-actions">
-            <Link to={`${base}/live`} className="btn volt md"><Icon name="bolt" size={18} /><span className="btn-label">{roomLink}</span></Link>
-          </div>
+          <Link to={`${base}/live`} className="btn volt md hh-cta"><Icon name="bolt" size={18} /><span className="btn-label">{roomLink}</span></Link>
         )}
+        <dl className="hh-stats">
+          <div><dt>Teams</dt><dd className="num">{teams.length}</dd></div>
+          <div><dt>Owners</dt><dd className="num">{owners}</dd></div>
+          <div><dt>In squads</dt><dd className="num">{sold}</dd></div>
+          <div><dt>Spent</dt><dd className="num">{formatCr(spent)}</dd></div>
+        </dl>
       </section>
 
-      <section className="glass card pu-card" aria-labelledby="hub-pu">
-        <h2 id="hub-pu" className="card-h">Team purses</h2>
-        {teams.length ? (
-          <ul className="purses">{teams.map((t) => <Purse key={t.id} t={t} />)}</ul>
-        ) : (
-          <EmptyState
-            title="No teams yet"
-            body="Teams and their purses show up here."
-            action={isAdmin && <Link to={`${base}/teams?new=1`} className="btn volt"><span className="btn-label">Add a team</span></Link>}
-          />
-        )}
-      </section>
+      <div className="hub-pair">
+        <section className="glass card rd-card" aria-labelledby="hub-rd">
+          <div className="hc-head">
+            <h2 id="hub-rd" className="card-h">{completed ? 'Auction completed' : 'Ready to start'}</h2>
+            {!completed && <span className={`hc-count${open ? ' warn' : ' ok'}`}>{open ? `${open} to do` : 'All set'}</span>}
+          </div>
+          {!completed && required.length > 0 && (
+            <div className="rd-bar" role="progressbar" aria-label="Setup progress" aria-valuemin={0} aria-valuemax={required.length} aria-valuenow={required.length - open}>
+              <i style={{ transform: `scaleX(${(required.length - open) / required.length})` }} />
+            </div>
+          )}
+          {completed
+            ? <p className="dim">This auction has ended. Squads and purses are final.</p>
+            : <ul className="checks">{readiness.map((c) => <Check key={c.key} c={c} base={base} isAdmin={isAdmin} />)}</ul>}
+        </section>
+
+        <section className="glass card pu-card" aria-labelledby="hub-pu">
+          <div className="hc-head">
+            <h2 id="hub-pu" className="card-h">Team purses</h2>
+            {teams.length > 0 && <Link to={`${base}/teams`} className="check-link">All teams</Link>}
+          </div>
+          {teams.length ? (
+            <ul className="purses">{teams.map((t) => <Purse key={t.id} t={t} />)}</ul>
+          ) : (
+            <EmptyState
+              title="No teams yet"
+              body="Teams and their purses show up here."
+              action={isAdmin && <Link to={`${base}/teams?new=1`} className="btn volt"><span className="btn-label">Add a team</span></Link>}
+            />
+          )}
+        </section>
       </div>
-      <div className="hub-col">
-      <section className="glass card rd-card" aria-labelledby="hub-rd">
-        <h2 id="hub-rd" className="card-h">{completed ? 'Auction completed' : open ? `Ready to start: ${open} to do` : 'Ready to start'}</h2>
-        {completed
-          ? <p className="dim">This auction has ended. Squads and purses are final.</p>
-          : <ul className="checks">{readiness.map((c) => <Check key={c.key} c={c} base={base} isAdmin={isAdmin} />)}</ul>}
-      </section>
 
       <section className="glass card act-card" aria-labelledby="hub-act">
-        <h2 id="hub-act" className="card-h">Activity</h2>
+        <div className="hc-head">
+          <h2 id="hub-act" className="card-h">Activity</h2>
+          {activity.length > ACT_SHOWN && (
+            <button type="button" className="check-link" onClick={() => setAllActs((v) => !v)}>{allActs ? 'Show less' : `Show all ${activity.length}`}</button>
+          )}
+        </div>
         {activity.length ? (
           <ul className="acts">
-            {activity.map((e) => (
+            {acts.map((e) => (
               <li key={e.id} className="act">
-                <Avatar name={e.actorName} size={26} />
+                <Avatar name={e.actorName} size={28} />
                 <div>
                   <b>{e.actorName || 'Someone'}</b> {activityText(e)}
                   <time dateTime={e.createdAt}>{formatRelative(e.createdAt)}</time>
@@ -194,7 +217,6 @@ export default function Hub() {
           </ul>
         ) : <p className="dim">Nothing yet. Changes by admins show up here.</p>}
       </section>
-      </div>
 
       {isAdmin && <DeleteAuction auction={auction} />}
     </div>
