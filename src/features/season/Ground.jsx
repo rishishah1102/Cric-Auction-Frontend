@@ -1,3 +1,4 @@
+import Icon from '../../components/ui/Icon'
 import Jersey from '../../components/ui/Jersey'
 import { ROLE_ORDER, XI_RULES } from './xi-rules'
 
@@ -9,7 +10,7 @@ function Slot({ p, color, editable, onToggle, from }) {
     <>
       <Jersey number={p.number} color={color} size={40} />
       <span className="xi-name ellipsis">{p.name}</span>
-      {p.overseas && <span className="xi-os" title="Overseas">OS</span>}
+      {p.overseas && <span className="xi-os" title="Overseas" aria-label="Overseas"><Icon name="plane" size={12} /></span>}
     </>
   )
   if (!editable) return <li className={`xi-slot ${from}`}><span className="xi-chip static">{body}</span></li>

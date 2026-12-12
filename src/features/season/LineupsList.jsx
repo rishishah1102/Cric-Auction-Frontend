@@ -27,7 +27,7 @@ function Card({ auctionId, entry, team, mine }) {
             {entry.carriedFrom > 0 && <p className="mini">Carried from round {entry.carriedFrom}</p>}
             {!entry.valid && !unset && <p className="field-msg err">{Object.values(entry.errors || {})[0] || 'This XI breaks the lineup rules.'}</p>}
             {groups.length ? groups.map(([short, list]) => (
-              <p key={short} className="xi-lg"><span className="label">{short}</span>{list.map((p) => `${p.name}${p.overseas ? ' (OS)' : ''}`).join(', ')}</p>
+              <p key={short} className="xi-lg"><span className="label">{short}</span>{list.map((p) => `${p.name}${p.overseas ? ' ✈' : ''}`).join(', ')}</p>
             )) : <p className="mini">No XI picked yet.</p>}
           </>
         )}

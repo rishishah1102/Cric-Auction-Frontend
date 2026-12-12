@@ -161,3 +161,6 @@ textarea.field-input{padding:12px 14px;resize:vertical;line-height:1.4}
 @keyframes pg-in-r{from{opacity:0;transform:translateX(32px)}}
 @keyframes pg-in-l{from{opacity:0;transform:translateX(-32px)}}
 @media (prefers-reduced-motion:reduce){.pg-slide-next,.pg-slide-prev{animation:none}}
+
+/* overseas marker (Overseas.jsx) */
+.os-mark{display:inline-grid;place-items:center;vertical-align:middle;margin-left:6px;width:20px;height:20px;border-radius:50%;color:var(--dh);background:rgba(255,159,61,.14)}

@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState } from 'react'
+import { Suspense, lazy, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
@@ -10,17 +10,31 @@ import ErrorState from '../../components/ui/ErrorState'
 import Icon from '../../components/ui/Icon'
 import Jersey from '../../components/ui/Jersey'
 import Money from '../../components/ui/Money'
+import Overseas from '../../components/ui/Overseas'
 import Skeleton from '../../components/ui/Skeleton'
 import { useToast } from '../../components/ui/toast-context'
+import { imgUrl } from '../../lib/cloudinary'
+import { roleLabel } from '../players/players-model'
 import { membersKey, teamsKey, useAuction } from '../workspace/workspace-context'
 import Crest from './Crest'
-import { SlotGrid, SquadCount } from './TeamList'
 import TeamSheet from './TeamSheet'
 import { SQUAD_ROLE_ORDER, refreshTeams, share } from './teams-model'
 import './teams.css'
 
 // Opened over the team page; loaded only when a player is tapped.
 const PlayerSheet = lazy(() => import('../players/PlayerSheet'))
+
+// Photo when the player has one, else a jersey in the team colour.
+function SquadArt({ p, color }) {
+  const [broken, setBroken] = useState(false)
+  return (
+    <span className="sq-art">
+      {p.photoUrl && !broken
+        ? <img src={imgUrl(p.photoUrl, 112)} width={56} height={56} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />
+        : <Jersey number={p.number} color={color || 'var(--volt)'} size={40} />}
+    </span>
+  )
+}
 
 export default function TeamDetail() {
   const { teamId } = useParams()
@@ -56,6 +70,12 @@ export default function TeamDetail() {
     onError: (e) => setDelErr(e.message),
   })
 
+  // Squad grouped by role (keepers first), most expensive first within a group.
+  const groups = useMemo(() => {
+    const all = [...(q.data?.players || [])].sort((x, y) => (y.price - x.price) || x.name.localeCompare(y.name))
+    return SQUAD_ROLE_ORDER.map(([role, label]) => [role, label, all.filter((p) => p.role === role)]).filter(([, , l]) => l.length)
+  }, [q.data])
+
   const back = <Link to={`${base}/teams`} className="text-link"><Icon name="back" size={16} />All teams</Link>
   if (q.isPending) return <section className="td-page" aria-busy="true" aria-label="Loading team"><Skeleton h={90} r={14} /><Skeleton h={120} r={14} /><Skeleton h={220} r={14} /></section>
   if (q.isError) {
@@ -69,23 +89,43 @@ export default function TeamDetail() {
   }
 
   const t = q.data
-  const players = t.players || []
   const owners = t.owners || []
-  const groups = SQUAD_ROLE_ORDER.map(([role, label]) => [label, players.filter((p) => p.role === role)]).filter(([, l]) => l.length)
-
+  const local = auction.kind === 'local'
+  const rules = auction.rules || {}
+  const count = t.squad.count
+  const short = rules.squadMin > 0 && count < rules.squadMin
   return (
-    <section className="td-page" aria-label={t.name}>
+    <section className="td-page" aria-label={t.name} style={{ '--c': t.color }}>
       {back}
-      <header className="td-head glass" style={{ '--c': t.color }}>
-        <Crest team={t} size={64} />
+      <header className="td-hero glass">
+        <Crest team={t} size={84} />
         <div className="td-id">
+          <span className="td-code">{t.shortCode}</span>
           <h2 className="h-display ellipsis" title={t.name}>{t.name}</h2>
-          <span className="mini">{t.shortCode} · players <SquadCount squad={t.squad} rules={auction.rules} /></span>
+          <div className="td-owners">
+            {owners.length ? owners.map((o) => (
+              <span key={o.memberId} className="td-owner" title={o.email}>
+                <Avatar name={o.name || o.email} src={o.photoUrl} size={26} />
+                <span className="ellipsis">{o.name || o.email}</span>
+              </span>
+            )) : (
+              <span className="mini">No owner yet.{isAdmin && <> <Link to={`${base}/members`} className="text-link">Assign one in Members</Link></>}</span>
+            )}
+          </div>
+          <dl className="td-sum">
+            <div><dt>Purse left</dt><dd><Money value={t.purse.left} /></dd></div>
+            <div><dt>Spent</dt><dd className="num">{formatCr(t.purse.spent)} <small>of {formatCr(t.purse.total)}</small></dd></div>
+            <div className={short ? 'warn' : ''}><dt>Squad</dt><dd className="num">{count}<small>/{rules.squadMax ?? '–'}</small>
+              {short && <span className="td-need"> · {rules.squadMin - count} short of {rules.squadMin}</span>}</dd></div>
+          </dl>
+          <div className="bar" role="progressbar" aria-label="Purse left" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(share(t) * 100)}>
+            <i style={{ transform: `scaleX(${share(t)})` }} />
+          </div>
         </div>
         {isAdmin && (
           <div className="td-actions">
-            <Button variant="ghost" onClick={() => setEditing(true)}>Edit</Button>
-            <Button variant="danger" onClick={() => { setDelErr(''); setConfirm(true) }}>Delete</Button>
+            <Button variant="ghost" size="sm" onClick={() => setEditing(true)}><Icon name="cog" size={16} />Edit</Button>
+            <Button variant="danger" size="sm" onClick={() => { setDelErr(''); setConfirm(true) }}>Delete</Button>
           </div>
         )}
       </header>
@@ -101,56 +141,32 @@ export default function TeamDetail() {
         </div>
       )}
 
-      <div className="td-grid">
-        <section className="glass card" aria-labelledby="td-purse" style={{ '--c': t.color }}>
-          <h3 id="td-purse" className="card-h">Purse</h3>
-          <div className="purse">
-            <div className="pl"><span>Left</span><Money value={t.purse.left} /></div>
-            <div className="bar" role="progressbar" aria-label="Purse left" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(share(t) * 100)}>
-              <i style={{ transform: `scaleX(${share(t)})` }} />
-            </div>
-          </div>
-          <dl className="td-sum">
-            <div><dt>Total</dt><dd className="num">{formatCr(t.purse.total)}</dd></div>
-            <div><dt>Spent</dt><dd className="num">{formatCr(t.purse.spent)}</dd></div>
-          </dl>
-          <SlotGrid squad={t.squad} overseasMax={auction.rules?.overseasMax} overseas={auction.kind !== 'local'} />
-        </section>
-
-        <section className="glass card" aria-labelledby="td-owners">
-          <h3 id="td-owners" className="card-h">Owners</h3>
-          {owners.length ? (
-            <ul className="td-owners">
-              {owners.map((o) => (
-                <li key={o.memberId}>
-                  <Avatar name={o.name || o.email} src={o.photoUrl} size={34} />
-                  <span className="td-on"><strong className="ellipsis">{o.name || o.email}</strong>{o.name && <small className="ellipsis">{o.email}</small>}</span>
+      <section className="td-squad" aria-labelledby="td-squad-h">
+        <h3 id="td-squad-h" className="card-h td-squad-h">Squad <span className="num dim">{count}</span></h3>
+        {groups.length ? groups.map(([role, label, list]) => (
+          <div key={role} className="sq-group">
+            <h4 className="sq-group-h"><span>{label}</span><span className="num">{list.length}</span></h4>
+            <ul className="sq-grid">
+              {list.map((p) => (
+                <li key={p.id}>
+                  <Link to={`?player=${encodeURIComponent(p.id)}`} replace className="sq-card glass">
+                    <SquadArt p={p} color={t.color} />
+                    <span className="sq-txt">
+                      <strong className="ellipsis">{p.name}{!local && p.overseas && <Overseas />}</strong>
+                      <small className="ellipsis">{roleLabel(p.role)} · #{p.number}</small>
+                    </span>
+                    <Money value={p.price} />
+                  </Link>
                 </li>
               ))}
             </ul>
-          ) : <p className="dim">No owner yet. Invite one from Members.</p>}
-        </section>
-
-        <section className="glass card td-squad" aria-labelledby="td-squad">
-          <h3 id="td-squad" className="card-h">Squad</h3>
-          {groups.length ? groups.map(([label, list]) => (
-            <div key={label} className="td-group">
-              <h4 className="label">{label} <span className="num">{list.length}</span></h4>
-              <ul>
-                {list.map((p) => (
-                  <li key={p.id}>
-                    <Link to={`?player=${encodeURIComponent(p.id)}`} replace className="td-p">
-                      <Jersey number={p.number} color={t.color} size={30} />
-                      <span className="ellipsis">{p.name}{p.overseas && auction.kind !== 'local' && <small className="os"> OS</small>}</span>
-                      <Money value={p.price} />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )) : <EmptyState title="Empty squad" body="Players this team wins at auction appear here." />}
-        </section>
-      </div>
+          </div>
+        )) : (
+          <div className="glass td-empty">
+            <EmptyState title="Empty squad" body="Players this team wins at auction show up here." />
+          </div>
+        )}
+      </section>
 
       {playerParam && (
         <Suspense fallback={null}>

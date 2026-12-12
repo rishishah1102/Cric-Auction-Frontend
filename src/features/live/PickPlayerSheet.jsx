@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import Overseas from '../../components/ui/Overseas'
 import { useEffect, useState } from 'react'
 import Field from '../../components/ui/Field'
 import Money from '../../components/ui/Money'
@@ -46,7 +47,7 @@ function Group({ title, query, onPick }) {
                       <strong className="ellipsis" title={p.name}>{p.name}</strong>
                       <small>{roleLabel(p.role)}{p.set ? ` · ${p.set}` : ''}</small>
                     </span>
-                    {os && p.overseas && <Pill tone="warn">OS</Pill>}
+                    {os && p.overseas && <Overseas />}
                     <Money value={p.basePrice} />
                   </button>
                 </li>

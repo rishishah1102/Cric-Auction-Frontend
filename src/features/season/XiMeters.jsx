@@ -10,7 +10,7 @@ export default function XiMeters({ meters, errors, serverFields }) {
     { key: 'bowlers', label: 'BOWL', value: `${meters.bowlers}`, rule: `≥${XI_RULES.bowler}`, state: minState('bowlers', meters.bowlers, XI_RULES.bowler) },
     { key: 'allrounders', label: 'AR', value: `${meters.allrounders}`, rule: `≥${XI_RULES.allrounder}`, state: minState('allrounders', meters.allrounders, XI_RULES.allrounder) },
     { key: 'keepers', label: 'WK', value: `${meters.keepers}`, rule: `≥${XI_RULES.keeper}`, state: minState('keepers', meters.keepers, XI_RULES.keeper) },
-    { key: 'overseas', label: 'OS', value: `${meters.overseas}`, rule: `≤${XI_RULES.overseasMax}`, state: meters.overseas > XI_RULES.overseasMax || serverFields.overseas ? 'bad' : 'ok' },
+    { key: 'overseas', label: '✈ Overseas', value: `${meters.overseas}`, rule: `≤${XI_RULES.overseasMax}`, state: meters.overseas > XI_RULES.overseasMax || serverFields.overseas ? 'bad' : 'ok' },
   ]
   return (
     <ul className="xi-meters" aria-label="Lineup rules">

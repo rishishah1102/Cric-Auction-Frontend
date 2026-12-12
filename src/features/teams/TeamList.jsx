@@ -36,8 +36,8 @@ export function SlotGrid({ squad, overseasMax, overseas = true }) {
         <span key={k} role="listitem">{label}<b className="num">{squad[k]}</b></span>
       ))}
       {overseas && (
-        <span role="listitem" className={osWarn ? 'warn' : ''} title={osWarn ? 'Overseas limit reached' : undefined}>
-          OS<b className="num">{os}{overseasMax ? `/${overseasMax}` : ''}</b>
+        <span role="listitem" aria-label="Overseas" className={osWarn ? 'warn' : ''} title={osWarn ? 'Overseas limit reached' : 'Overseas'}>
+          <Icon name="plane" size={12} /><b className="num">{os}{overseasMax ? `/${overseasMax}` : ''}</b>
           {osWarn && <span className="sr-only"> Overseas limit reached</span>}
         </span>
       )}

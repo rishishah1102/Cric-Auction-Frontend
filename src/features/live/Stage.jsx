@@ -1,5 +1,6 @@
 import { memo, useState } from 'react'
 import Ball from '../../components/atmosphere/Ball'
+import Icon from '../../components/ui/Icon'
 import Money from '../../components/ui/Money'
 import Pill from '../../components/ui/Pill'
 import Jersey from '../../components/ui/Jersey'
@@ -32,7 +33,7 @@ const PlayerCard = memo(function PlayerCard({ player: p }) {
       <p className="pc-meta">
         <span>{role}</span>
         {p.country && <span>{p.country}</span>}
-        {os && p.overseas && <Pill tone="warn">Overseas</Pill>}
+        {os && p.overseas && <Pill tone="warn"><Icon name="plane" size={13} /> Overseas</Pill>}
       </p>
       {(styles.length > 0 || p.set || p.realTeam) && (
         <p className="pc-meta dim">

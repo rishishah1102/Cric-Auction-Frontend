@@ -9,6 +9,7 @@ import Chip from '../../components/ui/Chip'
 import EmptyState from '../../components/ui/EmptyState'
 import ErrorState from '../../components/ui/ErrorState'
 import Icon from '../../components/ui/Icon'
+import Overseas from '../../components/ui/Overseas'
 import Jersey from '../../components/ui/Jersey'
 import Pager from '../../components/ui/Pager'
 import Pill from '../../components/ui/Pill'
@@ -52,8 +53,8 @@ const Row = memo(function Row({ p, team, onOpen }) {
       <button type="button" className="pl-row" onClick={() => onOpen(p.id)}>
         <Art p={p} color={sold ? team?.color : undefined} />
         <span className="pl-txt">
-          <strong className="ellipsis">{p.name}</strong>
-          <small className="ellipsis">{[roleLabel(p.role), p.country].filter(Boolean).join(' · ')}{os && p.overseas ? ' · OS' : ''}</small>
+          <strong className="ellipsis">{p.name}{os && p.overseas && <Overseas />}</strong>
+          <small className="ellipsis">{[roleLabel(p.role), p.country].filter(Boolean).join(' · ')}</small>
         </span>
         <span className="pl-r">
           <b className="num">{formatCr(sold ? p.sale.price : p.basePrice)}</b>
