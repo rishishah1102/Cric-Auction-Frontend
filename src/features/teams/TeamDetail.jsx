@@ -20,6 +20,7 @@ import Crest from './Crest'
 import TeamSheet from './TeamSheet'
 import { SQUAD_ROLE_ORDER, refreshTeams, share } from './teams-model'
 import './teams.css'
+import { teamVars } from '../../lib/color'
 
 // Opened over the team page; loaded only when a player is tapped.
 const PlayerSheet = lazy(() => import('../players/PlayerSheet'))
@@ -95,39 +96,51 @@ export default function TeamDetail() {
   const count = t.squad.count
   const short = rules.squadMin > 0 && count < rules.squadMin
   return (
-    <section className="td-page" aria-label={t.name} style={{ '--c': t.color }}>
+    <section className="td-page" aria-label={t.name} style={teamVars(t.color)}>
       {back}
       <header className="td-hero glass">
-        <Crest team={t} size={84} />
-        <div className="td-id">
-          <span className="td-code">{t.shortCode}</span>
-          <h2 className="h-display ellipsis" title={t.name}>{t.name}</h2>
-          <div className="td-owners">
-            {owners.length ? owners.map((o) => (
-              <span key={o.memberId} className="td-owner" title={o.email}>
-                <Avatar name={o.name || o.email} src={o.photoUrl} size={26} />
-                <span className="ellipsis">{o.name || o.email}</span>
-              </span>
-            )) : (
-              <span className="mini">No owner yet.{isAdmin && <> <Link to={`${base}/members`} className="text-link">Assign one in Members</Link></>}</span>
-            )}
+        <div className="td-top">
+          <Crest team={t} size={76} />
+          <div className="td-id">
+            <h2 className="h-display ellipsis" title={t.name}>{t.name}</h2>
+            <div className="td-owners">
+              <span className="td-owners-l">{owners.length > 1 ? 'Owners' : 'Owner'}</span>
+              {owners.length ? owners.map((o) => (
+                <span key={o.memberId} className="td-owner" title={o.email}>
+                  <Avatar name={o.name || o.email} src={o.photoUrl} size={24} />
+                  <span className="ellipsis">{o.name || o.email}</span>
+                </span>
+              )) : (
+                <span className="dim">None yet{isAdmin && <> · <Link to={`${base}/members`} className="text-link">assign in Members</Link></>}</span>
+              )}
+            </div>
           </div>
-          <dl className="td-sum">
-            <div><dt>Purse left</dt><dd><Money value={t.purse.left} /></dd></div>
-            <div><dt>Spent</dt><dd className="num">{formatCr(t.purse.spent)} <small>of {formatCr(t.purse.total)}</small></dd></div>
-            <div className={short ? 'warn' : ''}><dt>Squad</dt><dd className="num">{count}<small>/{rules.squadMax ?? '–'}</small>
-              {short && <span className="td-need"> · {rules.squadMin - count} short of {rules.squadMin}</span>}</dd></div>
-          </dl>
-          <div className="bar" role="progressbar" aria-label="Purse left" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(share(t) * 100)}>
-            <i style={{ transform: `scaleX(${share(t)})` }} />
-          </div>
+          {isAdmin && (
+            <div className="td-actions">
+              <Button variant="ghost" size="sm" onClick={() => setEditing(true)}><Icon name="cog" size={16} />Edit</Button>
+              <Button variant="danger" size="sm" onClick={() => { setDelErr(''); setConfirm(true) }}>Delete</Button>
+            </div>
+          )}
         </div>
-        {isAdmin && (
-          <div className="td-actions">
-            <Button variant="ghost" size="sm" onClick={() => setEditing(true)}><Icon name="cog" size={16} />Edit</Button>
-            <Button variant="danger" size="sm" onClick={() => { setDelErr(''); setConfirm(true) }}>Delete</Button>
+        <dl className="td-strip">
+          <div>
+            <dt>Purse left</dt>
+            <dd><Money value={t.purse.left} /><small>{Math.round(share(t) * 100)}%</small></dd>
+            <div className="bar" role="progressbar" aria-label="Purse left" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(share(t) * 100)}>
+              <i style={{ transform: `scaleX(${share(t)})` }} />
+            </div>
           </div>
-        )}
+          <div>
+            <dt>Spent</dt>
+            <dd className="num">{formatCr(t.purse.spent)}</dd>
+            <span className="td-note">of {formatCr(t.purse.total)} total</span>
+          </div>
+          <div className={short ? 'warn' : ''}>
+            <dt>Squad</dt>
+            <dd className="num">{count}<small>/ {rules.squadMax ?? '–'}</small></dd>
+            <span className="td-note">{rules.squadMin > 0 ? (short ? `${rules.squadMin - count} short of minimum ${rules.squadMin}` : `Minimum ${rules.squadMin} reached`) : `${count} bought`}</span>
+          </div>
+        </dl>
       </header>
 
       {confirm && (

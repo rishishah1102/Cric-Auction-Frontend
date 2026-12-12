@@ -82,7 +82,8 @@ textarea.field-input{padding:12px 14px;resize:vertical;line-height:1.4}
 .av img{width:100%;height:100%;object-fit:cover}
 .jersey{position:relative;display:inline-grid;place-items:center;flex:none}
 .jersey svg{width:100%;height:100%;color:var(--c,var(--jersey-def))}
-.jersey b{position:absolute;top:44%;font-family:var(--f-num);font-weight:700;line-height:1;color:var(--jersey-num)}
+.jersey b{position:absolute;top:44%;font-family:var(--f-num);font-weight:700;line-height:1;color:var(--jn,var(--jersey-num))}
+.jersey svg path:first-child{stroke:rgba(255,255,255,.28);stroke-width:1}
 .money{font-weight:700;color:var(--volt);text-shadow:0 0 12px rgba(var(--acc-rgb),.55);letter-spacing:.02em}
 
 /* money (variant) */
@@ -164,3 +165,7 @@ textarea.field-input{padding:12px 14px;resize:vertical;line-height:1.4}
 
 /* overseas marker (Overseas.jsx) */
 .os-mark{display:inline-grid;place-items:center;vertical-align:middle;margin-left:6px;width:20px;height:20px;border-radius:50%;color:var(--dh);background:rgba(255,159,61,.14)}
+
+/* sheet forms (players, teams): shared so a sheet is spaced right whichever page loads first */
+.ps-form{display:grid;gap:var(--s4);min-width:0}
+.ps-form .group{display:grid;gap:var(--s2);min-width:0}

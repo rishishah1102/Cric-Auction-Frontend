@@ -1,5 +1,6 @@
 import { Link, NavLink, useMatch } from 'react-router'
-import { skipToken, useQuery } from '@tanstack/react-query'
+import { useCallback, useSyncExternalStore } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import Ball from '../../components/atmosphere/Ball'
 import Icon from '../../components/ui/Icon'
 import { auctionKey } from '../../features/workspace/workspace-context'
@@ -16,9 +17,12 @@ export default function DesktopRail() {
   const { openPalette } = useShell()
   const match = useMatch('/a/:auctionId/*')
   const id = match?.params.auctionId
-  // Read from the cache the workspace layout fills; never fetches here. `enabled: false` keeps
-  // this observer out of invalidation refetches, which would otherwise run the skipToken fn and error the query.
-  const cached = useQuery({ queryKey: auctionKey(id), queryFn: skipToken, enabled: false })
+  // Read the auction from the cache the workspace layout fills, without an observer of our own:
+  // a fetch-less observer can leave its options on the shared query and break the layout's refetches.
+  const qc = useQueryClient()
+  const subscribe = useCallback((cb) => qc.getQueryCache().subscribe(cb), [qc])
+  const data = useSyncExternalStore(subscribe, () => (id ? qc.getQueryData(auctionKey(id)) : undefined))
+  const cached = { data }
   const base = id ? `/a/${encodeURIComponent(id)}` : ''
   const mine = useMyAuctions()
   const isAdmin = Boolean(id) && mine.data?.find((a) => a.id === id)?.role === 'admin'

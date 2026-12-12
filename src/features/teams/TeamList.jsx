@@ -15,6 +15,7 @@ import TeamSheet from './TeamSheet'
 import { SLOTS, share } from './teams-model'
 import { useMemberList, useTeams } from './useTeams'
 import './teams.css'
+import { teamVars } from '../../lib/color'
 
 // Squad count against the rules' minimum; short squads are flagged orange.
 export function SquadCount({ squad, rules }) {
@@ -48,7 +49,7 @@ export function SlotGrid({ squad, overseasMax, overseas = true }) {
 function Card({ t, owners, base, rules, overseas }) {
   return (
     <li>
-      <Link to={`${base}/teams/${encodeURIComponent(t.id)}`} className="tcard glass" style={{ '--c': t.color }}>
+      <Link to={`${base}/teams/${encodeURIComponent(t.id)}`} className="tcard glass" style={teamVars(t.color)}>
         <div className="tc-top">
           <Crest team={t} size={56} />
           <div>

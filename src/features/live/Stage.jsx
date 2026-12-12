@@ -9,6 +9,7 @@ import { ROLES, labelOf } from '../profile/options'
 import Crest from '../teams/Crest'
 import { useLive } from './live-context'
 import { useHasOverseas } from '../workspace/workspace-context'
+import { teamVars } from '../../lib/color'
 
 const PHOTO = 112
 
@@ -59,7 +60,7 @@ function Leader() {
   return (
     <div className="lv-leader" aria-live="polite">
       {has ? (
-        <p className="lv-lead" style={team?.color ? { '--c': team.color } : undefined}>
+        <p className="lv-lead" style={teamVars(team?.color)}>
           {team && <Crest team={team} size={26} />}
           <span className="ellipsis">{team?.name || 'A team'} lead</span>
         </p>

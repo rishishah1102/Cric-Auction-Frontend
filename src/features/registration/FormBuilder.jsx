@@ -7,7 +7,7 @@ import Sheet from '../../components/ui/Sheet'
 import { useToast } from '../../components/ui/toast-context'
 import QuestionInput from './QuestionInput'
 import {
-  LIMITS, LOCKED, QTYPES, formErrors, hasOptions, mapFormServerErrors, newQuestion, regKey, typeLabel,
+  LIMITS, LOCKED, QTYPES, ROLE_OPTIONS, formErrors, hasOptions, mapFormServerErrors, newQuestion, regKey, typeLabel,
 } from './registration-model'
 
 const withKeys = (qs) => qs.map((q) => ({ ...q, key: q.id, help: q.help || '' }))
@@ -24,7 +24,7 @@ function QuestionCard({ q, i, count, err, update, move, askRemove }) {
         <span className="rq-type">{typeLabel(q.type)}{locked && ' · always asked'}</span>
         {!locked && (
           <div className="rq-tools">
-            <button type="button" className="rq-icon" aria-label="Move up" disabled={i <= 2} onClick={() => move(i, -1)}>↑</button>
+            <button type="button" className="rq-icon" aria-label="Move up" disabled={i <= LOCKED.size} onClick={() => move(i, -1)}>↑</button>
             <button type="button" className="rq-icon" aria-label="Move down" disabled={i >= count - 1} onClick={() => move(i, 1)}>↓</button>
             <button type="button" className="text-link rq-del" onClick={() => askRemove(i)}>Remove</button>
           </div>
@@ -32,6 +32,12 @@ function QuestionCard({ q, i, count, err, update, move, askRemove }) {
       </div>
       <Field label="Question" value={q.label} maxLength={LIMITS.label} onChange={(e) => update(i, { label: e.target.value })} error={err(`${i}.label`)} />
       <Field label="Help text (optional)" value={q.help} maxLength={LIMITS.help} onChange={(e) => update(i, { help: e.target.value })} error={err(`${i}.help`)} />
+      {q.type === 'role' && (
+        <div className="group">
+          <span className="field-label">Options (fixed, one answer)</span>
+          <div className="rq-fixed-opts">{ROLE_OPTIONS.map((o) => <span key={o} className="pill muted">{o}</span>)}</div>
+        </div>
+      )}
       {hasOptions(q.type) && (
         <div className="group">
           <span className="field-label">Options</span>
@@ -84,7 +90,7 @@ export default function FormBuilder({ auctionId, form }) {
   }
   const move = (i, d) => {
     const j = i + d
-    if (j < 2 || j >= qs.length) return
+    if (j < LOCKED.size || j >= qs.length) return
     const next = qs.slice()
     ;[next[i], next[j]] = [next[j], next[i]]
     change(next)

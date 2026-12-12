@@ -20,6 +20,7 @@ import { ROUND_STATUS, liveStatus, lockLabel, nextOpenRound } from './season-for
 import { usePlayerNames, useSquad } from './useSquad'
 import { XI_RULES, checkXI } from './xi-rules'
 import './season.css'
+import { teamVars } from '../../lib/color'
 
 const draftKey = (u, a, r, t) => `cric.xi.${u}.${a}.${r}.${t}`
 function readDraft(u, a, r, t) {
@@ -224,7 +225,7 @@ export default function XiPicker() {
         <>
           {canPick && !team && <EmptyState title="No team to pick for" body="Create teams first." />}
           {canPick && team && entry && (
-            <div className="xi-editor" style={{ '--c': team.color }}>
+            <div className="xi-editor" style={teamVars(team.color)}>
               {entry.hidden && <p className="xi-note">Hidden until round locks</p>}
               {lockedEdit && <p className="xi-note warn" role="status">Editing a locked round: changes recompute points. Only players in the squad at lock count.</p>}
               {!editable && !entry.hidden && <p className="xi-note" role="status">{status === 'open' ? 'You can view this XI but not change it.' : 'This round is locked. The XI is frozen.'}</p>}

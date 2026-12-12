@@ -8,7 +8,7 @@ import ImageField from '../../components/ui/ImageField'
 import Sheet from '../../components/ui/Sheet'
 import { useToast } from '../../components/ui/toast-context'
 import { useAuction } from '../workspace/workspace-context'
-import { paletteColors, refreshTeams } from './teams-model'
+import { COLOR_NAMES, paletteColors, refreshTeams } from './teams-model'
 
 const CODE_RE = /^[A-Z0-9]{2,3}$/
 
@@ -78,7 +78,7 @@ function TeamForm({ team, taken, onClose, onSaved, onReload }) {
         <span className="field-label" id="ts-colour">Colour</span>
         <div className="swatches" role="radiogroup" aria-labelledby="ts-colour">
           {colors.map((c) => (
-            <button key={c} type="button" role="radio" aria-checked={f.color === c} aria-label={c} className={`swatch${f.color === c ? ' on' : ''}`}
+            <button key={c} type="button" role="radio" aria-checked={f.color === c} aria-label={COLOR_NAMES[c] || c} title={COLOR_NAMES[c] || c} className={`swatch${f.color === c ? ' on' : ''}`}
               style={{ '--c': c }} onClick={() => set({ color: c })} />
           ))}
         </div>

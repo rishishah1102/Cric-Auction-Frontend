@@ -30,13 +30,11 @@
 }
 
 /* sheet form */
-.ps-form{display:grid;gap:var(--s4);min-width:0}
 .ps-fields{display:grid;gap:var(--s4);min-width:0;margin:0;padding:0;border:0}
 .ps-fields:disabled{opacity:.85}
 .ps-meta{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
 .ps-grid{display:grid;gap:var(--s3);grid-template-columns:repeat(2,minmax(0,1fr))}
 .ps-grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}
-.ps-form .group{display:grid;gap:var(--s2);min-width:0}
 .ps-check{display:flex;align-items:center;gap:var(--s3);min-height:44px}
 .ps-check input{width:22px;height:22px;accent-color:var(--volt)}
 .ps-danger{display:flex;gap:var(--s2);flex-wrap:wrap}

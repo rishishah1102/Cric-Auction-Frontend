@@ -33,3 +33,4 @@
 .rq-link .ps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--s3)}
 .rq-card.rq-unasked{border-color:rgba(255,159,61,.55)}
 .rq-blank{color:var(--dh)}
+.rq-fixed-opts{display:flex;flex-wrap:wrap;gap:var(--s2)}
