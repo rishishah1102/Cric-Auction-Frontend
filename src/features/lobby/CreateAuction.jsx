@@ -8,7 +8,7 @@ import Field from '../../components/ui/Field'
 import ImageField from '../../components/ui/ImageField'
 import Segmented from '../../components/ui/Segmented'
 import { BiddingFields, BudgetFields } from '../rules/RulesFields'
-import { KINDS, KIND_LABEL, MODE_LABEL, hasOverseas, RULE_DEFAULTS, buildRules, crText, friendlyRuleErrors } from '../rules/rules-model'
+import { KINDS, KIND_LABEL, MODE_LABEL, hasOverseas, RULE_DEFAULTS, ROLE_MINS, buildRules, crText, formUnit, friendlyRuleErrors, roleMinTotal } from '../rules/rules-model'
 import { MINE_KEY } from './useMyAuctions'
 import './lobby.css'
 
@@ -47,7 +47,7 @@ export default function CreateAuction() {
       navigate(`/a/${encodeURIComponent(a.id)}`, { replace: true })
     },
     onError: (e) => {
-      const flat = friendlyRuleErrors(e.fieldsFlat(), f)
+      const flat = friendlyRuleErrors(e.fieldsFlat(), f, f.kind)
       const keys = Object.keys(flat)
       if (keys.length) {
         setErrors(flat)
@@ -64,7 +64,7 @@ export default function CreateAuction() {
     const name = f.name.trim()
     if (name.length < 2) errs.name = 'Give your auction a name of at least 2 characters.'
     else if (name.length > 60) errs.name = 'Keep it to 60 characters or fewer.'
-    const rules = buildRules(f, errs)
+    const rules = buildRules(f, errs, f.kind)
     let scheduledAt = null
     if (f.when) {
       const d = new Date(f.when)
@@ -130,7 +130,7 @@ export default function CreateAuction() {
       )}
 
       {step === 2 && (
-        <div className="wz-body"><BiddingFields f={f} set={set} err={err} errors={errors} /></div>
+        <div className="wz-body"><BiddingFields f={f} set={set} err={err} errors={errors} kind={f.kind} /></div>
       )}
 
       {step === 3 && (
@@ -139,12 +139,13 @@ export default function CreateAuction() {
             <div><dt>Name</dt><dd className="ellipsis" title={f.name}>{f.name.trim()}</dd></div>
             <div><dt>Kind</dt><dd>{KIND_LABEL[f.kind]}</dd></div>
             <div><dt>When</dt><dd>{f.when ? new Date(f.when).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : 'Not scheduled'}</dd></div>
-            <div><dt>Purse</dt><dd className="num">{formatCr(f.purse)}</dd></div>
-            <div><dt>Base price</dt><dd className="num">{formatCr(f.basePrice)}</dd></div>
+            <div><dt>Purse</dt><dd className="num">{formatCr(f.purse, formUnit(f, f.kind))}</dd></div>
+            <div><dt>Base price</dt><dd className="num">{formatCr(f.basePrice, formUnit(f, f.kind))}</dd></div>
             <div><dt>Squad</dt><dd className="num">{f.squadMin} to {f.squadMax}</dd></div>
             {hasOverseas(f.kind) && <div><dt>Overseas cap</dt><dd className="num">{f.overseasMax}</dd></div>}
+            {hasOverseas(f.kind) && roleMinTotal(f) > 0 && <div><dt>Role minimums</dt><dd className="num">{ROLE_MINS.filter((r) => f[r.key] > 0).map((r) => `${f[r.key]} ${r.label.toLowerCase()}`).join(' · ')}</dd></div>}
             <div><dt>Bid mode</dt><dd>{MODE_LABEL[f.bidMode]}</dd></div>
-            <div><dt>Increments</dt><dd className="num">{f.tiers.map((t, i) => `${i === f.tiers.length - 1 ? `Above ${crText(f.tiers[i - 1]?.upTo || 0)}` : `Up to ${crText(t.upTo)}`}: ${crText(t.step)}`).join(' · ')}</dd></div>
+            <div><dt>Increments</dt><dd className="num">{f.tiers.map((t, i) => `${i === f.tiers.length - 1 ? `Above ${crText(f.tiers[i - 1]?.upTo || 0, formUnit(f, f.kind))}` : `Up to ${crText(t.upTo, formUnit(f, f.kind))}`}: ${crText(t.step, formUnit(f, f.kind))}`).join(' · ')}</dd></div>
           </dl>
         </div>
       )}

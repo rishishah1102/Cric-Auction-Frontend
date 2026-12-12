@@ -63,7 +63,7 @@ function addPrice(f, errs, body, creating) {
       if (v <= 0) errs.basePrice = 'Base price must be more than 0.'
       else body.basePrice = v
     }
-  } else if (!creating) errs.basePrice = 'Enter a base price in Cr.'
+  } else if (!creating) errs.basePrice = 'Enter a base price.'
 }
 
 // After any change to players: lists, the counts on the auction, the hub and team purses.

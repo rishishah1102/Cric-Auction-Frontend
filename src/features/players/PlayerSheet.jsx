@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
-import { formatCr } from '../../lib/format'
+import { formatCr, moneyUnit, unitSuffix } from '../../lib/format'
 import { serverErrors } from '../../lib/server-errors'
 import Button from '../../components/ui/Button'
 import Chip from '../../components/ui/Chip'
@@ -146,7 +146,7 @@ function PlayerForm({ player, onClose, onReload }) {
         </div>
         <div className="ps-grid">
           {!local && <Field label="Country" value={f.country} maxLength={60} onChange={(e) => set({ country: e.target.value })} error={errors.country} />}
-          <Field label="Base price (Cr)" inputMode="decimal" value={f.basePrice} disabled={locked} placeholder={creating ? `Default ${formatCr(auction.rules?.basePrice)}` : ''}
+          <Field label={`Base price (${unitSuffix(moneyUnit())})`} inputMode="decimal" value={f.basePrice} disabled={locked} placeholder={creating ? `Default ${formatCr(auction.rules?.basePrice)}` : ''}
             onChange={(e) => set({ basePrice: e.target.value })} error={errors.basePrice} />
         </div>
         {auction.kind !== 'local' && (

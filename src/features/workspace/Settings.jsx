@@ -14,9 +14,9 @@ import { buildRules, friendlyRuleErrors, rulesToForm } from '../rules/rules-mode
 import { MINE_KEY } from '../lobby/useMyAuctions'
 import { auctionKey, hubKey, useAuction } from './workspace-context'
 
-const SETTINGS_FIELDS = ['name', 'imageUrl', 'scheduledAt', 'rules.purse', 'rules.basePrice', 'rules.squadMin', 'rules.squadMax', 'rules.overseasMax', 'rules.bidMode', 'rules.increments']
+const SETTINGS_FIELDS = ['name', 'imageUrl', 'scheduledAt', 'rules.purse', 'rules.basePrice', 'rules.squadMin', 'rules.squadMax', 'rules.overseasMax', 'rules.bidMode', 'rules.increments', 'rules.unit', 'rules.minBat', 'rules.minBowl', 'rules.minAr', 'rules.minWk']
 
-const ruleKey = (f) => JSON.stringify([f.purse, f.basePrice, f.squadMin, f.squadMax, f.overseasMax, f.bidMode, f.tiers.map((t) => [String(t.upTo).trim(), String(t.step).trim()])])
+const ruleKey = (f) => JSON.stringify([String(f.purse), String(f.basePrice), f.squadMin, f.squadMax, f.overseasMax, f.bidMode, f.unit, f.minBat, f.minBowl, f.minAr, f.minWk, f.tiers.map((t) => [String(t.upTo).trim(), String(t.step).trim()])])
 
 // The form edits a snapshot taken when it mounts. Version, locked state and status
 // come from that same snapshot as the field values, so a background refetch can never
@@ -70,7 +70,7 @@ function SettingsForm({ snap: initial, onReload }) {
         setErrors({ form: e.message })
         return
       }
-      setErrors(serverErrors(e, SETTINGS_FIELDS, friendlyRuleErrors(e.fieldsFlat(), f)))
+      setErrors(serverErrors(e, SETTINGS_FIELDS, friendlyRuleErrors(e.fieldsFlat(), f, snap.kind)))
     },
   })
 
@@ -92,7 +92,7 @@ function SettingsForm({ snap: initial, onReload }) {
     }
     // buildRules reports its problems into errs; any error stops the save below,
     // so the rules only ever reach the request when they are valid.
-    if (rulesDirty) body.rules = buildRules(f, errs)
+    if (rulesDirty) body.rules = buildRules(f, errs, snap.kind)
     setErrors(errs)
     if (Object.keys(errs).length) return
     save.mutate(body)
@@ -123,7 +123,7 @@ function SettingsForm({ snap: initial, onReload }) {
         <div className="ws-col ws-col-bidding">
         <section className="ws-block">
           <h2 className="card-h">Bidding</h2>
-          <BiddingFields f={f} set={locked ? noop : set} err={err} errors={errors} disabled={locked} />
+          <BiddingFields f={f} set={locked ? noop : set} err={err} errors={errors} disabled={locked} kind={snap.kind} />
         </section>
         </div>
 

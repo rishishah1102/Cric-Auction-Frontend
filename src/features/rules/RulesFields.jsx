@@ -1,11 +1,11 @@
-import { formatCr } from '../../lib/format'
+import { UNITS, formatCr, unitSuffix } from '../../lib/format'
 import Button from '../../components/ui/Button'
 import Field from '../../components/ui/Field'
 import Icon from '../../components/ui/Icon'
 import Segmented from '../../components/ui/Segmented'
 import Slider from '../../components/ui/Slider'
 import Stepper from '../../components/ui/Stepper'
-import { MODES, MODE_HINT, hasOverseas, round2 } from './rules-model'
+import { MODES, MODE_HINT, ROLE_MINS, formUnit, hasOverseas, roleMinTotal, round2 } from './rules-model'
 import './rules.css'
 
 // Props shared by both groups:
@@ -15,19 +15,52 @@ import './rules.css'
 //   disabled  locks every control (rules lock once the auction has gone live)
 
 export function BudgetFields({ f, set, err, disabled = false, kind = 'fantasy' }) {
+  const local = kind === 'local'
+  const unit = formUnit(f, kind)
+  const sfx = unitSuffix(unit)
   return (
     <fieldset className="rules-fs" disabled={disabled}>
-      <div className={`glass rule${err('rules.purse') ? ' bad' : ''}`}>
-        <div className="r-top"><span>Team purse</span><b className="num">{formatCr(f.purse)}</b></div>
-        <Slider label="Team purse" min={50} max={200} step={0.5} value={f.purse} onChange={(purse) => set({ purse }, 'rules.purse')} format={formatCr} />
-        <div className="r-ticks num"><span>₹50</span><span>₹125</span><span>₹200 Cr</span></div>
-        {err('rules.purse') && <p className="field-msg err" role="alert">{err('rules.purse')}</p>}
-      </div>
-      <div className={`glass rule${err('rules.basePrice') ? ' bad' : ''}`}>
-        <span className="r-l">Base price</span>
-        <Stepper label="Base price" value={f.basePrice} min={0.05} max={25} step={0.05} onChange={(basePrice) => set({ basePrice }, 'rules.basePrice', 'rules.purse')} />
-        {err('rules.basePrice') && <p className="field-msg err" role="alert">{err('rules.basePrice')}</p>}
-      </div>
+      {local && (
+        <div className="group">
+          <span className="field-label">Money in</span>
+          <Segmented label="Money unit" options={UNITS.map((u) => ({ value: u.value, label: `${u.name} (${u.label})` }))} value={unit}
+            onChange={(v) => set({ unit: v }, 'rules.unit', 'rules.purse', 'rules.basePrice')} />
+          <p className={err('rules.unit') ? 'field-msg err' : 'field-msg'}>{err('rules.unit') || 'Purse, base price, bids and increments all count in this unit.'}</p>
+        </div>
+      )}
+      {local ? (
+        <div className="rule-row">
+          <div className={`glass rule${err('rules.purse') ? ' bad' : ''}`}>
+            <Field label={`Team purse (${sfx})`} inputMode="decimal" value={String(f.purse)} onChange={(e) => set({ purse: e.target.value }, 'rules.purse')}
+              error={err('rules.purse')} hint={formatCr(String(f.purse).replace(',', '.'), unit)} />
+          </div>
+          <div className={`glass rule${err('rules.basePrice') ? ' bad' : ''}`}>
+            <Field label={`Base price (${sfx})`} inputMode="decimal" value={String(f.basePrice)} onChange={(e) => set({ basePrice: e.target.value }, 'rules.basePrice', 'rules.purse')}
+              error={err('rules.basePrice')} hint={formatCr(String(f.basePrice).replace(',', '.'), unit)} />
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className={`glass rule${err('rules.purse') ? ' bad' : ''}`}>
+            <div className="r-top"><span>Team purse</span><b className="num">{formatCr(f.purse, 'cr')}</b></div>
+            <Slider label="Team purse" min={50} max={200} step={0.5} value={Number(f.purse)} onChange={(purse) => set({ purse }, 'rules.purse')} format={(v) => formatCr(v, 'cr')} />
+            <div className="r-ticks num"><span>₹50</span><span>₹125</span><span>₹200 Cr</span></div>
+            {err('rules.purse') && <p className="field-msg err" role="alert">{err('rules.purse')}</p>}
+          </div>
+          <div className="rule-row">
+            <div className={`glass rule${err('rules.basePrice') ? ' bad' : ''}`}>
+              <span className="r-l">Base price</span>
+              <Stepper label="Base price" value={Number(f.basePrice)} min={0.05} max={25} step={0.05} onChange={(basePrice) => set({ basePrice }, 'rules.basePrice', 'rules.purse')} />
+              {err('rules.basePrice') && <p className="field-msg err" role="alert">{err('rules.basePrice')}</p>}
+            </div>
+            <div className={`glass rule${err('rules.overseasMax') ? ' bad' : ''}`}>
+              <span className="r-l">Overseas max</span>
+              <Stepper label="Overseas cap" value={f.overseasMax} min={0} max={f.squadMax} format={String} onChange={(overseasMax) => set({ overseasMax }, 'rules.overseasMax')} />
+              {err('rules.overseasMax') && <p className="field-msg err" role="alert">{err('rules.overseasMax')}</p>}
+            </div>
+          </div>
+        </>
+      )}
       <div className="rule-row">
         <div className={`glass rule${err('rules.squadMin') ? ' bad' : ''}`}>
           <span className="r-l">Squad min</span>
@@ -43,10 +76,20 @@ export function BudgetFields({ f, set, err, disabled = false, kind = 'fantasy' }
         </div>
       </div>
       {hasOverseas(kind) && (
-        <div className={`glass rule${err('rules.overseasMax') ? ' bad' : ''}`}>
-          <span className="r-l">Overseas players per squad (max)</span>
-          <Stepper label="Overseas cap" value={f.overseasMax} min={0} max={f.squadMax} format={String} onChange={(overseasMax) => set({ overseasMax }, 'rules.overseasMax')} />
-          {err('rules.overseasMax') && <p className="field-msg err" role="alert">{err('rules.overseasMax')}</p>}
+        <div className={`glass rule${err('rules.minBat') ? ' bad' : ''}`}>
+          <span className="r-l">Minimum players per role <small className="dim">({roleMinTotal(f)} of {f.squadMax} slots)</small></span>
+          <div className="role-mins">
+            {ROLE_MINS.map((r) => (
+              <div key={r.key} className="role-min">
+                <span>{r.label}</span>
+                <Stepper label={`Minimum ${r.label.toLowerCase()}`} value={f[r.key] || 0} min={0} max={f.squadMax} format={String}
+                  onChange={(v) => set({ [r.key]: v }, 'rules.minBat', 'rules.minBowl', 'rules.minAr', 'rules.minWk')} />
+              </div>
+            ))}
+          </div>
+          <p className={err('rules.minBat') ? 'field-msg err' : 'field-msg'} role={err('rules.minBat') ? 'alert' : undefined}>
+            {err('rules.minBat') || 'A team cannot buy a player if it would leave too few slots to reach these.'}
+          </p>
         </div>
       )}
     </fieldset>
@@ -54,7 +97,8 @@ export function BudgetFields({ f, set, err, disabled = false, kind = 'fantasy' }
 }
 
 // errors: the raw error map, used to find which band fields to clear/highlight.
-export function BiddingFields({ f, set, err, errors, disabled = false }) {
+export function BiddingFields({ f, set, err, errors, disabled = false, kind = 'fantasy' }) {
+  const sfx = unitSuffix(formUnit(f, kind))
   const incKeys = Object.keys(errors).filter((k) => k.startsWith('rules.increments'))
   const incErrs = incKeys.filter((k) => errors[k])
   const setTier = (i, patch) => set({ tiers: f.tiers.map((t, j) => (j === i ? { ...t, ...patch } : t)) }, 'tiers', ...incKeys)
@@ -83,8 +127,8 @@ export function BiddingFields({ f, set, err, errors, disabled = false }) {
               <li key={i} className="tier">
                 {last
                   ? <Field label={`Band ${i + 1} up to`} value="No limit" disabled readOnly />
-                  : <Field label={`Band ${i + 1} up to (Cr)`} inputMode="decimal" value={t.upTo} onChange={(e) => setTier(i, { upTo: e.target.value })} error={err(`rules.increments[${i}].upTo`)} />}
-                <Field label="Step (Cr)" inputMode="decimal" value={t.step} onChange={(e) => setTier(i, { step: e.target.value })} error={err(`rules.increments[${i}].step`)} />
+                  : <Field label={`Band ${i + 1} up to (${sfx})`} inputMode="decimal" value={t.upTo} onChange={(e) => setTier(i, { upTo: e.target.value })} error={err(`rules.increments[${i}].upTo`)} />}
+                <Field label={`Step (${sfx})`} inputMode="decimal" value={t.step} onChange={(e) => setTier(i, { step: e.target.value })} error={err(`rules.increments[${i}].step`)} />
                 {f.tiers.length > 1 && !last
                   ? <button type="button" className="step-btn tier-rm" aria-label={`Remove band ${i + 1}`} onClick={() => removeTier(i)}>&#215;</button>
                   : <span className="tier-rm" aria-hidden="true" />}

@@ -10,6 +10,7 @@ import ErrorState from '../../components/ui/ErrorState'
 import Pill from '../../components/ui/Pill'
 import Skeleton from '../../components/ui/Skeleton'
 import Countdown from '../workspace/Countdown'
+import Crest from '../teams/Crest'
 import { useAuction } from '../workspace/workspace-context'
 import { useTeams } from '../teams/useTeams'
 import Ground from './Ground'
@@ -119,7 +120,6 @@ export default function XiPicker() {
   const check = useMemo(() => checkXI(picks, pool), [picks, pool])
   const errors = { ...check.errors, ...serverFields }
   const xi = picks.map((x) => pool.get(x))
-  const bench = squad.list.filter((p) => !picks.includes(p.id))
   const dirty = editable && draft !== null && !sameSet(draft, serverIds)
 
   const setPicks = (ids) => {
@@ -194,27 +194,36 @@ export default function XiPicker() {
 
   return (
     <section className="xi" aria-label="Weekly XI">
-      <header className="xi-head">
-        <h2 className="card-h">Playing XI</h2>
-        <label className="xi-sel">
-          <span className="sr-only">Round</span>
-          <select value={round.id} onChange={(e) => setParam('round', e.target.value)}>
-            {list.map((r) => <option key={r.id} value={r.id}>Round {r.number} · {r.name}</option>)}
-          </select>
-        </label>
-        {isAdmin && teamList.length > 0 && (
-          <label className="xi-sel">
-            <span className="sr-only">Team</span>
-            <select value={team?.id || ''} onChange={(e) => setParam('team', e.target.value)}>
-              {teamList.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-            </select>
-          </label>
-        )}
-        <div className="xi-lock">
-          <Pill tone={sTone}>{sLabel}</Pill>
-          <span className="mini">{lockLabel(round.locksAt)}</span>
-          {status === 'open' && <Countdown at={round.locksAt} />}
+      <header className="xi-top glass">
+        <div className="xi-title">
+          <h2 className="h-display">Playing XI</h2>
+          <div className="xi-lock">
+            <Pill tone={sTone}>{sLabel}</Pill>
+            <span className="mini">{lockLabel(round.locksAt)}</span>
+          </div>
         </div>
+        {status === 'open' && <div className="xi-cd"><Countdown at={round.locksAt} /></div>}
+        <nav className="xi-rounds" aria-label="Rounds">
+          {[...list].sort((a, b) => a.number - b.number).map((r) => {
+            const st = liveStatus(r)
+            return (
+              <button key={r.id} type="button" className={`xi-round${r.id === round.id ? ' on' : ''} ${st}`} aria-current={r.id === round.id ? 'true' : undefined}
+                onClick={() => setParam('round', r.id)} title={r.name}>
+                <b>R{r.number}</b><span className="ellipsis">{r.name}</span><i aria-hidden="true" />
+              </button>
+            )
+          })}
+        </nav>
+        {isAdmin && teamList.length > 0 && (
+          <nav className="xi-teams" aria-label="Team">
+            {teamList.map((t) => (
+              <button key={t.id} type="button" className={`xi-team${t.id === team?.id ? ' on' : ''}`} style={teamVars(t.color)}
+                aria-pressed={t.id === team?.id} onClick={() => setParam('team', t.id)}>
+                <Crest team={t} size={26} /><span className="ellipsis">{t.name}</span>
+              </button>
+            ))}
+          </nav>
+        )}
       </header>
 
       {lineups.isError ? (
@@ -239,22 +248,27 @@ export default function XiPicker() {
                   {nextRound && <Button size="sm" onClick={useNext}>Use these for round {nextRound.number}</Button>}
                 </div>
               )}
+              <div className="xi-team-line">
+                <Crest team={team} size={40} />
+                <div><strong className="ellipsis">{team.name}</strong><span className="mini">Round {round.number} · {round.name}</span></div>
+              </div>
               <XiMeters meters={check.meters} errors={errors} serverFields={serverFields} />
               {Object.keys(serverFields).length > 0 && (
                 <ul className="xi-errs" role="alert">{Object.entries(serverFields).map(([k, m]) => <li key={k} className="field-msg err">{m}</li>)}</ul>
               )}
-              <Ground xi={xi} bench={bench} color={team.color} editable={editable} onToggle={toggle} />
+              <Ground xi={xi} squad={squad.list} color={team.color} editable={editable} onToggle={toggle} />
               {editable && (
-                <div className="xi-foot">
-                  {dirty && <span className="mini">Unsaved changes</span>}
-                  <Button block disabled={!canSave} loading={save.isPending} onClick={() => save.mutate({ ids: picks, roundId: round.id, teamId: team.id })}>
-                    Save XI · {picks.length}/{XI_RULES.size}
-                  </Button>
+                <div className="xi-foot glass">
+                  <span className="xi-foot-l">
+                    <b className="num">{picks.length}/{XI_RULES.size}</b>
+                    <span className="mini">{dirty ? 'Unsaved changes' : check.ok ? 'Ready to save' : Object.values(check.errors)[0]}</span>
+                  </span>
+                  <Button disabled={!canSave} loading={save.isPending} onClick={() => save.mutate({ ids: picks, roundId: round.id, teamId: team.id })}>Save XI</Button>
                 </div>
               )}
             </div>
           )}
-          <h3 className="card-h xi-all-h">{canPick ? 'All teams' : `Round ${round.number} lineups`}</h3>
+          <h3 className="card-h xi-all-h">{canPick ? `All teams · round ${round.number}` : `Round ${round.number} lineups`}</h3>
           <LineupsList auctionId={id} entries={lineups.data} teams={teamList} myTeamId={myTeam} />
         </>
       )}

@@ -8,6 +8,7 @@ import { useMyAuctions } from '../lobby/useMyAuctions'
 import LiveProvider from '../live/LiveProvider'
 import { WorkspaceContext, auctionKey } from './workspace-context'
 import './workspace.css'
+import { setMoneyUnit } from '../../lib/format'
 
 function Loading() {
   return (
@@ -31,6 +32,8 @@ export default function WorkspaceLayout() {
     refetchOnWindowFocus: (query) => ['draft', 'ready'].includes(query.state.data?.status) && 'always',
     retry: (n, e) => n < 2 && (e?.code === 'NETWORK' || e?.code === 'TIMEOUT' || e?.status >= 500),
   })
+  // Before children render, so every amount on the page reads in this auction's unit.
+  setMoneyUnit(q.data?.rules?.unit)
   const mine = useMyAuctions()
   const row = mine.data?.find((a) => a.id === auctionId)
 

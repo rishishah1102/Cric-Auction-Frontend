@@ -1,8 +1,10 @@
+import Overseas from '../../components/ui/Overseas'
 import Pill from '../../components/ui/Pill'
 import Crest from '../teams/Crest'
 import '../teams/teams.css'
 import { useSquad, usePlayerNames } from './useSquad'
 import { ROLE_ORDER } from './xi-rules'
+import { teamVars } from '../../lib/color'
 
 function Card({ auctionId, entry, team, mine }) {
   const squad = useSquad(auctionId, entry.hidden ? null : entry.teamId)
@@ -14,10 +16,10 @@ function Card({ auctionId, entry, team, mine }) {
   const label = entry.hidden ? 'Hidden' : unset ? 'Not set' : entry.valid ? 'Valid' : 'Invalid'
   return (
     <li>
-      <section className="xi-lc glass" aria-label={entry.teamName}>
+      <section className={`xi-lc glass${mine ? ' mine' : ''}`} aria-label={entry.teamName} style={teamVars(team?.color)}>
         <header>
           {team ? <Crest team={team} size={36} /> : <span className="xi-nocrest" />}
-          <strong className="ellipsis" title={entry.teamName}>{entry.teamName}{mine ? ' (you)' : ''}</strong>
+          <span className="xi-lc-n"><strong className="ellipsis" title={entry.teamName}>{entry.teamName}</strong>{mine && <small>Your team</small>}</span>
           <Pill tone={tone}>{label}</Pill>
         </header>
         {entry.hidden ? (
@@ -26,9 +28,16 @@ function Card({ auctionId, entry, team, mine }) {
           <>
             {entry.carriedFrom > 0 && <p className="mini">Carried from round {entry.carriedFrom}</p>}
             {!entry.valid && !unset && <p className="field-msg err">{Object.values(entry.errors || {})[0] || 'This XI breaks the lineup rules.'}</p>}
-            {groups.length ? groups.map(([short, list]) => (
-              <p key={short} className="xi-lg"><span className="label">{short}</span>{list.map((p) => `${p.name}${p.overseas ? ' ✈' : ''}`).join(', ')}</p>
-            )) : <p className="mini">No XI picked yet.</p>}
+            {groups.length ? (
+              <div className="xi-lg-list">
+                {groups.map(([short, list]) => (
+                  <div key={short} className="xi-lg">
+                    <span className="xi-lg-r">{short}</span>
+                    <ul>{list.map((p) => <li key={p.id}>{p.name}{p.overseas && <Overseas size={10} />}</li>)}</ul>
+                  </div>
+                ))}
+              </div>
+            ) : <p className="mini">No XI picked yet.</p>}
           </>
         )}
       </section>

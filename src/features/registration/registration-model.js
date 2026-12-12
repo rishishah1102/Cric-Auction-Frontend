@@ -9,7 +9,7 @@ export const QTYPES = [
   { value: 'date', label: 'Date' },
   { value: 'phone', label: 'Phone' },
   // Built in (always third, required); never offered as a new question.
-  { value: 'role', label: 'Playing role', once: true, hidden: true },
+  { value: 'role', label: 'Player role', once: true, hidden: true },
   { value: 'photo', label: 'Photo', once: true },
 ]
 export const BUILTIN = new Set(['name', 'email', 'role', 'photo'])
@@ -17,14 +17,14 @@ export const BUILTIN = new Set(['name', 'email', 'role', 'photo'])
 export const LOCKED = new Set(['name', 'email', 'role'])
 export const typeLabel = (t) => ({ name: 'Name', email: 'Email' }[t] || QTYPES.find((q) => q.value === t)?.label || t)
 export const hasOptions = (t) => t === 'choice' || t === 'multi'
-export const ROLE_OPTIONS = ['Wicket-keeper', 'Batter', 'All-rounder', 'Bowler']
+export const ROLE_OPTIONS = ['Batter', 'Bowler', 'All Rounder', 'Wicket-Keeper']
 
 export const LIMITS = { questions: 30, label: 120, help: 200, options: [2, 20], option: 60 }
 
 let seq = 0
 export function newQuestion(type) {
   seq += 1
-  const label = { role: 'Playing role', photo: 'Photo' }[type] || ''
+  const label = { role: 'Player role', photo: 'Photo' }[type] || ''
   return {
     id: '', key: `new-${Date.now()}-${seq}`, type, label, help: '', required: false,
     options: type === 'role' ? ROLE_OPTIONS : hasOptions(type) ? ['', ''] : undefined,

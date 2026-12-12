@@ -1,6 +1,20 @@
-export function formatCr(n) {
+// Money units an auction can count in. IPL auctions are always in crore.
+export const UNITS = [
+  { value: 'cr', label: 'Cr', name: 'Crore' },
+  { value: 'l', label: 'L', name: 'Lakh' },
+  { value: 'k', label: 'K', name: 'Thousand' },
+]
+export const unitSuffix = (u) => UNITS.find((x) => x.value === u)?.label || 'Cr'
+
+// The open auction's unit. The workspace sets it as the auction loads, so every
+// amount on its pages reads in that unit without threading it through props.
+let currentUnit = 'cr'
+export function setMoneyUnit(u) { currentUnit = u || 'cr' }
+export const moneyUnit = () => currentUnit
+
+export function formatCr(n, unit = currentUnit) {
   if (n === null || n === undefined || n === '' || !Number.isFinite(Number(n))) return '—'
-  return '₹' + (Math.round(Number(n) * 100) / 100).toFixed(2) + ' Cr'
+  return '₹' + (Math.round(Number(n) * 100) / 100).toFixed(2) + ' ' + unitSuffix(unit)
 }
 
 const dateFmt = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
