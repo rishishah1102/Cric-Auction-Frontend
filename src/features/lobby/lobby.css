@@ -3,7 +3,8 @@
 .lobby-page.narrow{max-width:560px}
 .lobby-page .page-title{font-size:clamp(40px,9vw,56px)}
 .hm-head{display:flex;justify-content:space-between;align-items:center;gap:var(--s3)}
-.hm-me{text-decoration:none;display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:50%}
+.hm-me{text-decoration:none;display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:50%;transition:transform .2s}
+.hm-me:hover{transform:scale(1.05)}
 .hm-hello{min-width:0;padding-left:var(--s7)}
 .hm-name{font-size:clamp(34px,8vw,52px)}
 .hm-actions{display:flex;flex-wrap:wrap;gap:var(--s2)}
@@ -17,16 +18,16 @@
 .sec-h{display:flex;justify-content:space-between;align-items:center;margin:var(--s3) 0 0;font:800 14px/1 var(--f-disp);letter-spacing:.1em;text-transform:var(--disp-tt)}
 .fixtures{display:grid;gap:var(--s2);grid-template-columns:minmax(0,1fr)}
 @media (min-width:700px){.fixtures{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:1100px){.fixtures{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.fixture{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:var(--s3);align-items:center;padding:var(--s2) var(--s3);min-height:64px;text-decoration:none}
+.fixture{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:var(--s3);align-items:center;padding:var(--s3) var(--s4);min-height:84px;text-decoration:none}
 a.fixture:hover{border-color:var(--volt)}
-.fx-date{display:grid;justify-items:center;border-radius:9px;background:rgba(var(--deep-rgb),.7);border:1px solid var(--line2);padding:5px 0}
-.fx-date small{font:700 9px/1 var(--f-ui);color:var(--ball);letter-spacing:.1em}
-.fx-date b{font:700 18px/1.1 var(--f-num)}
-.fx-main{min-width:0;display:grid;gap:2px}
-.fx-main strong{font-size:15px;font-weight:600}
+.fx-date{display:grid;justify-items:center;border-radius:9px;background:rgba(var(--deep-rgb),.7);border:1px solid var(--line2);padding:7px 0}
+.fx-date small{font:700 10px/1 var(--f-ui);color:var(--ball);letter-spacing:.1em}
+.fx-date b{font:700 22px/1.1 var(--f-num)}
+.fx-main{min-width:0;display:grid;gap:4px}
+.fx-main strong{font-size:17px;font-weight:600}
+.fx-main .mini{font-size:13px}
 .fx-main .mini{display:block}
-.prog{height:3px;border-radius:2px;background:var(--line2);margin-top:5px;overflow:hidden}
+.prog{height:4px;border-radius:2px;background:var(--line2);margin-top:5px;overflow:hidden}
 .prog i{display:block;height:100%;width:100%;background:var(--led);transform-origin:left}
 .empty-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s2)}
 
