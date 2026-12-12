@@ -5,7 +5,7 @@
 .hm-head{display:flex;justify-content:space-between;align-items:center;gap:var(--s3)}
 .hm-me{text-decoration:none;display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:50%;transition:transform .2s}
 .hm-me:hover{transform:scale(1.05)}
-.hm-hello{min-width:0;padding-left:var(--s7)}
+.hm-hello{min-width:0}
 .hm-name{font-size:clamp(34px,8vw,52px)}
 .hm-actions{display:flex;flex-wrap:wrap;gap:var(--s2)}
 .hm-actions .btn{flex:1 1 150px}
@@ -54,7 +54,6 @@ a.fixture:hover{border-color:var(--volt)}
 
 @media (min-width:1024px){
   .lobby-page{padding:var(--s7)}
-  .hm-hello{padding-left:0}
 }
 @media (max-width:359px){.review>div{grid-template-columns:1fr;gap:2px}}
 
