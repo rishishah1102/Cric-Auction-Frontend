@@ -8,7 +8,8 @@ export const QTYPES = [
   { value: 'multi', label: 'Multiple choice' },
   { value: 'date', label: 'Date' },
   { value: 'phone', label: 'Phone' },
-  { value: 'role', label: 'Playing role', once: true },
+  // Kept for labels on existing forms; not offered as a new question.
+  { value: 'role', label: 'Playing role', once: true, hidden: true },
   { value: 'photo', label: 'Photo', once: true },
 ]
 export const BUILTIN = new Set(['name', 'email', 'role', 'photo'])

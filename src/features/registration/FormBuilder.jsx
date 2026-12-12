@@ -19,7 +19,7 @@ const strip = (qs) => qs.map((q) => ({
 function QuestionCard({ q, i, count, err, update, move, askRemove }) {
   const locked = LOCKED.has(q.type)
   return (
-    <li className="rq-card">
+    <li className={`rq-card${q.label.trim() ? '' : ' empty'}`}>
       <div className="rq-head">
         <span className="rq-type">{typeLabel(q.type)}{locked && ' · always asked'}</span>
         {!locked && (
@@ -120,7 +120,9 @@ export default function FormBuilder({ auctionId, form }) {
   }
 
   const has = (t) => qs.some((q) => q.type === t)
-  const addable = QTYPES.filter((t) => !(t.once && has(t.value)))
+  const addable = QTYPES.filter((t) => !t.hidden && !(t.once && has(t.value)))
+  // A field cannot be saved without its question text.
+  const blank = qs.filter((q) => !q.label.trim()).length
   return (
     <section className="ws-block rq-builder">
       <div className="rq-bar">
@@ -150,8 +152,10 @@ export default function FormBuilder({ auctionId, form }) {
         </div>
       )}
       <div className="ws-save">
-        <Button disabled={!dirty} loading={save.isPending} onClick={submit}>Save form</Button>
-        {!dirty && <span className="mini">No changes yet.</span>}
+        <Button disabled={!dirty || blank > 0} loading={save.isPending} onClick={submit}>Save form</Button>
+        {blank > 0
+          ? <span className="mini rq-blank" role="status">Write the question for {blank === 1 ? 'the highlighted field' : `all ${blank} highlighted fields`} to save.</span>
+          : !dirty && <span className="mini">No changes yet.</span>}
       </div>
       <Sheet open={removing >= 0} onClose={() => setRemoving(-1)} title="Remove this question?">
         <div className="ws-form">
