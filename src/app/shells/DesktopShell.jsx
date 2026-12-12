@@ -10,14 +10,16 @@ function RailLink({ to, icon, label, end, className = '' }) {
 // >= 1024 px chrome only; the routed page lives in AppShell's stable <main>.
 export default function DesktopRail() {
   const { id, base, sections, roomLive, live } = useWorkspaceNav()
+  // The live room sits right after the core sections (Hub, Players, Teams, and Members for admins).
+  const cut = sections.findIndex((s) => !['hub', 'players', 'teams', 'members'].includes(s.key))
   return (
       <nav className="rail" aria-label="Main">
         <Link to="/home" className="rail-logo" aria-label="Cric Auction home"><Ball size={36} /></Link>
         {id ? (
           <>
-            {sections.slice(0, 4).map((s) => <RailLink key={s.key} {...s} />)}
+            {sections.slice(0, cut < 0 ? sections.length : cut).map((s) => <RailLink key={s.key} {...s} />)}
             <RailLink to={`${base}/live`} icon="live" label={roomLive ? 'Live now' : 'Live room'} className={roomLive ? 'rail-live' : ''} />
-            {sections.slice(4).map((s) => <RailLink key={s.key} {...s} />)}
+            {sections.slice(cut < 0 ? sections.length : cut).map((s) => <RailLink key={s.key} {...s} />)}
             <RailLink to="/home" icon="back" label="All auctions" className="rail-end" />
           </>
         ) : (

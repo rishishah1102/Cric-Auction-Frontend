@@ -29,6 +29,7 @@ const Fixtures = lazy(() => import('../features/season/Fixtures'))
 const XiPicker = lazy(() => import('../features/season/XiPicker'))
 const PointsTable = lazy(() => import('../features/season/PointsTable'))
 const Hub = lazy(() => import('../features/workspace/Hub'))
+const AdminOnly = lazy(() => import('../features/workspace/AdminOnly'))
 const Members = lazy(() => import('../features/workspace/Members'))
 const Settings = lazy(() => import('../features/workspace/Settings'))
 const Registration = lazy(() => import('../features/registration/Registration'))
@@ -100,14 +101,19 @@ const routes = [
                           { path: 'players', element: <PlayerList /> },
                           { path: 'teams', element: <TeamList /> },
                           { path: 'teams/:teamId', element: <TeamDetail /> },
-                          { path: 'members', element: <Members /> },
                           { path: 'setup', element: <Settings /> },
                           { path: 'settings', element: <Navigate to="../setup" relative="path" replace /> },
-                          { path: 'registration', element: <Registration /> },
+                          {
+                            element: <AdminOnly />,
+                            children: [
+                              { path: 'members', element: <Members /> },
+                              { path: 'registration', element: <Registration /> },
+                            ],
+                          },
                           {
                             element: <FantasyOnly />,
                             children: [
-                              { path: 'season', element: <Fixtures /> },
+                              { element: <AdminOnly />, children: [{ path: 'season', element: <Fixtures /> }] },
                               { path: 'xi', element: <XiPicker /> },
                               { path: 'points', element: <PointsTable /> },
                             ],

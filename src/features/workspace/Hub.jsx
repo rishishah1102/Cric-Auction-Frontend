@@ -13,7 +13,7 @@ import { useState } from 'react'
 
 // Readiness `action` values from the server, mapped to routes under the auction.
 const ACTION_ROUTE = { players: 'players', teams: 'teams', members: 'members', rules: 'setup', schedule: 'setup' }
-const ADMIN_ONLY = new Set(['rules', 'schedule'])
+const ADMIN_ONLY = new Set(['rules', 'schedule', 'members'])
 
 const ACTIVITY = {
   'auction.created': () => 'created the auction',

@@ -24,11 +24,11 @@ export default function useWorkspaceNav() {
     { key: 'hub', to: base, end: true, icon: 'home', label: 'Hub' },
     { key: 'players', to: `${base}/players`, icon: 'list', label: 'Players' },
     { key: 'teams', to: `${base}/teams`, icon: 'shield', label: 'Teams' },
-    { key: 'members', to: `${base}/members`, icon: 'users', label: 'Members' },
+    ...(isAdmin ? [{ key: 'members', to: `${base}/members`, icon: 'users', label: 'Members' }] : []),
     ...(auction?.kind === 'fantasy' ? [
       { key: 'xi', to: `${base}/xi`, icon: 'user', label: 'XI' },
       { key: 'points', to: `${base}/points`, icon: 'chart', label: 'Points' },
-      { key: 'season', to: `${base}/season`, icon: 'list', label: 'Fixtures' },
+      ...(isAdmin ? [{ key: 'season', to: `${base}/season`, icon: 'list', label: 'Fixtures' }] : []),
     ] : []),
     ...(auction?.kind === 'local' && isAdmin ? [{ key: 'registration', to: `${base}/registration`, icon: 'link', label: 'Registration' }] : []),
     { key: 'setup', to: `${base}/setup`, icon: 'cog', label: 'Setup' },

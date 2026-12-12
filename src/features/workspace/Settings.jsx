@@ -1,11 +1,9 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
 import { toLocalInput } from '../../lib/format'
 import { serverErrors } from '../../lib/server-errors'
 import Button from '../../components/ui/Button'
-import ErrorState from '../../components/ui/ErrorState'
 import Field from '../../components/ui/Field'
 import ImageField from '../../components/ui/ImageField'
 import { useToast } from '../../components/ui/toast-context'
@@ -13,6 +11,7 @@ import { BiddingFields, BudgetFields } from '../rules/RulesFields'
 import { buildRules, friendlyRuleErrors, rulesToForm } from '../rules/rules-model'
 import { MINE_KEY } from '../lobby/useMyAuctions'
 import { auctionKey, hubKey, useAuction } from './workspace-context'
+import RulesView from './RulesView'
 
 const SETTINGS_FIELDS = ['name', 'imageUrl', 'scheduledAt', 'rules.purse', 'rules.basePrice', 'rules.squadMin', 'rules.squadMax', 'rules.overseasMax', 'rules.bidMode', 'rules.increments', 'rules.unit', 'rules.minBat', 'rules.minBowl', 'rules.minAr', 'rules.minWk']
 
@@ -136,7 +135,7 @@ function SettingsForm({ snap: initial, onReload }) {
 }
 
 export default function Settings() {
-  const { auction, isAdmin, base } = useAuction()
+  const { auction, isAdmin } = useAuction()
   const qc = useQueryClient()
   // The server copy the form is seeded from; replaced only by reload().
   const [seed, setSeed] = useState(auction)
@@ -144,10 +143,8 @@ export default function Settings() {
 
   if (!isAdmin) {
     return (
-      <section className="ws-page">
-        <ErrorState error={{ code: 'FORBIDDEN', message: 'Only auction admins can change the auction setup.' }}>
-          <Link to={base} className="btn ghost">Back to hub</Link>
-        </ErrorState>
+      <section className="ws-page ws-settings-page">
+        <RulesView auction={auction} />
       </section>
     )
   }

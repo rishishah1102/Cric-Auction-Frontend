@@ -172,6 +172,7 @@ textarea.field-input{padding:12px 14px;resize:vertical;line-height:1.4}
 
 /* team crest (used on Teams, Hub, XI, live) */
 .crest{flex:none;display:grid;grid-template:100% / 100%;place-items:center;overflow:hidden;border-radius:50%;background:color-mix(in srgb,var(--c) 22%,transparent);border:2px solid var(--ct,var(--c));
+  color:var(--ct,var(--c));font-family:var(--f-disp);font-weight:800;letter-spacing:.04em}
 .crest img{display:block;width:100%;height:100%;object-fit:cover}
 .crest.has-logo{background:radial-gradient(circle at 50% 40%,#fff,#e9eef3);padding:.36em;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
 .crest.has-logo img{object-fit:contain}

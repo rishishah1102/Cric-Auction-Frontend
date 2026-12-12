@@ -12,7 +12,6 @@ a.tcard:hover,a.tcard:focus-visible{border-color:var(--c,var(--volt))}
 .tc-top small{color:var(--dim);font-size:12px}
 .tc-sq{font-size:18px;font-weight:700;flex:none;align-self:flex-start}
 .tc-sq small{color:var(--faint);font-size:12px}
-  color:var(--ct,var(--c));font-family:var(--f-disp);font-weight:800;letter-spacing:.04em}
 /* uploaded logos: shown whole on a light disc so dark or transparent artwork stays readable */
 .purse{display:grid;gap:6px}
 .purse .pl{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--dim)}
