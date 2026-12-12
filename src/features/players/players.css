@@ -6,6 +6,9 @@
 .pl-search:focus-within{border-color:var(--volt)}
 .pl-chips{display:flex;flex-wrap:wrap;gap:var(--s2)}
 .pl-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2);grid-template-columns:minmax(0,1fr)}
+/* Card lists site-wide: 1 column on phones, 2 from 700px, 3 from 1280px (12 per page fills every row). */
+@media (min-width:700px){.pl-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1280px){.pl-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .pl-item{content-visibility:auto;contain-intrinsic-size:auto 76px}
 .pl-row{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:74px;padding:8px var(--s3);text-align:left;color:inherit;
   background:var(--glass2);border:1px solid var(--line2);border-radius:14px;transition:border-color .2s}
@@ -59,13 +62,11 @@
   .ps-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media (min-width:768px){
-  .pl-list{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (min-width:1024px){
   .pl-page{padding-bottom:0}
 }
 @media (min-width:1600px){
-  .pl-list{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
 .seg-l{text-align:center}

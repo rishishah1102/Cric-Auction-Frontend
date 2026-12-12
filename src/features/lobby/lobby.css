@@ -1,5 +1,5 @@
 /* Lobby: home (05), join, create wizard (06). */
-.lobby-page{max-width:1080px;margin:0 auto;padding:var(--s6) var(--s4) var(--s7);display:grid;gap:var(--s3);align-content:start;min-width:0}
+.lobby-page{max-width:1180px;margin:0 auto;padding:var(--s6) var(--s4) var(--s7);display:grid;gap:var(--s3);align-content:start;min-width:0}
 .lobby-page.narrow{max-width:560px}
 .lobby-page .page-title{font-size:clamp(40px,9vw,56px)}
 .hm-head{display:flex;justify-content:space-between;align-items:center;gap:var(--s3)}
@@ -18,6 +18,7 @@
 .sec-h{display:flex;justify-content:space-between;align-items:center;margin:var(--s3) 0 0;font:800 14px/1 var(--f-disp);letter-spacing:.1em;text-transform:var(--disp-tt)}
 .fixtures{display:grid;gap:var(--s2);grid-template-columns:minmax(0,1fr)}
 @media (min-width:700px){.fixtures{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1280px){.fixtures{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .fixture{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:var(--s3);align-items:center;padding:var(--s3) var(--s4);min-height:84px;text-decoration:none}
 a.fixture:hover{border-color:var(--volt)}
 .fx-date{display:grid;justify-items:center;border-radius:9px;background:rgba(var(--deep-rgb),.7);border:1px solid var(--line2);padding:7px 0}

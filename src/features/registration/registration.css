@@ -31,5 +31,5 @@
 .rq-done{display:grid;justify-items:center;gap:var(--s3);text-align:center;padding:var(--s6) var(--s4);border:1px solid var(--line2);border-radius:20px;background:rgba(8,20,26,.72)}
 .rq-tag{font-size:11px}
 .rq-link .ps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:var(--s3)}
-.rq-card.empty{border-color:rgba(255,159,61,.55)}
+.rq-card.rq-unasked{border-color:rgba(255,159,61,.55)}
 .rq-blank{color:var(--dh)}

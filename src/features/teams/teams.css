@@ -57,7 +57,7 @@ a.tcard:hover,a.tcard:focus-visible{border-color:var(--c,var(--volt))}
 .td-p .money{font-size:13px;flex:none}
 .os{color:var(--dh);font-weight:700;font-size:10px}
 
-@media (min-width:600px){
+@media (min-width:700px){
   .tl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (min-width:1024px){

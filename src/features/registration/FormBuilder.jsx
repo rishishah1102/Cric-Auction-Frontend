@@ -19,7 +19,7 @@ const strip = (qs) => qs.map((q) => ({
 function QuestionCard({ q, i, count, err, update, move, askRemove }) {
   const locked = LOCKED.has(q.type)
   return (
-    <li className={`rq-card${q.label.trim() ? '' : ' empty'}`}>
+    <li className={`rq-card${q.label.trim() ? '' : ' rq-unasked'}`}>
       <div className="rq-head">
         <span className="rq-type">{typeLabel(q.type)}{locked && ' · always asked'}</span>
         {!locked && (

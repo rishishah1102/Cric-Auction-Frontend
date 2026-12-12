@@ -186,7 +186,7 @@ function Row({ m, canEdit, onEdit }) {
   const pending = !m.userId
   return (
     <li className="glass member">
-      <Avatar name={m.name || m.email} src={m.photoUrl} size={48} />
+      <Avatar name={m.name || m.email} src={m.photoUrl} size={52} />
       <div className="m-main">
         <strong className="ellipsis" title={m.name || m.email}>{m.name || m.email}</strong>
         {m.name && <span className="mini ellipsis" title={m.email}>{m.email}</span>}
@@ -197,8 +197,10 @@ function Row({ m, canEdit, onEdit }) {
           </span>
         )}
       </div>
-      <Pill tone={ROLE_TONE[m.role] || 'muted'}>{roleLabel(m.role)}</Pill>
-      {canEdit && <button type="button" className="step-btn m-edit" aria-label={`Edit ${m.name || m.email}`} onClick={() => onEdit(m)}><Icon name="cog" size={18} /></button>}
+      <div className="m-side">
+        <Pill tone={ROLE_TONE[m.role] || 'muted'}>{roleLabel(m.role)}</Pill>
+        {canEdit && <button type="button" className="step-btn m-edit" aria-label={`Edit ${m.name || m.email}`} onClick={() => onEdit(m)}><Icon name="cog" size={18} /></button>}
+      </div>
     </li>
   )
 }
