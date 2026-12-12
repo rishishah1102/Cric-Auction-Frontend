@@ -11,6 +11,7 @@ import Skeleton from '../../components/ui/Skeleton'
 import Countdown from './Countdown'
 import DeleteAuction from './DeleteAuction'
 import { hubKey, useAuction } from './workspace-context'
+import { teamVars } from '../../lib/color'
 
 // Readiness `action` values from the server, mapped to routes under the auction.
 const ACTION_ROUTE = { players: 'players', teams: 'teams', members: 'members', rules: 'setup', schedule: 'setup' }
@@ -78,12 +79,12 @@ function Purse({ t }) {
     <li className="purse-row">
       <div className="pr-top">
         <span className="pr-name ellipsis" title={t.name}>
-          <i className="pr-dot" style={{ background: t.color || 'var(--faint)' }} aria-hidden="true" />{t.name}
+          <i className="pr-dot" style={{ background: teamVars(t.color)['--ct'] || 'var(--faint)' }} aria-hidden="true" />{t.name}
         </span>
         <Money value={t.left} />
       </div>
       <div className="pr-bar" role="progressbar" aria-label={`${t.name} purse left`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(share * 100)}>
-        <i style={{ transform: `scaleX(${share})`, background: t.color || undefined }} />
+        <i style={{ transform: `scaleX(${share})`, background: teamVars(t.color)['--ct'] || undefined }} />
       </div>
       <span className="mini">
         {t.squadCount} in squad · {t.owners} {t.owners === 1 ? 'owner' : 'owners'} · spent {formatCr(t.spent)}
@@ -122,6 +123,7 @@ export default function Hub() {
 
   return (
     <div className={`hub-grid${isAdmin ? '' : ' no-del'}`}>
+      <div className="hub-col">
       <section className="glass card cd-card" aria-labelledby="hub-cd">
         {completed ? (
           <>
@@ -155,13 +157,6 @@ export default function Hub() {
         )}
       </section>
 
-      <section className="glass card rd-card" aria-labelledby="hub-rd">
-        <h2 id="hub-rd" className="card-h">{completed ? 'Auction completed' : open ? `Ready to start: ${open} to do` : 'Ready to start'}</h2>
-        {completed
-          ? <p className="dim">This auction has ended. Squads and purses are final.</p>
-          : <ul className="checks">{readiness.map((c) => <Check key={c.key} c={c} base={base} isAdmin={isAdmin} />)}</ul>}
-      </section>
-
       <section className="glass card pu-card" aria-labelledby="hub-pu">
         <h2 id="hub-pu" className="card-h">Team purses</h2>
         {teams.length ? (
@@ -173,6 +168,14 @@ export default function Hub() {
             action={isAdmin && <Link to={`${base}/teams?new=1`} className="btn volt"><span className="btn-label">Add a team</span></Link>}
           />
         )}
+      </section>
+      </div>
+      <div className="hub-col">
+      <section className="glass card rd-card" aria-labelledby="hub-rd">
+        <h2 id="hub-rd" className="card-h">{completed ? 'Auction completed' : open ? `Ready to start: ${open} to do` : 'Ready to start'}</h2>
+        {completed
+          ? <p className="dim">This auction has ended. Squads and purses are final.</p>
+          : <ul className="checks">{readiness.map((c) => <Check key={c.key} c={c} base={base} isAdmin={isAdmin} />)}</ul>}
       </section>
 
       <section className="glass card act-card" aria-labelledby="hub-act">
@@ -191,6 +194,7 @@ export default function Hub() {
           </ul>
         ) : <p className="dim">Nothing yet. Changes by admins show up here.</p>}
       </section>
+      </div>
 
       {isAdmin && <DeleteAuction auction={auction} />}
     </div>

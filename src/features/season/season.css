@@ -161,7 +161,7 @@
 .xi-lock{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
 .xi-cd .cd{min-width:0}
 .xi-cd .cd-time{font-size:22px}
-.xi-rounds,.xi-teams{flex:1 1 100%;width:100%;display:flex;gap:var(--s2);overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin;min-width:0}
+.xi-rounds,.xi-teams{flex:1 1 100%;width:100%;display:flex;flex-wrap:wrap;gap:var(--s2);padding:2px;scrollbar-width:thin;min-width:0}
 .xi-round{flex:none;position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:6px;max-width:210px;min-height:44px;padding:8px 14px 8px 12px;border-radius:12px;border:1px solid var(--line2);background:rgba(var(--deep-rgb),.55);color:var(--dim);font:600 13px/1.2 var(--f-ui);cursor:pointer;transition:border-color .2s,color .2s,background .2s}
 .xi-round b{font:800 14px/1 var(--f-disp);letter-spacing:.04em;color:var(--ink)}
 .xi-round i{position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--faint)}

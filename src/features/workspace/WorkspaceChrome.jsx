@@ -1,5 +1,5 @@
-import { Suspense, useEffect, useRef } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { Suspense } from 'react'
+import { Link, NavLink, Outlet } from 'react-router'
 import RouteFallback from '../../app/shells/RouteFallback'
 import Icon from '../../components/ui/Icon'
 import Pill from '../../components/ui/Pill'
@@ -27,25 +27,6 @@ function CodeChip({ code }) {
 export default function WorkspaceChrome() {
   const { auction, role, isAdmin, base, isFantasy } = useAuction()
   const canRegister = isAdmin && auction.kind === 'local'
-  const { pathname } = useLocation()
-  const tabs = useRef(null)
-  // Keep the current tab in view when the strip scrolls sideways on phones.
-  useEffect(() => {
-    tabs.current?.querySelector('a.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-  }, [pathname])
-  // Fade whichever edge has more tabs hidden past it, so the strip reads as scrollable.
-  useEffect(() => {
-    const el = tabs.current
-    if (!el) return undefined
-    const mark = () => {
-      el.dataset.moreL = el.scrollLeft > 4 ? '1' : ''
-      el.dataset.moreR = el.scrollLeft + el.clientWidth < el.scrollWidth - 4 ? '1' : ''
-    }
-    mark()
-    el.addEventListener('scroll', mark, { passive: true })
-    window.addEventListener('resize', mark)
-    return () => { el.removeEventListener('scroll', mark); window.removeEventListener('resize', mark) }
-  }, [pathname])
   const [statusLabel, tone] = AUCTION_STATUS[auction.status] || [auction.status, 'muted']
   const inRoom = auction.status === 'live' || auction.status === 'paused'
   return (
@@ -63,7 +44,7 @@ export default function WorkspaceChrome() {
           )}
         </div>
       </header>
-      <nav className="ws-tabs" aria-label="Auction sections" ref={tabs}>
+      <nav className="ws-tabs" aria-label="Auction sections">
         <NavLink to={base} end>Hub</NavLink>
         <NavLink to={`${base}/players`}>Players</NavLink>
         <NavLink to={`${base}/teams`}>Teams</NavLink>
