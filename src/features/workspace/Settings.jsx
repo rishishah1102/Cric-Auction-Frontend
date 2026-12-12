@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
 import { toLocalInput } from '../../lib/format'
@@ -8,7 +8,6 @@ import Button from '../../components/ui/Button'
 import ErrorState from '../../components/ui/ErrorState'
 import Field from '../../components/ui/Field'
 import ImageField from '../../components/ui/ImageField'
-import Sheet from '../../components/ui/Sheet'
 import { useToast } from '../../components/ui/toast-context'
 import { BiddingFields, BudgetFields } from '../rules/RulesFields'
 import { buildRules, friendlyRuleErrors, rulesToForm } from '../rules/rules-model'
@@ -26,15 +25,12 @@ const ruleKey = (f) => JSON.stringify([f.purse, f.basePrice, f.squadMin, f.squad
 function SettingsForm({ snap: initial, onReload }) {
   const [snap] = useState(initial)
   const qc = useQueryClient()
-  const navigate = useNavigate()
   const { show } = useToast()
   const id = encodeURIComponent(snap.id)
   const locked = Boolean(snap.wentLiveAt)
   const [base] = useState(() => ({ ...rulesToForm(snap.rules), name: snap.name, imageUrl: snap.imageUrl || '', when: toLocalInput(snap.scheduledAt) }))
   const [f, setF] = useState(base)
   const [errors, setErrors] = useState({})
-  const [delOpen, setDelOpen] = useState(false)
-  const [delErr, setDelErr] = useState('')
 
   const set = (patch, ...clear) => {
     setF((p) => ({ ...p, ...patch }))
@@ -102,21 +98,8 @@ function SettingsForm({ snap: initial, onReload }) {
     save.mutate(body)
   }
 
-  const del = useMutation({
-    mutationFn: () => api(`/auctions/${id}`, { method: 'DELETE' }),
-    meta: { silent: true },
-    onSuccess: () => {
-      qc.removeQueries({ queryKey: auctionKey(snap.id) })
-      qc.invalidateQueries({ queryKey: MINE_KEY })
-      show({ tone: 'ok', title: `${snap.name} deleted.` })
-      navigate('/home', { replace: true })
-    },
-    onError: (e) => setDelErr(e.message),
-  })
-
   const noop = () => undefined
   return (
-    <>
       <form className="ws-settings" noValidate onSubmit={submit}>
         {errors.form && <p className="field-msg err ws-banner" role="alert">{errors.form}</p>}
         <div className="ws-col ws-col-basics">
@@ -149,32 +132,6 @@ function SettingsForm({ snap: initial, onReload }) {
           {!dirty && <span className="mini">No changes yet.</span>}
         </div>
       </form>
-
-      <section className="glass ws-danger" aria-labelledby="ws-del-h">
-        <div>
-          <h2 id="ws-del-h" className="card-h">Delete auction</h2>
-          <p className="mini">
-            {snap.status === 'draft'
-              ? 'Removes the auction, its teams, players and members for good.'
-              : 'Only draft auctions can be deleted.'}
-          </p>
-        </div>
-        <Button variant="danger" disabled={snap.status !== 'draft'} onClick={() => { setDelErr(''); setDelOpen(true) }}>Delete</Button>
-      </section>
-
-      <Sheet open={delOpen} onClose={() => setDelOpen(false)} title="Delete this auction?">
-        <div className="ws-form">
-          <p>
-            <b>{snap.name}</b> and everything in it will be deleted. This cannot be undone.
-          </p>
-          {delErr && <p className="field-msg err" role="alert">{delErr}</p>}
-          <div className="ws-form-foot">
-            <Button variant="ghost" data-autofocus onClick={() => setDelOpen(false)}>Keep it</Button>
-            <Button variant="danger" loading={del.isPending} onClick={() => del.mutate()}>Delete</Button>
-          </div>
-        </div>
-      </Sheet>
-    </>
   )
 }
 

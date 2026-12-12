@@ -9,6 +9,7 @@ import Icon from '../../components/ui/Icon'
 import Money from '../../components/ui/Money'
 import Skeleton from '../../components/ui/Skeleton'
 import Countdown from './Countdown'
+import DeleteAuction from './DeleteAuction'
 import { hubKey, useAuction } from './workspace-context'
 
 // Readiness `action` values from the server, mapped to routes under the auction.
@@ -29,6 +30,8 @@ const ACTIVITY = {
   'player.updated': (d) => `updated ${d.name}`,
   'player.deleted': (d) => `removed ${d.name}`,
   'player.released': (d) => `released ${d.name}`,
+  'player.registered': () => 'registered through the sign-up link',
+  'registration.updated': (d) => (d.what === 'form' ? 'updated the registration form' : 'updated the registration link'),
   'players.imported': (d) => `imported ${d.count} ${d.count === 1 ? 'player' : 'players'}`,
   'auction.live': () => 'started the live auction',
   'auction.paused': () => 'paused bidding',
@@ -118,7 +121,7 @@ export default function Hub() {
   const completed = auction.status === 'completed'
 
   return (
-    <div className={`hub-grid${isAdmin ? '' : ' no-qa'}`}>
+    <div className={`hub-grid${isAdmin ? '' : ' no-del'}`}>
       <section className="glass card cd-card" aria-labelledby="hub-cd">
         {completed ? (
           <>
@@ -159,17 +162,6 @@ export default function Hub() {
           : <ul className="checks">{readiness.map((c) => <Check key={c.key} c={c} base={base} isAdmin={isAdmin} />)}</ul>}
       </section>
 
-      {isAdmin && (
-        <section className="qa-card" aria-label="Quick actions">
-          <div className="qa">
-            <Link to={`${base}/players?import=1`}><i className="icb"><Icon name="upload" size={18} /></i>Import Excel</Link>
-            <Link to={`${base}/players?new=1`}><i className="icb"><Icon name="plus" size={18} /></i>Add player</Link>
-            <Link to={`${base}/teams?new=1`}><i className="icb"><Icon name="shield" size={18} /></i>Add team</Link>
-            <Link to={`${base}/members`}><i className="icb"><Icon name="users" size={18} /></i>Admins</Link>
-          </div>
-        </section>
-      )}
-
       <section className="glass card pu-card" aria-labelledby="hub-pu">
         <h2 id="hub-pu" className="card-h">Team purses</h2>
         {teams.length ? (
@@ -199,6 +191,8 @@ export default function Hub() {
           </ul>
         ) : <p className="dim">Nothing yet. Changes by admins show up here.</p>}
       </section>
+
+      {isAdmin && <DeleteAuction auction={auction} />}
     </div>
   )
 }
