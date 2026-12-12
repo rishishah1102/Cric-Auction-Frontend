@@ -8,7 +8,7 @@
   max-width:520px;margin:0 auto;display:flex;justify-content:space-around;align-items:center;height:64px;padding:0 var(--s1);border-radius:20px;
   background:var(--glass2);border:1px solid var(--line2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 10px 30px -10px rgba(0,0,0,.7)}
 .dock-i{display:grid;justify-items:center;align-content:center;gap:3px;min-width:52px;min-height:52px;padding:0 var(--s1);border:0;background:none;border-radius:12px;
-  color:var(--faint);font:600 11px/1 var(--f-ui);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:color .2s}
+  color:var(--faint);font:600 11px/1.15 var(--f-ui);text-align:center;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:color .2s}
 .dock-i.active{color:var(--volt)}
 .dock-plus{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;margin-top:-30px;background:var(--volt);color:var(--on-acc);
   box-shadow:0 0 24px -4px rgba(var(--acc-rgb),.8);transition:transform .15s}
@@ -21,7 +21,7 @@
   background:rgba(var(--deep-rgb),.75);border-right:1px solid var(--line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .rail-logo{display:grid;place-items:center;width:52px;height:52px;margin:0 auto var(--s3);border-radius:50%}
 .rail-i{display:grid;justify-items:center;gap:5px;padding:10px 0;min-height:52px;border:0;border-radius:12px;background:none;
-  color:var(--faint);font:600 11px/1 var(--f-ui);text-decoration:none;transition:color .2s,background-color .2s}
+  color:var(--faint);font:600 11px/1.15 var(--f-ui);text-align:center;text-decoration:none;transition:color .2s,background-color .2s}
 .rail-i:hover{color:var(--ink)}
 .rail-i.active{color:var(--volt);background:rgba(var(--acc-rgb),.08)}
 .rail-i.soon{opacity:.45;cursor:not-allowed}

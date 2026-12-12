@@ -12,7 +12,7 @@ import Countdown from './Countdown'
 import { hubKey, useAuction } from './workspace-context'
 
 // Readiness `action` values from the server, mapped to routes under the auction.
-const ACTION_ROUTE = { players: 'players', teams: 'teams', members: 'members', rules: 'settings', schedule: 'settings' }
+const ACTION_ROUTE = { players: 'players', teams: 'teams', members: 'members', rules: 'setup', schedule: 'setup' }
 const ADMIN_ONLY = new Set(['rules', 'schedule'])
 
 const ACTIVITY = {
@@ -141,7 +141,7 @@ export default function Hub() {
             <h2 id="hub-cd" className="card-h">No date set</h2>
             <p className="dim">
               Pick a date so everyone knows when to show up.{' '}
-              {isAdmin && <Link to={`${base}/settings`} className="check-link">Schedule it</Link>}
+              {isAdmin && <Link to={`${base}/setup`} className="check-link">Schedule it</Link>}
             </p>
           </>
         )}

@@ -1,5 +1,5 @@
-import { Suspense } from 'react'
-import { Link, NavLink, Outlet } from 'react-router'
+import { Suspense, useEffect, useRef } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import RouteFallback from '../../app/shells/RouteFallback'
 import Icon from '../../components/ui/Icon'
 import Pill from '../../components/ui/Pill'
@@ -26,6 +26,13 @@ function CodeChip({ code }) {
 // Header and tab strip around the workspace pages; the live room renders outside it.
 export default function WorkspaceChrome() {
   const { auction, role, isAdmin, base, isFantasy } = useAuction()
+  const canRegister = isAdmin && auction.kind === 'local'
+  const { pathname } = useLocation()
+  const tabs = useRef(null)
+  // Keep the current tab in view when the strip scrolls sideways on phones.
+  useEffect(() => {
+    tabs.current?.querySelector('a.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [pathname])
   const [statusLabel, tone] = AUCTION_STATUS[auction.status] || [auction.status, 'muted']
   const inRoom = auction.status === 'live' || auction.status === 'paused'
   return (
@@ -39,15 +46,16 @@ export default function WorkspaceChrome() {
         <div className="ws-meta">
           <CodeChip code={auction.code} />
           {isAdmin && (
-            <Link to={`${base}/settings`} className="ws-cog" aria-label="Settings"><Icon name="cog" /></Link>
+            <Link to={`${base}/setup`} className="ws-cog"><Icon name="cog" size={16} />Auction setup</Link>
           )}
         </div>
       </header>
-      <nav className="ws-tabs" aria-label="Auction sections">
+      <nav className="ws-tabs" aria-label="Auction sections" ref={tabs}>
         <NavLink to={base} end>Hub</NavLink>
         <NavLink to={`${base}/players`}>Players</NavLink>
         <NavLink to={`${base}/teams`}>Teams</NavLink>
         <NavLink to={`${base}/members`}>Members</NavLink>
+        {canRegister && <NavLink to={`${base}/registration`}>Registration</NavLink>}
         {inRoom && <NavLink to={`${base}/live`}>Live<i className="ws-dot" aria-hidden="true" /></NavLink>}
         {isFantasy && (
           <>

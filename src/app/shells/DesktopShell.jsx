@@ -3,6 +3,7 @@ import { skipToken, useQuery } from '@tanstack/react-query'
 import Ball from '../../components/atmosphere/Ball'
 import Icon from '../../components/ui/Icon'
 import { auctionKey } from '../../features/workspace/workspace-context'
+import { useMyAuctions } from '../../features/lobby/useMyAuctions'
 import { useShell } from './shell-context'
 
 function RailLink({ to, icon, label, end }) {
@@ -19,6 +20,8 @@ export default function DesktopRail() {
   // this observer out of invalidation refetches, which would otherwise run the skipToken fn and error the query.
   const cached = useQuery({ queryKey: auctionKey(id), queryFn: skipToken, enabled: false })
   const base = id ? `/a/${encodeURIComponent(id)}` : ''
+  const mine = useMyAuctions()
+  const isAdmin = Boolean(id) && mine.data?.find((a) => a.id === id)?.role === 'admin'
 
   return (
       <nav className="rail" aria-label="Main">
@@ -37,7 +40,8 @@ export default function DesktopRail() {
                 <RailLink to={`${base}/season`} icon="list" label="Fixtures" />
               </>
             )}
-            <RailLink to={`${base}/settings`} icon="cog" label="Settings" />
+            {cached.data?.kind === 'local' && isAdmin && <RailLink to={`${base}/registration`} icon="link" label="Registration" />}
+            <RailLink to={`${base}/setup`} icon="cog" label="Auction setup" />
           </>
         ) : (
           <>

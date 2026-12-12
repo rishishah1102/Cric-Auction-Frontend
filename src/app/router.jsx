@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react'
-import { Outlet, RouterProvider, createBrowserRouter, useNavigate } from 'react-router'
+import { Navigate, Outlet, RouterProvider, createBrowserRouter, useNavigate } from 'react-router'
 import Providers from './providers'
 import { setNavigator } from './nav'
 import RouteError from './errors/RouteError'
@@ -31,6 +31,7 @@ const PointsTable = lazy(() => import('../features/season/PointsTable'))
 const Hub = lazy(() => import('../features/workspace/Hub'))
 const Members = lazy(() => import('../features/workspace/Members'))
 const Settings = lazy(() => import('../features/workspace/Settings'))
+const Registration = lazy(() => import('../features/registration/Registration'))
 const PlayerList = lazy(() => import('../features/players/PlayerList'))
 const TeamList = lazy(() => import('../features/teams/TeamList'))
 const TeamDetail = lazy(() => import('../features/teams/TeamDetail'))
@@ -100,7 +101,9 @@ const routes = [
                           { path: 'teams', element: <TeamList /> },
                           { path: 'teams/:teamId', element: <TeamDetail /> },
                           { path: 'members', element: <Members /> },
-                          { path: 'settings', element: <Settings /> },
+                          { path: 'setup', element: <Settings /> },
+                          { path: 'settings', element: <Navigate to="../setup" relative="path" replace /> },
+                          { path: 'registration', element: <Registration /> },
                           {
                             element: <FantasyOnly />,
                             children: [

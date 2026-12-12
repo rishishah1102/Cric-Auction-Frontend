@@ -7,7 +7,7 @@ import LinkCard from './LinkCard'
 import { regKey } from './registration-model'
 import './registration.css'
 
-// Settings panel for local auctions: the sign-up form and its public link.
+// Registration page body for local auctions: the sign-up form and its public link.
 export default function RegistrationPanel({ auction }) {
   const q = useQuery({
     queryKey: regKey(auction.id),

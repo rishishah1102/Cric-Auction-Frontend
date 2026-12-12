@@ -1,3 +1,5 @@
+.rq-page .rq-panel{margin-top:0}
+.rq-intro{display:grid;gap:var(--s1)}
 .rq-panel{display:grid;gap:var(--s4);margin-top:var(--s5)}
 .rq-panel>.ws-block{padding:var(--s4);border:1px solid var(--line);border-radius:16px;background:rgba(10,24,30,.55)}
 .rq-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}

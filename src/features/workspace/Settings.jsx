@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
@@ -14,8 +14,6 @@ import { BiddingFields, BudgetFields } from '../rules/RulesFields'
 import { buildRules, friendlyRuleErrors, rulesToForm } from '../rules/rules-model'
 import { MINE_KEY } from '../lobby/useMyAuctions'
 import { auctionKey, hubKey, useAuction } from './workspace-context'
-
-const RegistrationPanel = lazy(() => import('../registration/RegistrationPanel'))
 
 const SETTINGS_FIELDS = ['name', 'imageUrl', 'scheduledAt', 'rules.purse', 'rules.basePrice', 'rules.squadMin', 'rules.squadMax', 'rules.overseasMax', 'rules.bidMode', 'rules.increments']
 
@@ -190,7 +188,7 @@ export default function Settings() {
   if (!isAdmin) {
     return (
       <section className="ws-page">
-        <ErrorState error={{ code: 'FORBIDDEN', message: 'Only auction admins can change settings.' }}>
+        <ErrorState error={{ code: 'FORBIDDEN', message: 'Only auction admins can change the auction setup.' }}>
           <Link to={base} className="btn ghost">Back to hub</Link>
         </ErrorState>
       </section>
@@ -210,11 +208,6 @@ export default function Settings() {
   return (
     <section className="ws-page ws-settings-page">
       <SettingsForm key={epoch} snap={seed} onReload={reload} />
-      {auction.kind === 'local' && (
-        <Suspense fallback={null}>
-          <RegistrationPanel auction={auction} />
-        </Suspense>
-      )}
     </section>
   )
 }
