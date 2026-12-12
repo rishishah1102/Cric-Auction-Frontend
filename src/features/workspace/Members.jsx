@@ -59,7 +59,7 @@ function InviteSheet({ open, onClose, auctionId, teams }) {
     meta: { silent: true },
     onSuccess: (m) => {
       qc.invalidateQueries({ queryKey: auctionKey(auctionId) }) // members, hub and the auction itself
-      show({ tone: 'ok', title: m.userId ? `${m.email} added.` : `Invited ${m.email}.`, body: m.userId ? undefined : 'They will join when they sign in.' })
+      show({ tone: 'ok', title: m.userId ? `${m.email} added.` : `Invited ${m.email}.`, body: m.userId ? 'We emailed them a link to the auction.' : 'We emailed them an invite. They join when they sign in with that email.' })
       setEmail(''); setRole('viewer'); setTeamId(''); setErrs({})
       onClose()
     },
