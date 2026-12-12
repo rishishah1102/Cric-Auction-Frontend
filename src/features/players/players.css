@@ -70,3 +70,12 @@
 .seg-l{text-align:center}
 .seg-l b{display:block;margin-top:3px;font-size:13px;font-weight:700}
 .pl-page .seg button{min-height:52px}
+
+/* role filter: always one row; phones show BAT / BOWL / AR / WK */
+.pl-short{display:none}
+@media (max-width:599px){
+  .pl-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .pl-chips .chip{justify-content:center;padding-inline:6px}
+  .pl-full{display:none}
+  .pl-short{display:inline}
+}

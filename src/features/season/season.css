@@ -268,3 +268,15 @@ button.xp-chip:hover .xp-x,button.xp-chip:focus-visible .xp-x{opacity:1}
 .xi-lg li{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:rgba(var(--deep-rgb),.6);border:1px solid var(--line);font-size:12px}
 .xi-lg li .os-mark{width:16px;height:16px;margin-left:4px}
 .xi-nocrest{width:36px;height:36px;flex:none}
+
+@media (max-width:599px){
+  .xi-rules{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s3);align-items:center}
+  .xi-ring-meter{width:56px;height:56px}
+  .xi-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .xi-check{padding:6px 8px 6px 6px;font-size:12px;min-width:0}
+  .xi-check .xc-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .xi-turf{min-height:380px;padding:var(--s4) var(--s2)}
+  .xp-slot{width:72px}
+}
+.xc-s{display:none}
+@media (max-width:599px){.xi-check .xc-l{display:none}.xc-s{display:inline;font:700 11px/1 var(--f-ui);letter-spacing:.08em}}

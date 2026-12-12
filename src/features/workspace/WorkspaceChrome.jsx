@@ -33,6 +33,19 @@ export default function WorkspaceChrome() {
   useEffect(() => {
     tabs.current?.querySelector('a.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }, [pathname])
+  // Fade whichever edge has more tabs hidden past it, so the strip reads as scrollable.
+  useEffect(() => {
+    const el = tabs.current
+    if (!el) return undefined
+    const mark = () => {
+      el.dataset.moreL = el.scrollLeft > 4 ? '1' : ''
+      el.dataset.moreR = el.scrollLeft + el.clientWidth < el.scrollWidth - 4 ? '1' : ''
+    }
+    mark()
+    el.addEventListener('scroll', mark, { passive: true })
+    window.addEventListener('resize', mark)
+    return () => { el.removeEventListener('scroll', mark); window.removeEventListener('resize', mark) }
+  }, [pathname])
   const [statusLabel, tone] = AUCTION_STATUS[auction.status] || [auction.status, 'muted']
   const inRoom = auction.status === 'live' || auction.status === 'paused'
   return (
@@ -46,7 +59,7 @@ export default function WorkspaceChrome() {
         <div className="ws-meta">
           <CodeChip code={auction.code} />
           {isAdmin && (
-            <Link to={`${base}/setup`} className="ws-cog"><Icon name="cog" size={16} />Auction setup</Link>
+            <Link to={`${base}/setup`} className="ws-cog" aria-label="Auction setup"><Icon name="cog" size={16} /><span className="ws-cog-l">Auction setup</span><span className="ws-cog-s" aria-hidden="true">Setup</span></Link>
           )}
         </div>
       </header>

@@ -159,7 +159,7 @@ export default function PlayerList() {
       </div>
       <Segmented label="Status" options={options} value={status} onChange={(v) => setParam('status', v)} />
       <div className="pl-chips" role="group" aria-label="Role">
-        {ROLES.map((r) => <Chip key={r.value} on={role === r.value} onClick={() => setParam('role', role === r.value ? '' : r.value)}>{r.label}</Chip>)}
+        {ROLES.map((r) => <Chip key={r.value} on={role === r.value} aria-label={r.label} onClick={() => setParam('role', role === r.value ? '' : r.value)}><span className="pl-full">{r.label}</span><span className="pl-short" aria-hidden="true">{r.short}</span></Chip>)}
       </div>
 
       {list.isPending ? (

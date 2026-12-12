@@ -58,7 +58,7 @@ export default function SignIn() {
 
   return (
     <AuthScene className="signin">
-      <div className="brand scrim"><Ball size={22} />Cric Auction</div>
+      <div className="brand scrim"><Ball size={28} />Cric Auction</div>
       <form className="si-mid" onSubmit={submit} noValidate>
         <h1 className="h-display auth-title">Walk out<br /><em>under the lights</em></h1>
         <p className="sub">Enter your email. We'll send a 6-digit code.</p>

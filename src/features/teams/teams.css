@@ -98,3 +98,9 @@ a.tcard:hover,a.tcard:focus-visible{border-color:var(--c,var(--volt))}
 @media (min-width:1600px){
   .tl-grid{gap:var(--s4)}
 }
+
+@media (max-width:599px){
+  .td-top{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start}
+  .td-actions{grid-column:1/-1}
+  .td-id{min-width:0}
+}
