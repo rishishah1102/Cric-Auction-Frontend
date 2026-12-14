@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import Icon from '../../components/ui/Icon'
 
-// Team picker for admins: a button that opens a plain list of team names.
-export default function TeamSwitch({ teams, value, onChange }) {
+// A button that opens a plain list of names (teams, or rounds with label="Round").
+export default function TeamSwitch({ teams, value, onChange, label = 'Team', placeholder = 'Pick a team' }) {
   const [open, setOpen] = useState(false)
   const root = useRef(null)
   const listId = useId()
@@ -30,12 +30,12 @@ export default function TeamSwitch({ teams, value, onChange }) {
   return (
     <div className={`tsw${open ? ' open' : ''}`} ref={root}>
       <button type="button" className="tsw-btn" aria-haspopup="listbox" aria-expanded={open} aria-controls={listId} onClick={() => setOpen((o) => !o)}>
-        <span className="tsw-l">Team</span>
-        <span className="tsw-cur ellipsis">{cur?.name || 'Pick a team'}</span>
+        <span className="tsw-l">{label}</span>
+        <span className="tsw-cur ellipsis">{cur?.name || placeholder}</span>
         <Icon name="back" size={14} />
       </button>
       {open && (
-        <ul className="tsw-list" id={listId} role="listbox" aria-label="Team">
+        <ul className="tsw-list" id={listId} role="listbox" aria-label={label}>
           {teams.map((t, i) => (
             <li key={t.id} role="presentation" style={{ animationDelay: `${i * 22}ms` }}>
               <button type="button" role="option" aria-selected={t.id === value} className={`tsw-opt${t.id === value ? ' on' : ''}`} onClick={() => pick(t.id)}>
