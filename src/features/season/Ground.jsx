@@ -29,7 +29,7 @@ function PitchSlot({ p, color, editable, onToggle }) {
 
 // The XI drawn as a field: keepers at the top, then batters, all-rounders and
 // bowlers, with dashed open slots up to eleven.
-export function Pitch({ xi, color, editable, onToggle }) {
+export function Pitch({ xi, color, editable, onToggle, onAdd }) {
   const rows = ROLE_ORDER.map(([r, short]) => [short, xi.filter((p) => p.role === r)]).filter(([, l]) => l.length)
   const other = xi.filter((p) => !ROLE_ORDER.some((r) => r[0] === p.role))
   if (other.length) rows.push(['', other])
@@ -53,19 +53,25 @@ export function Pitch({ xi, color, editable, onToggle }) {
       {empty > 0 && (
         <div className="xp-row">
           <span className="xp-rl">Open</span>
-          <ul>{Array.from({ length: empty }, (_, i) => <li key={i} className="xp-slot" aria-hidden="true"><span className="xp-ghost"><Icon name="plus" size={16} /></span></li>)}</ul>
+          <ul>{Array.from({ length: empty }, (_, i) => (
+            <li key={i} className="xp-slot" aria-hidden={editable && onAdd ? undefined : 'true'}>
+              {editable && onAdd
+                ? <button type="button" className="xp-ghost add" onClick={onAdd} aria-label="Add a player to the XI"><Icon name="plus" size={18} /></button>
+                : <span className="xp-ghost"><Icon name="plus" size={16} /></span>}
+            </li>
+          ))}</ul>
         </div>
       )}
-      {xi.length === 0 && <p className="xp-hint">{editable ? 'Tap players in the squad to build your XI.' : 'No XI picked yet.'}</p>}
+      {xi.length === 0 && <p className="xp-hint">{editable ? 'Tap a + to add players.' : 'No XI picked yet.'}</p>}
     </section>
   )
 }
 
 // Fantasy-style picker: one tab per role with its count and allowed range,
 // then that role's players with a circular add/remove control.
-export function RolePicker({ xi, squad, color, editable, onToggle, ranges }) {
+export function RolePicker({ xi, squad, color, editable, onToggle, ranges, initialTab, className = '' }) {
   const present = ROLE_ORDER.filter(([r]) => squad.some((p) => p.role === r))
-  const [tab, setTab] = useState(present[0]?.[0] || 'keeper')
+  const [tab, setTab] = useState(initialTab || present[0]?.[0] || 'keeper')
   const inXi = new Set(xi.map((p) => p.id))
   const full = xi.length >= XI_RULES.size
   const cur = ROLE_ORDER.find(([r]) => r === tab) || ROLE_ORDER[0]
@@ -73,14 +79,14 @@ export function RolePicker({ xi, squad, color, editable, onToggle, ranges }) {
   const [lo, hi] = ranges[tab] || [0, XI_RULES.size]
   const picked = list.filter((p) => inXi.has(p.id)).length
   return (
-    <section className="ft-picker glass" aria-label="Squad">
+    <section className={`ft-picker glass ${className}`} aria-label="Squad">
       <div className="ft-tabs" role="tablist" aria-label="Role">
         {ROLE_ORDER.map(([r, short]) => {
-          const n = xi.filter((p) => p.role === r).length
-          const [min] = ranges[r] || [0]
+          const total = squad.filter((p) => p.role === r).length
           return (
-            <button key={r} type="button" role="tab" aria-selected={tab === r} className={`ft-tab${tab === r ? ' on' : ''}${n >= min && min > 0 ? ' met' : ''}`} onClick={() => setTab(r)}>
-              {short}<span className="num">({n})</span>
+            <button key={r} type="button" role="tab" aria-selected={tab === r} className={`ft-tab${tab === r ? ' on' : ''}`} onClick={() => setTab(r)}
+              aria-label={`${short}, ${total} in squad`}>
+              {short}<span className="num">({total})</span>
             </button>
           )
         })}

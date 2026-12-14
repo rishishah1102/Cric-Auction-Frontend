@@ -16,6 +16,8 @@ import { useAuction } from '../workspace/workspace-context'
 import { useTeams } from '../teams/useTeams'
 import { Pitch, RolePicker } from './Ground'
 import LineupsList from './LineupsList'
+import TeamSwitch from './TeamSwitch'
+import Sheet from '../../components/ui/Sheet'
 import { getLineups, invalidateSeason, lineupsKey, listRounds, roundsKey, saveLineup } from './season-api'
 import { ROUND_STATUS, liveStatus, lockLabel, nextOpenRound } from './season-format'
 import { usePlayerNames, useSquad } from './useSquad'
@@ -104,6 +106,7 @@ export default function XiPicker() {
   const [serverErr, setServerErr] = useState(null) // {key, fields}
   const [lockHit, setLockHit] = useState(null) // {roundId, message, ids}
   const [view, setView] = useState('pick') // phones: picker or ground
+  const [adding, setAdding] = useState(false) // add sheet opened from an empty slot on the ground
   const serverFields = serverErr?.key === key ? serverErr.fields : {}
 
   const squad = useSquad(id, team?.id)
@@ -218,13 +221,7 @@ export default function XiPicker() {
                 <h2 className="ft-name">{team.name}</h2>
               </div>
               {isAdmin && teamList.length > 1 && (
-                <label className="ft-switch">
-                  <span className="sr-only">Team</span>
-                  <select value={team.id} onChange={(e) => setParam('team', e.target.value)}>
-                    {teamList.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                  </select>
-                  <Icon name="back" size={14} />
-                </label>
+                <TeamSwitch teams={teamList} value={team.id} onChange={(tid) => setParam('team', tid)} />
               )}
             </div>
 
@@ -276,8 +273,13 @@ export default function XiPicker() {
           </div>
           <div className="ft-body" data-view={view}>
             <RolePicker xi={xi} squad={squad.list} color={team.color} editable={editable} onToggle={toggle} ranges={ranges} />
-            <div className="ft-ground"><Pitch xi={xi} color={team.color} editable={editable} onToggle={toggle} /></div>
+            <div className="ft-ground"><Pitch xi={xi} color={team.color} editable={editable} onToggle={toggle} onAdd={() => setAdding(true)} /></div>
           </div>
+          <Sheet open={adding} onClose={() => setAdding(false)} title={`Add players · ${picks.length}/${XI_RULES.size}`}>
+            <RolePicker xi={xi} squad={squad.list} color={team.color} editable={editable} onToggle={toggle} ranges={ranges} className="in-sheet"
+              initialTab={ROLE_ORDER.find(([r]) => roleCount[r] < ranges[r][0])?.[0]} />
+            <Button block onClick={() => setAdding(false)}>{picks.length >= XI_RULES.size ? 'Done, XI is full' : 'Done'}</Button>
+          </Sheet>
         </div>
       )}
 
