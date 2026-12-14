@@ -1,7 +1,7 @@
-import { useDeferredValue, useMemo, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import Button from '../../components/ui/Button'
+import Pager from '../../components/ui/Pager'
 import ErrorState from '../../components/ui/ErrorState'
 import Icon from '../../components/ui/Icon'
 import Skeleton from '../../components/ui/Skeleton'
@@ -13,7 +13,7 @@ import { ROLE_ORDER } from './xi-rules'
 
 const ROLE_SHORT = Object.fromEntries(ROLE_ORDER.map(([r, s]) => [r, s]))
 const day = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric' })
-const PAGE = 60
+const PAGE = 15
 const ALL = 'all'
 const ANY_TEAM = '__any'
 const UNSOLD = '__unsold'
@@ -24,7 +24,7 @@ function ColHead({ c, onFixture, onRound }) {
     return (
       <th scope="col" className="pg-col">
         <button type="button" onClick={() => onRound(c.id)} title={`Show ${c.title} match by match`}>
-          <b>R{c.number}</b><small className="ellipsis">{c.title}</small>
+          <b className="pg-r">R{c.number}</b>
         </button>
       </th>
     )
@@ -48,6 +48,28 @@ function SortHead({ k, label, sort, onSort }) {
       <button type="button" onClick={() => onSort(k)}>{label}<span className="pg-arrow" aria-hidden="true">▼</span></button>
     </th>
   )
+}
+
+// Marks a horizontal scroller with data-l / data-r while it can scroll that way, so CSS can
+// fade the edges and shadow the pinned column. Writes attributes directly: no re-renders.
+function useEdges(dep) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return undefined
+    const mark = () => {
+      const max = el.scrollWidth - el.clientWidth
+      el.parentElement?.toggleAttribute('data-l', el.scrollLeft > 2)
+      el.parentElement?.toggleAttribute('data-r', el.scrollLeft < max - 2)
+    }
+    mark()
+    el.addEventListener('scroll', mark, { passive: true })
+    const ro = new ResizeObserver(mark)
+    ro.observe(el)
+    if (el.firstElementChild) ro.observe(el.firstElementChild)
+    return () => { el.removeEventListener('scroll', mark); ro.disconnect() }
+  }, [dep])
+  return ref
 }
 
 function XiDot({ xi }) {
@@ -78,10 +100,13 @@ export default function PointsGrid({ auctionId, teamId, meta, myTeam, onFixture,
     staleTime: 30000,
   })
 
-  const [sort, setSort] = useState('earned')
+  // Players: total first; the team page: earned first. Ties fall to total, earned, then benched.
+  const [sort, setSort] = useState(teamId ? 'earned' : 'total')
   const [text, setText] = useState('')
   const [team, setTeam] = useState(ANY_TEAM)
-  const [limit, setLimit] = useState(PAGE)
+  const [rawPage, setPage] = useState(0)
+  const top = useRef(null)
+  const scroller = useEdges(Boolean(q.data) && !q.isError)
   const find = useDeferredValue(text.trim().toLowerCase())
   const rows = useMemo(() => {
     const all = q.data?.players || []
@@ -89,10 +114,20 @@ export default function PointsGrid({ auctionId, teamId, meta, myTeam, onFixture,
       if (team === UNSOLD ? p.teamId : team !== ANY_TEAM && p.teamId !== team) return false
       return !find || [p.name, p.realTeam, p.teamName].some((x) => x?.toLowerCase().includes(find))
     })
-    return [...kept].sort((a, b) => b[sort] - a[sort] || b.total - a.total || a.name.localeCompare(b.name))
+    return [...kept].sort((a, b) => b[sort] - a[sort] || b.total - a.total || b.earned - a.earned || b.benched - a.benched || a.name.localeCompare(b.name))
   }, [q.data, team, find, sort])
 
-  const setRound = (v) => { setLimit(PAGE); setParams((p) => { const n = new URLSearchParams(p); n.set('round', v || ALL); return n }, { replace: true }) }
+  // Players tab pages by 15; the team page shows its whole squad.
+  const paged = !teamId
+  const pages = paged ? Math.max(1, Math.ceil(rows.length / PAGE)) : 1
+  const page = Math.min(rawPage, pages - 1)
+  const shown = paged ? rows.slice(page * PAGE, page * PAGE + PAGE) : rows
+  const turn = (n) => {
+    setPage(n)
+    const el = top.current
+    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }
+  const setRound = (v) => { setPage(0); setParams((p) => { const n = new URLSearchParams(p); n.set('round', v || ALL); return n }, { replace: true }) }
   const roundOpts = useMemo(() => [{ id: ALL, name: 'All rounds' }, ...list.map((r) => ({ id: r.id, name: r.name }))], [list])
   const teamOpts = useMemo(() => [{ id: ANY_TEAM, name: 'All teams' }, ...[...meta.values()].map((t) => ({ id: t.id, name: t.name })), { id: UNSOLD, name: 'Unsold' }], [meta])
   const cols = useMemo(() => q.data?.columns || [], [q.data])
@@ -106,18 +141,18 @@ export default function PointsGrid({ auctionId, teamId, meta, myTeam, onFixture,
   }, [rows, cols])
 
   return (
-    <div className="pg">
+    <div className="pg" ref={top}>
       <div className="pg-tools">
         {search && (
           <label className="pg-search">
             <Icon name="search" size={16} />
             <span className="sr-only">Search players</span>
-            <input type="search" value={text} maxLength={60} placeholder="Player, IPL side or team" onChange={(e) => { setText(e.target.value); setLimit(PAGE) }} />
+            <input type="search" value={text} maxLength={60} placeholder="Player, IPL side or team" onChange={(e) => { setText(e.target.value); setPage(0) }} />
             {text && <button type="button" className="pg-clear" onClick={() => setText('')} aria-label="Clear search"><Icon name="close" size={14} /></button>}
           </label>
         )}
         <TeamSwitch label="Round" teams={roundOpts} value={roundId || ALL} onChange={(v) => setRound(v === ALL ? '' : v)} />
-        {!teamId && <TeamSwitch label="Team" teams={teamOpts} value={team} onChange={(v) => { setTeam(v); setLimit(PAGE) }} />}
+        {!teamId && <TeamSwitch label="Team" teams={teamOpts} value={team} onChange={(v) => { setTeam(v); setPage(0) }} />}
       </div>
       {q.isError ? (
         <ErrorState error={q.error} onRetry={() => q.refetch()} />
@@ -128,24 +163,26 @@ export default function PointsGrid({ auctionId, teamId, meta, myTeam, onFixture,
           <p className="mini pg-hint">
             {roundId ? 'Points per match in this round. Faded zeros: the player’s side isn’t in that match. Tap a match for its scorecard.' : 'Points per round. Tap a round to see it match by match.'}
             {' '}Earned counts XI points, Benched the bench.
+            <span className="pg-swipe"> Swipe the table sideways for more.</span>
           </p>
-          <div className={`pg-scroll${q.isPlaceholderData ? ' stale' : ''}`}>
+          <div className={`pg-frame${q.isPlaceholderData ? ' stale' : ''}`}>
+          <div className="pg-scroll" ref={scroller}>
             <table className="pg-table">
               <thead>
                 <tr>
                   <th scope="col" className="pg-first">Player</th>
                   {cols.map((c) => <ColHead key={c.id} c={c} onFixture={onFixture} onRound={setRound} />)}
-                  {SORTS.map(([k, l]) => <SortHead key={k} k={k} label={l} sort={sort} onSort={setSort} />)}
+                  {SORTS.map(([k, l]) => <SortHead key={k} k={k} label={l} sort={sort} onSort={(k) => { setSort(k); setPage(0) }} />)}
                 </tr>
               </thead>
               <tbody>
                 {rows.length === 0 && (
                   <tr><td colSpan={cols.length + 4} className="pg-none mini">{text ? 'No player has that name.' : 'No players yet.'}</td></tr>
                 )}
-                {rows.slice(0, limit).map((p, i) => {
+                {shown.map((p, i) => {
                   const m = p.teamId ? meta.get(p.teamId) : null
                   return (
-                    <tr key={p.playerId} className={`pg-row${p.teamId && p.teamId === myTeam && !teamId ? ' mine' : ''}`} style={{ ...teamVars(m?.color), '--i': Math.min(i, 24) }}>
+                    <tr key={`${page}-${p.playerId}`} className={`pg-row${p.teamId && p.teamId === myTeam && !teamId ? ' mine' : ''}`} style={{ ...teamVars(m?.color), '--i': i }}>
                       <th scope="row" className="pg-first">
                         <span className="pg-who">
                           <b className="ellipsis" title={p.name}><XiDot xi={p.xi} />{p.name}</b>
@@ -179,7 +216,13 @@ export default function PointsGrid({ auctionId, teamId, meta, myTeam, onFixture,
               )}
             </table>
           </div>
-          {rows.length > limit && <Button variant="ghost" onClick={() => setLimit((n) => n + PAGE * 2)}>Show more ({rows.length - limit} more)</Button>}
+          </div>
+          {paged && rows.length > 0 && (
+            <div className="pg-foot">
+              <span className="mini num">{page * PAGE + 1}–{page * PAGE + shown.length} of {rows.length} players</span>
+              <Pager page={page} total={pages} onPage={turn} label="Player pages" />
+            </div>
+          )}
         </>
       )}
     </div>
