@@ -28,6 +28,7 @@ const FantasyOnly = lazy(() => import('../features/season/FantasyOnly'))
 const Fixtures = lazy(() => import('../features/season/Fixtures'))
 const XiPicker = lazy(() => import('../features/season/XiPicker'))
 const PointsTable = lazy(() => import('../features/season/PointsTable'))
+const TeamPoints = lazy(() => import('../features/season/TeamPoints'))
 const Hub = lazy(() => import('../features/workspace/Hub'))
 const AdminOnly = lazy(() => import('../features/workspace/AdminOnly'))
 const Members = lazy(() => import('../features/workspace/Members'))
@@ -116,6 +117,7 @@ const routes = [
                               { element: <AdminOnly />, children: [{ path: 'season', element: <Fixtures /> }] },
                               { path: 'xi', element: <XiPicker /> },
                               { path: 'points', element: <PointsTable /> },
+                              { path: 'points/team/:teamId', element: <TeamPoints /> },
                             ],
                           },
                         ],

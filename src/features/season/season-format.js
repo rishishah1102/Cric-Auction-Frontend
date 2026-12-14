@@ -38,3 +38,10 @@ export function localToIso(v) {
   const d = new Date(v)
   return v && !Number.isNaN(d.getTime()) ? d.toISOString() : ''
 }
+
+// The round being played: the latest one whose XIs have locked, else the first.
+export function activeRound(rounds) {
+  const sorted = [...(rounds || [])].sort((a, b) => a.number - b.number)
+  const played = sorted.filter((r) => liveStatus(r) !== 'open' && liveStatus(r) !== 'soon')
+  return played[played.length - 1] || sorted[0] || null
+}

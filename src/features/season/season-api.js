@@ -7,8 +7,7 @@ export { seasonKey }
 export const roundsKey = (id) => [...seasonKey(id), 'rounds']
 export const fixturesKey = (id, roundId = 'all') => [...seasonKey(id), 'fixtures', roundId]
 export const lineupsKey = (id, roundId) => [...seasonKey(id), 'lineups', roundId]
-export const roundPointsKey = (id, roundId) => [...seasonKey(id), 'round-points', roundId]
-export const roundScoreboardKey = (id, roundId) => [...seasonKey(id), 'round-scoreboard', roundId]
+export const pointsGridKey = (id, roundId = 'all', teamId = 'all') => [...seasonKey(id), 'points-grid', roundId, teamId]
 export const standingsKey = (id) => [...seasonKey(id), 'standings']
 export const playerStandingsKey = (id, teamId = 'all') => [...seasonKey(id), 'standings', 'players', teamId]
 export const fixturePointsKey = (id, fixtureId) => [...seasonKey(id), 'points', fixtureId]
@@ -44,8 +43,8 @@ export async function getLineups(id, roundId, signal) {
 export const saveLineup = (id, roundId, teamId, playerIds) =>
   api(`${base(id)}/rounds/${encodeURIComponent(roundId)}/lineups/${encodeURIComponent(teamId)}`, { method: 'PUT', body: { playerIds } })
 
-export const getRoundPoints = (id, roundId, signal) => api(`${base(id)}/rounds/${encodeURIComponent(roundId)}/points`, { signal })
-export const getRoundScoreboard = (id, roundId, signal) => api(`${base(id)}/rounds/${encodeURIComponent(roundId)}/scoreboard`, { signal })
+export const getPointsGrid = (id, { roundId, teamId } = {}, signal) =>
+  api(`${base(id)}/points/players`, { query: { ...(roundId ? { roundId } : {}), ...(teamId ? { teamId } : {}) }, signal })
 export const getStandings = (id, signal) => api(`${base(id)}/standings`, { signal })
 export async function getPlayerStandings(id, { teamId, limit } = {}, signal) {
   return list(await api(`${base(id)}/standings/players`, { query: { teamId, limit }, signal }))
