@@ -342,3 +342,29 @@ button.xp-ghost.add{background:rgba(0,0,0,.18);cursor:pointer;color:rgba(255,255
 button.xp-ghost.add:hover,button.xp-ghost.add:focus-visible{border-color:var(--volt);color:var(--volt);background:rgba(0,0,0,.3);outline:none}
 button.xp-ghost.add:active{transform:scale(.94)}
 .ft-picker.in-sheet{padding:0;border:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;margin-bottom:var(--s3)}
+
+/* round sheet: matches and XI window */
+.rs-group{display:grid;gap:var(--s2);margin:0;padding:var(--s3);border:1px solid var(--line2);border-radius:14px;min-width:0}
+.rs-group>legend{padding:0 6px}
+.rs-none{margin:0}
+.rs-matches{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rs-m{display:flex;align-items:center;gap:var(--s2);min-height:48px;padding:6px 6px 6px 12px;border-radius:10px;background:rgba(var(--deep-rgb),.55);border:1px solid var(--line);min-width:0;animation:ft-row .25s both}
+.rs-m.new{border-color:rgba(var(--acc-rgb),.35)}
+.rs-m-t{flex:1;display:grid;gap:2px;min-width:0}
+.rs-m-t b{font-size:14px;font-weight:600}
+.rs-m-t small{font-size:12px;color:var(--faint)}
+.rs-m-tag{flex:none;font:700 10px/1 var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding:0 8px}
+.rs-m-x{flex:none;display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:9px;background:transparent;color:var(--dim);cursor:pointer}
+.rs-m-x:hover,.rs-m-x:focus-visible{background:rgba(255,255,255,.06);color:var(--ink)}
+.rs-pick{justify-self:start}
+.rs-window{display:grid;gap:var(--s3);grid-template-columns:minmax(0,1fr)}
+@media (min-width:600px){.rs-window{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rs-window .field-input{min-width:0;width:100%}
+.rs-note{margin:0}
+.mp-pick{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s3)}
+.mp-pick .mp-text{display:grid;gap:3px;min-width:0}
+.mp-pick.on{border-color:var(--led);background:rgba(var(--deep-rgb),.8)}
+.mp-pick:disabled{opacity:.45;cursor:not-allowed}
+.mp-tick{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--led);color:var(--led);transition:background-color .2s,color .2s}
+.mp-pick.on .mp-tick{background:var(--led);color:#0b1118}
+.mp-done{position:sticky;bottom:calc(-1 * var(--s4));display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s3) 0;background:var(--sky2);border-top:1px solid var(--line2)}

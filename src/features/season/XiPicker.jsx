@@ -15,11 +15,10 @@ import Crest from '../teams/Crest'
 import { useAuction } from '../workspace/workspace-context'
 import { useTeams } from '../teams/useTeams'
 import { Pitch, RolePicker } from './Ground'
-import LineupsList from './LineupsList'
 import TeamSwitch from './TeamSwitch'
 import Sheet from '../../components/ui/Sheet'
 import { getLineups, invalidateSeason, lineupsKey, listRounds, roundsKey, saveLineup } from './season-api'
-import { ROUND_STATUS, liveStatus, lockLabel, nextOpenRound } from './season-format'
+import { ROUND_STATUS, liveStatus, lockLabel, nextOpenRound, opensLabel } from './season-format'
 import { usePlayerNames, useSquad } from './useSquad'
 import { ROLE_ORDER, XI_RULES, checkXI } from './xi-rules'
 import './season.css'
@@ -64,12 +63,13 @@ export default function XiPicker() {
   const lineups = useQuery({ queryKey: lk || ['season-xi-idle'], enabled: Boolean(round), queryFn: ({ signal }) => getLineups(id, round.id, signal) })
 
   const teamList = useMemo(() => teams.data || [], [teams.data])
-  const canPick = isAdmin || (role === 'owner' && Boolean(myTeam))
+  // Everyone sees the same page and can browse any team; only the team's owner (in the
+  // XI window) or an admin (any time) can change an XI.
+  const canPick = true
   const team = useMemo(() => {
-    if (!canPick) return null
-    const want = isAdmin ? params.get('team') || teamList[0]?.id : myTeam
-    return teamList.find((t) => t.id === want) || (isAdmin ? teamList[0] : null) || null
-  }, [canPick, isAdmin, params, teamList, myTeam])
+    const want = params.get('team') || myTeam || teamList[0]?.id
+    return teamList.find((t) => t.id === want) || teamList[0] || null
+  }, [params, teamList, myTeam])
 
   // Pin the resolved round into the URL so the page stays on it after it locks.
   const roundParam = params.get('round')
@@ -85,9 +85,12 @@ export default function XiPicker() {
   // Re-evaluate when the lock passes so the page flips to the locked view without a click.
   const [, setTick] = useState(0)
   const locksAt = round?.locksAt
+  const opensAt = round?.opensAt
+  // Next moment the status flips: the XI opening, else the lock.
+  const flipAt = status === 'soon' ? opensAt : locksAt
   useEffect(() => {
-    if (!locksAt) return undefined
-    const ms = new Date(locksAt).getTime() - Date.now()
+    if (!flipAt) return undefined
+    const ms = new Date(flipAt).getTime() - Date.now()
     if (!(ms > 0) || ms > 2_000_000_000) return undefined
     const t = window.setTimeout(() => {
       setTick((n) => n + 1)
@@ -95,7 +98,7 @@ export default function XiPicker() {
       qc.invalidateQueries({ queryKey: lineupsKey(id, round.id) })
     }, ms + 500)
     return () => window.clearTimeout(t)
-  }, [locksAt, qc, id, round?.id])
+  }, [flipAt, qc, id, round?.id])
 
   const entry = lineups.data?.find((e) => e.teamId === team?.id) || null
   const key = round && team ? `${round.id}.${team.id}` : ''
@@ -116,7 +119,7 @@ export default function XiPicker() {
   const missing = useMemo(() => new Set(entry?.missing || []), [entry])
   const serverIds = useMemo(() => (entry ? entry.playerIds.filter((x) => !missing.has(x)) : []), [entry, missing])
   const editable = Boolean(entry) && !entry.hidden && (isAdmin || (role === 'owner' && team?.id === myTeam && status === 'open'))
-  const lockedEdit = editable && status !== 'open'
+  const lockedEdit = editable && (status === 'locked' || status === 'scored')
   const picks = useMemo(
     () => (editable ? (draft ?? serverIds) : entry?.playerIds || []).filter((x) => pool.has(x)),
     [editable, draft, serverIds, entry, pool],
@@ -151,6 +154,7 @@ export default function XiPicker() {
       if (ctx) qc.setQueryData(ctx.k, ctx.prev)
       if (e.code === 'LINEUP_INVALID') setServerErr({ key: `${v.roundId}.${v.teamId}`, fields: e.fieldsFlat?.() || {} })
       else if (e.code === 'ROUND_LOCKED') setLockHit({ roundId: v.roundId, message: e.message, ids: v.ids })
+      else if (e.code === 'ROUND_NOT_OPEN') { qc.invalidateQueries({ queryKey: roundsKey(id) }); show({ tone: 'warn', title: 'XI picks for this round have not opened yet. Your picks are kept as a draft.' }) }
       else show({ tone: 'warn', title: e.message || 'Could not save the XI.' })
     },
     onSuccess: (_d, v) => {
@@ -209,7 +213,7 @@ export default function XiPicker() {
     <section className="xi" aria-label="Weekly XI">
       {lineups.isError && <ErrorState error={lineups.error} onRetry={() => lineups.refetch()} />}
       {!lineups.isError && !entryReady && <div aria-busy="true"><Skeleton h={420} r={20} /></div>}
-      {entryReady && canPick && !team && <EmptyState title="No team to pick for" body="Create teams first." />}
+      {entryReady && canPick && !team && <EmptyState title="No teams yet" body="XIs show up here once teams are created." />}
 
       {showSheet && (
         <div className="ft" style={teamVars(team.color)}>
@@ -220,15 +224,16 @@ export default function XiPicker() {
                 <span className="ft-eye">Playing XI · {round.name}</span>
                 <h2 className="ft-name">{team.name}</h2>
               </div>
-              {isAdmin && teamList.length > 1 && (
+              {teamList.length > 1 && (
                 <TeamSwitch teams={teamList} value={team.id} onChange={(tid) => setParam('team', tid)} />
               )}
             </div>
 
             <div className="ft-lockrow">
               <Pill tone={sTone}>{sLabel}</Pill>
-              <span className="mini">{lockLabel(round.locksAt)}</span>
+              <span className="mini">{status === 'soon' ? `${opensLabel(round.opensAt)} · ${lockLabel(round.locksAt).replace('Locks', 'closes')}` : lockLabel(round.locksAt)}</span>
               {status === 'open' && <span className="ft-cd"><span className="ft-cd-l">Locks in</span><Countdown at={round.locksAt} /></span>}
+              {status === 'soon' && <span className="ft-cd"><span className="ft-cd-l">Opens in</span><Countdown at={round.opensAt} /></span>}
             </div>
 
             <div className="ft-stats">
@@ -252,9 +257,9 @@ export default function XiPicker() {
             )}
           </div>
 
-          {entry.hidden && <p className="xi-note">Hidden until round locks</p>}
+          {entry.hidden && <p className="xi-note">{team.name}'s XI stays hidden until picks close.</p>}
           {lockedEdit && <p className="xi-note warn" role="status">Editing a locked round: changes recompute points. Only players in the squad at lock count.</p>}
-          {!editable && !entry.hidden && <p className="xi-note" role="status">{status === 'open' ? 'You can view this XI but not change it.' : 'This round is locked. The XI is frozen.'}</p>}
+          {!editable && !entry.hidden && <p className="xi-note" role="status">{status === 'soon' && team.id !== myTeam ? `Viewing ${team.name}. XI picks open ${opensLabel(round.opensAt).replace('Opens ', '')}.` : status === 'soon' ? `XI picks open ${opensLabel(round.opensAt).replace('Opens ', '')}. You can plan your XI then.` : status === 'open' ? (team.id === myTeam ? 'You can view this XI but not change it.' : `Viewing ${team.name}. Only its owner can change this XI.`) : 'This round is locked. The XI is frozen.'}</p>}
           {entry.missing.length > 0 && <p className="xi-note warn" role="status">{nameList(entry.missing, pool)} left {team.id === myTeam ? 'your' : 'this'} squad; pick replacements.</p>}
           {entry.frozen && entry.dropped.length > 0 && <p className="xi-note warn" role="status">Dropped at lock: {nameList(entry.dropped, pool)}.</p>}
           {lockBanner && (
@@ -268,7 +273,7 @@ export default function XiPicker() {
           )}
 
           <div className="ft-view" role="tablist" aria-label="View">
-            <button type="button" role="tab" aria-selected={view === 'pick'} className={view === 'pick' ? 'on' : ''} onClick={() => setView('pick')}><Icon name="list" size={16} />Pick players</button>
+            <button type="button" role="tab" aria-selected={view === 'pick'} className={view === 'pick' ? 'on' : ''} onClick={() => setView('pick')}><Icon name="list" size={16} />{editable ? 'Pick players' : 'List view'}</button>
             <button type="button" role="tab" aria-selected={view === 'ground'} className={view === 'ground' ? 'on' : ''} onClick={() => setView('ground')}><Icon name="shield" size={16} />Ground view</button>
           </div>
           <div className="ft-body" data-view={view}>
@@ -283,15 +288,6 @@ export default function XiPicker() {
         </div>
       )}
 
-      {entryReady && !canPick && (
-        <>
-          <header className="xi-head-ro">
-            <h2 className="h-display">Playing XI</h2>
-            <span className="mini">{round.name} · {lockLabel(round.locksAt)}</span>
-          </header>
-          <LineupsList auctionId={id} entries={lineups.data} teams={teamList} myTeamId={myTeam} />
-        </>
-      )}
     </section>
   )
 }

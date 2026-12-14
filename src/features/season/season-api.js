@@ -24,7 +24,7 @@ const list = (r) => (Array.isArray(r) ? r : r?.data || [])
 export async function listRounds(id, signal) {
   return list(await api(`${base(id)}/rounds`, { signal }))
 }
-export const createRound = (id, { name, locksAt }) => api(`${base(id)}/rounds`, { method: 'POST', body: { name, locksAt } })
+export const createRound = (id, { name, opensAt, locksAt }) => api(`${base(id)}/rounds`, { method: 'POST', body: { name, locksAt, ...(opensAt ? { opensAt } : {}) } })
 export const updateRound = (id, roundId, patch) => api(`${base(id)}/rounds/${encodeURIComponent(roundId)}`, { method: 'PATCH', body: patch })
 export const deleteRound = (id, roundId) => api(`${base(id)}/rounds/${encodeURIComponent(roundId)}`, { method: 'DELETE' })
 

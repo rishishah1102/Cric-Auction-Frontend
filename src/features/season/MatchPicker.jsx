@@ -4,6 +4,7 @@ import { formatDate, formatTime } from '../../lib/format'
 import Button from '../../components/ui/Button'
 import Field from '../../components/ui/Field'
 import Sheet from '../../components/ui/Sheet'
+import Icon from '../../components/ui/Icon'
 import Skeleton from '../../components/ui/Skeleton'
 import { cbMatchesKey, cbUsageKey, getCbMatches, getCbUsage } from './season-api'
 
@@ -18,7 +19,9 @@ function useDebounced(value, ms) {
   return v
 }
 
-function Body({ auctionId, onPick, onClose }) {
+function Body({ auctionId, onPick, onClose, multi, picked, taken }) {
+  const [chosen, setChosen] = useState(() => new Map((picked || []).map((m) => [m.id, m])))
+  const flip = (m) => setChosen((c) => { const n = new Map(c); if (n.has(m.id)) n.delete(m.id); else n.set(m.id, m); return n })
   const qc = useQueryClient()
   const [text, setText] = useState('')
   const q = useDebounced(text.trim(), 300)
@@ -82,25 +85,46 @@ function Body({ auctionId, onPick, onClose }) {
         <p className="mini">No matches found{q ? ` for "${q}"` : ''}.</p>
       ) : (
         <ul className="mp-list">
-          {list.map((m) => (
-            <li key={m.id}>
-              <button type="button" className="mp-item" onClick={() => onPick(m)}>
+          {list.map((m) => {
+            const used = taken?.has(m.id)
+            const on = chosen.has(m.id)
+            const body = (
+              <>
                 <span className="mp-series ellipsis">{m.seriesName}</span>
                 <span className="mp-teams ellipsis">{m.team1?.short} v {m.team2?.short}{m.desc ? <small> · {m.desc}</small> : null}</span>
-                <span className="mini ellipsis">{m.state} · {formatDate(m.startsAt)} · {formatTime(m.startsAt)}</span>
-              </button>
-            </li>
-          ))}
+                <span className="mini ellipsis">{used ? 'Already a fixture · ' : ''}{m.state} · {formatDate(m.startsAt)} · {formatTime(m.startsAt)}</span>
+              </>
+            )
+            return (
+              <li key={m.id}>
+                {multi ? (
+                  <button type="button" className={`mp-item mp-pick${on ? ' on' : ''}`} data-mid={m.id} disabled={used} aria-pressed={on} onClick={() => flip(m)}>
+                    <span className="mp-text">{body}</span>
+                    <span className="mp-tick" aria-hidden="true"><Icon name={on ? 'check' : 'plus'} size={16} /></span>
+                  </button>
+                ) : (
+                  <button type="button" className="mp-item" onClick={() => onPick(m)}>{body}</button>
+                )}
+              </li>
+            )
+          })}
         </ul>
+      )}
+      {multi && (
+        <div className="mp-done">
+          <span className="mini">{chosen.size ? `${chosen.size} selected` : 'Tap matches to select them'}</span>
+          <Button onClick={() => onPick([...chosen.values()])}>{chosen.size ? `Use ${chosen.size} ${chosen.size === 1 ? 'match' : 'matches'}` : 'Done'}</Button>
+        </div>
       )}
     </div>
   )
 }
 
-export default function MatchPicker({ auctionId, onPick, onClose }) {
+// multi: pick several matches; onPick then receives the whole list.
+export default function MatchPicker({ auctionId, onPick, onClose, multi = false, picked, taken }) {
   return (
-    <Sheet open onClose={onClose} title="Cricbuzz match">
-      <Body auctionId={auctionId} onPick={onPick} onClose={onClose} />
+    <Sheet open onClose={onClose} title={multi ? 'Select matches' : 'Cricbuzz match'}>
+      <Body auctionId={auctionId} onPick={onPick} onClose={onClose} multi={multi} picked={picked} taken={taken} />
     </Sheet>
   )
 }

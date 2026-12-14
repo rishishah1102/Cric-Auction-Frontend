@@ -57,7 +57,7 @@ export function Pitch({ xi, color, editable, onToggle, onAdd }) {
             <li key={i} className="xp-slot" aria-hidden={editable && onAdd ? undefined : 'true'}>
               {editable && onAdd
                 ? <button type="button" className="xp-ghost add" onClick={onAdd} aria-label="Add a player to the XI"><Icon name="plus" size={18} /></button>
-                : <span className="xp-ghost"><Icon name="plus" size={16} /></span>}
+                : <span className="xp-ghost">{editable && <Icon name="plus" size={16} />}</span>}
             </li>
           ))}</ul>
         </div>
@@ -91,10 +91,12 @@ export function RolePicker({ xi, squad, color, editable, onToggle, ranges, initi
           )
         })}
       </div>
-      <p className="ft-hint">
-        <span>Pick {lo === hi ? lo : `${lo}–${hi}`} {cur[2]}</span>
-        <span className={`ft-hint-n${picked >= lo ? ' ok' : ''}`}>{picked} picked</span>
-      </p>
+      {editable && (
+        <p className="ft-hint">
+          <span>Pick {lo === hi ? lo : `${lo}–${hi}`} {cur[2]}</span>
+          <span className={`ft-hint-n${picked >= lo ? ' ok' : ''}`}>{picked} picked</span>
+        </p>
+      )}
       {list.length === 0 ? <p className="mini ft-empty">No {cur[2].toLowerCase()} in this squad.</p> : (
         <ul className="ft-list">
           {list.map((p, i) => {
@@ -107,7 +109,7 @@ export function RolePicker({ xi, squad, color, editable, onToggle, ranges, initi
                   <b className="ellipsis">{p.name}</b>
                   <small>{cur[2].replace(/s$/, '')}{p.overseas && <><span aria-hidden="true"> · </span><Overseas size={12} /></>}</small>
                 </span>
-                <span className={`ft-add${on ? ' on' : ''}`} aria-hidden="true"><Icon name={on ? 'check' : 'plus'} size={16} /></span>
+                {(editable || on) && <span className={`ft-add${on ? ' on' : ''}`} aria-hidden="true"><Icon name={on ? 'check' : 'plus'} size={16} /></span>}
               </>
             )
             return (

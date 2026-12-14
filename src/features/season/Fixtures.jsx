@@ -12,7 +12,7 @@ import Skeleton from '../../components/ui/Skeleton'
 import Countdown from '../workspace/Countdown'
 import { useAuction } from '../workspace/workspace-context'
 import { fixturesKey, listFixtures, listRounds, roundsKey } from './season-api'
-import { FIXTURE_STATUS, ROUND_STATUS, SOURCE_PILL, liveStatus, lockLabel, nextOpenRound } from './season-format'
+import { FIXTURE_STATUS, ROUND_STATUS, SOURCE_PILL, liveStatus, lockLabel, nextOpenRound, opensLabel } from './season-format'
 import './season.css'
 
 const RoundSheet = lazy(() => import('./RoundSheet'))
@@ -54,7 +54,7 @@ function RoundCard({ round, fixtures, expanded, onToggle, base, isAdmin, onEditR
           <button type="button" className="rc-toggle" aria-expanded={expanded} aria-controls={bodyId} onClick={onToggle}>
             <span className="rc-title">
               <strong title={round.name}>Round {round.number} · {round.name}</strong>
-              <span className="mini">{lockLabel(round.locksAt)} · {fixtures.length} {fixtures.length === 1 ? 'fixture' : 'fixtures'}</span>
+              <span className="mini">{round.opensAt && status === 'soon' ? `XI ${opensLabel(round.opensAt).toLowerCase()} · ` : 'XI '}{lockLabel(round.locksAt).replace('Locks', 'closes')} · {fixtures.length} {fixtures.length === 1 ? 'match' : 'matches'}</span>
             </span>
             <Pill tone={tone}>{label}</Pill>
             <span className={`rc-chev${expanded ? ' on' : ''}`} aria-hidden="true">&#9662;</span>
@@ -63,10 +63,10 @@ function RoundCard({ round, fixtures, expanded, onToggle, base, isAdmin, onEditR
         </div>
         {expanded && (
           <div id={bodyId} className="rc-body">
-            {status === 'open' && (
+            {(status === 'open' || status === 'soon') && (
               <div className="rc-cd">
-                <span className="mini">Locks in</span>
-                <Countdown at={round.locksAt} />
+                <span className="mini">{status === 'soon' ? 'XI opens in' : 'XI closes in'}</span>
+                <Countdown at={status === 'soon' ? round.opensAt : round.locksAt} />
               </div>
             )}
             {fixtures.length === 0 ? (
@@ -107,6 +107,7 @@ export default function Fixtures() {
     }
     return m
   }, [fixtures.data])
+  const taken = useMemo(() => new Set((fixtures.data || []).map((x) => x.cricbuzzMatchId).filter(Boolean)), [fixtures.data])
   const focus = useMemo(() => (list ? (nextOpenRound(list) || list[list.length - 1] || null) : null), [list])
   const nextNo = list?.length ? list[list.length - 1].number + 1 : 1
   const close = () => setSheet(null)
@@ -175,6 +176,7 @@ export default function Fixtures() {
         <Suspense fallback={null}>
           {sheet.kind === 'round' ? (
         <RoundSheet key={`${sheet.item?.id}:${sheet.epoch || 0}`} auctionId={id} round={sheet.item} onClose={close} onStale={onStale}
+          fixtures={sheet.item ? byRound.get(sheet.item.id) || [] : []} taken={taken}
           nextHint={sheet.item || nextNo === 1 ? undefined : `Must lock after round ${nextNo - 1} locks.`} />
           ) : list && (
         <FixtureSheet key={`${sheet.item?.id}:${sheet.epoch || 0}`} auctionId={id} fixture={sheet.item} rounds={list}
