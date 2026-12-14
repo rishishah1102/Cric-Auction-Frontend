@@ -28,20 +28,12 @@ function PitchSlot({ p, color, editable, onToggle }) {
 }
 
 // The XI drawn as a field: keepers at the top, then batters, all-rounders and
-// bowlers, with dashed open slots up to eleven. Next to it, the whole squad
-// grouped by role with an add/remove control per player.
-export default function Ground({ xi, squad, color, editable, onToggle: toggle }) {
-  const [role, setRole] = useState('')
-  const onToggle = (id) => {
-    toggle(id)
-    requestAnimationFrame(() => document.querySelector(`[data-pid="${id}"]`)?.focus())
-  }
-  const inXi = new Set(xi.map((p) => p.id))
+// bowlers, with dashed open slots up to eleven.
+export function Pitch({ xi, color, editable, onToggle }) {
   const rows = ROLE_ORDER.map(([r, short]) => [short, xi.filter((p) => p.role === r)]).filter(([, l]) => l.length)
   const other = xi.filter((p) => !ROLE_ORDER.some((r) => r[0] === p.role))
   if (other.length) rows.push(['', other])
   const empty = Math.max(0, XI_RULES.size - xi.length)
-  const full = xi.length >= XI_RULES.size
   const drop = (e) => {
     if (!editable) return
     e.preventDefault()
@@ -49,68 +41,80 @@ export default function Ground({ xi, squad, color, editable, onToggle: toggle })
     if (id && e.dataTransfer.getData('application/x-xi-from') === 'squad') onToggle(id)
   }
   const over = (e) => { if (editable) e.preventDefault() }
-  const groups = ROLE_ORDER.map(([r, , label]) => [r, label, squad.filter((p) => p.role === r)]).filter(([, , l]) => l.length)
-
   return (
-    <div className="xi-board">
-      <section className="xi-turf" aria-label="Playing XI" onDragOver={over} onDrop={drop}>
-        <div className="xi-turf-art" aria-hidden="true"><i className="xi-strip" /><i className="xi-ring" /></div>
-        {rows.map(([short, list]) => (
-          <div key={short || 'other'} className="xp-row">
-            {short && <span className="xp-rl">{short}</span>}
-            <ul>{list.map((p) => <PitchSlot key={p.id} p={p} color={color} editable={editable} onToggle={onToggle} />)}</ul>
-          </div>
-        ))}
-        {empty > 0 && (
-          <div className="xp-row">
-            <span className="xp-rl">Open</span>
-            <ul>{Array.from({ length: empty }, (_, i) => <li key={i} className="xp-slot" aria-hidden="true"><span className="xp-ghost"><Icon name="plus" size={16} /></span></li>)}</ul>
-          </div>
-        )}
-        {xi.length === 0 && <p className="xp-hint">{editable ? 'Add players from the squad to build your XI.' : 'No XI picked yet.'}</p>}
-      </section>
+    <section className="xi-turf" aria-label="Playing XI" onDragOver={over} onDrop={drop}>
+      <div className="xi-turf-art" aria-hidden="true"><i className="xi-strip" /><i className="xi-ring" /></div>
+      {rows.map(([short, list]) => (
+        <div key={short || 'other'} className="xp-row">
+          {short && <span className="xp-rl">{short}</span>}
+          <ul>{list.map((p) => <PitchSlot key={p.id} p={p} color={color} editable={editable} onToggle={onToggle} />)}</ul>
+        </div>
+      ))}
+      {empty > 0 && (
+        <div className="xp-row">
+          <span className="xp-rl">Open</span>
+          <ul>{Array.from({ length: empty }, (_, i) => <li key={i} className="xp-slot" aria-hidden="true"><span className="xp-ghost"><Icon name="plus" size={16} /></span></li>)}</ul>
+        </div>
+      )}
+      {xi.length === 0 && <p className="xp-hint">{editable ? 'Tap players in the squad to build your XI.' : 'No XI picked yet.'}</p>}
+    </section>
+  )
+}
 
-      <section className="xi-squad glass" aria-label="Squad">
-        <header className="xs-head">
-          <h3 className="card-h">Squad <span className="num dim">{squad.length}</span></h3>
-          <div className="xs-filter" role="group" aria-label="Filter by role">
-            <button type="button" className={`chip${!role ? ' on' : ''}`} aria-pressed={!role} onClick={() => setRole('')}>All</button>
-            {ROLE_ORDER.filter(([r]) => squad.some((p) => p.role === r)).map(([r, short]) => (
-              <button key={r} type="button" className={`chip${role === r ? ' on' : ''}`} aria-pressed={role === r} onClick={() => setRole(role === r ? '' : r)}>{short}</button>
-            ))}
-          </div>
-        </header>
-        {squad.length === 0 ? <p className="mini">This team has no players yet.</p> : (
-          <div className="xs-list">
-            {groups.filter(([r]) => !role || r === role).map(([r, label, list]) => (
-              <div key={r} className="xs-group">
-                <h4 className="xs-gh">{label} <span className="num">{list.filter((p) => inXi.has(p.id)).length}/{list.length}</span></h4>
-                <ul>
-                  {list.map((p) => {
-                    const on = inXi.has(p.id)
-                    const blocked = !on && full
-                    return (
-                      <li key={p.id}>
-                        <div className={`xs-row${on ? ' on' : ''}`} draggable={editable && !on}
-                          onDragStart={(e) => { e.dataTransfer.setData('text/plain', p.id); e.dataTransfer.setData('application/x-xi-from', 'squad') }}>
-                          <Jersey number={p.number} color={color} size={30} />
-                          <span className="xs-name ellipsis">{p.name}{p.overseas && <Overseas size={11} />}</span>
-                          {editable ? (
-                            <button type="button" className={`xs-btn${on ? ' on' : ''}`} data-pid={on ? undefined : p.id} disabled={blocked}
-                              aria-pressed={on} aria-label={`${on ? 'Remove from' : 'Add to'} the XI: ${p.name}`} onClick={() => onToggle(p.id)}>
-                              <Icon name={on ? 'check' : 'plus'} size={16} />
-                            </button>
-                          ) : on && <span className="xs-in">In XI</span>}
-                        </div>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-    </div>
+// Fantasy-style picker: one tab per role with its count and allowed range,
+// then that role's players with a circular add/remove control.
+export function RolePicker({ xi, squad, color, editable, onToggle, ranges }) {
+  const present = ROLE_ORDER.filter(([r]) => squad.some((p) => p.role === r))
+  const [tab, setTab] = useState(present[0]?.[0] || 'keeper')
+  const inXi = new Set(xi.map((p) => p.id))
+  const full = xi.length >= XI_RULES.size
+  const cur = ROLE_ORDER.find(([r]) => r === tab) || ROLE_ORDER[0]
+  const list = squad.filter((p) => p.role === tab)
+  const [lo, hi] = ranges[tab] || [0, XI_RULES.size]
+  const picked = list.filter((p) => inXi.has(p.id)).length
+  return (
+    <section className="ft-picker glass" aria-label="Squad">
+      <div className="ft-tabs" role="tablist" aria-label="Role">
+        {ROLE_ORDER.map(([r, short]) => {
+          const n = xi.filter((p) => p.role === r).length
+          const [min] = ranges[r] || [0]
+          return (
+            <button key={r} type="button" role="tab" aria-selected={tab === r} className={`ft-tab${tab === r ? ' on' : ''}${n >= min && min > 0 ? ' met' : ''}`} onClick={() => setTab(r)}>
+              {short}<span className="num">({n})</span>
+            </button>
+          )
+        })}
+      </div>
+      <p className="ft-hint">
+        <span>Pick {lo === hi ? lo : `${lo}–${hi}`} {cur[2]}</span>
+        <span className={`ft-hint-n${picked >= lo ? ' ok' : ''}`}>{picked} picked</span>
+      </p>
+      {list.length === 0 ? <p className="mini ft-empty">No {cur[2].toLowerCase()} in this squad.</p> : (
+        <ul className="ft-list">
+          {list.map((p, i) => {
+            const on = inXi.has(p.id)
+            const blocked = !on && (full || picked >= hi)
+            const inner = (
+              <>
+                <span className="ft-av"><Jersey number={p.number} color={color} size={36} /></span>
+                <span className="ft-who">
+                  <b className="ellipsis">{p.name}</b>
+                  <small>{cur[2].replace(/s$/, '')}{p.overseas && <><span aria-hidden="true"> · </span><Overseas size={12} /></>}</small>
+                </span>
+                <span className={`ft-add${on ? ' on' : ''}`} aria-hidden="true"><Icon name={on ? 'check' : 'plus'} size={16} /></span>
+              </>
+            )
+            return (
+              <li key={p.id} style={{ animationDelay: `${Math.min(i, 10) * 25}ms` }}>
+                {editable ? (
+                  <button type="button" className={`ft-row${on ? ' on' : ''}`} data-pid={on ? undefined : p.id} disabled={blocked}
+                    aria-pressed={on} aria-label={`${on ? 'Remove from' : 'Add to'} the XI: ${p.name}`} onClick={() => onToggle(p.id)}>{inner}</button>
+                ) : <div className={`ft-row ro${on ? ' on' : ''}`}>{inner}</div>}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
   )
 }
