@@ -3,9 +3,11 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api'
 import Button from '../../components/ui/Button'
 import Icon from '../../components/ui/Icon'
+import Segmented from '../../components/ui/Segmented'
 import Sheet from '../../components/ui/Sheet'
 import { useToast } from '../../components/ui/toast-context'
 import { useAuction } from '../workspace/workspace-context'
+import CricbuzzImport from './CricbuzzImport'
 import { refreshAuctionData } from './players-model'
 
 const MAX_BYTES = 2 * 1024 * 1024
@@ -18,7 +20,21 @@ function importMessage(e) {
   return e.message
 }
 
+const FROM = [{ value: 'cricbuzz', label: 'From Cricbuzz' }, { value: 'excel', label: 'From Excel' }]
+
 export default function ImportPlayers({ onClose }) {
+  const { auction } = useAuction()
+  const ipl = auction.kind === 'fantasy'
+  const [from, setFrom] = useState(ipl ? 'cricbuzz' : 'excel')
+  return (
+    <Sheet open onClose={onClose} title="Import players">
+      {ipl && <div className="ip-from"><Segmented label="Import from" options={FROM} value={from} onChange={setFrom} /></div>}
+      {from === 'cricbuzz' ? <CricbuzzImport onClose={onClose} /> : <ExcelImport onClose={onClose} />}
+    </Sheet>
+  )
+}
+
+function ExcelImport({ onClose }) {
   const { auction } = useAuction()
   const qc = useQueryClient()
   const { show } = useToast()
@@ -86,7 +102,6 @@ export default function ImportPlayers({ onClose }) {
   const importing = run.isPending && !run.variables?.dryRun
 
   return (
-    <Sheet open onClose={onClose} title="Import players">
       <div className="ip">
         <p className="dim">Upload an Excel file (.xlsx, up to 1000 players, 2 MB). We check every row first; nothing is added until all rows pass.</p>
         <div className="ip-actions">
@@ -125,6 +140,5 @@ export default function ImportPlayers({ onClose }) {
           </Button>
         </div>
       </div>
-    </Sheet>
   )
 }

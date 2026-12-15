@@ -79,3 +79,48 @@
   .pl-full{display:none}
   .pl-short{display:inline}
 }
+
+/* import from Cricbuzz */
+.ip-from{margin-bottom:var(--s3)}
+.cbi{display:grid;gap:var(--s3);min-width:0}
+.cbi-find{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s2);align-items:start}
+.cbi-find .btn{margin-top:24px}
+.cbi-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);flex-wrap:wrap;animation:cbi-in .3s both}
+.cbi-head>div{display:grid;gap:2px;min-width:0}
+.cbi-sname{font-size:16px}
+.cbi-teams{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}
+.cbi-team{border:1px solid var(--line2);border-radius:14px;background:var(--glass2);overflow:hidden;animation:cbi-in .3s both;transition:border-color .2s}
+.cbi-team.open{border-color:rgba(var(--acc-rgb),.45)}
+.cbi-th{display:flex;align-items:center;gap:var(--s2);padding:6px 8px 6px 0}
+.cbi-tname{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s2);text-align:left;padding:8px var(--s3);color:inherit;background:none;border:0;cursor:pointer}
+.cbi-tname b{font-size:15px}
+.cbi-tname small{grid-column:1}
+.cbi-chev{grid-row:1/3;grid-column:2;align-self:center;transform:rotate(-90deg);transition:transform .25s;color:var(--dim)}
+.cbi-team.open .cbi-chev{transform:rotate(90deg)}
+.cbi-code input{width:64px;height:36px;border-radius:10px;border:1px solid var(--line2);background:var(--sky2,rgba(0,0,0,.2));color:var(--ink);text-align:center;font:700 13px/1 var(--f-ui);letter-spacing:.04em}
+.cbi-code input:focus{outline:none;border-color:var(--volt)}
+.cbi-body{padding:0 var(--s3) var(--s3);display:grid;gap:var(--s2)}
+.cbi-all{display:flex;align-items:center;gap:var(--s2);min-height:36px;font-size:13px;color:var(--dim);cursor:pointer}
+.cbi-all input,.cbi-pick input{width:20px;height:20px;flex:none;accent-color:var(--volt)}
+.cbi-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+.cbi-p{display:flex;align-items:center;gap:var(--s2);min-height:52px;padding:6px 8px;border-radius:10px;border:1px solid transparent;background:rgba(255,255,255,.03);animation:cbi-in .3s both;animation-delay:calc(min(var(--i),20) * 18ms);transition:border-color .2s,background-color .2s}
+.cbi-p.on{border-color:rgba(var(--acc-rgb),.35);background:rgba(var(--acc-rgb),.07)}
+.cbi-p.done{opacity:.55}
+.cbi-pick{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s2);cursor:pointer}
+.cbi-who{display:grid;gap:2px;min-width:0}
+.cbi-who b{font-size:15px;font-weight:600;color:var(--ink);white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.cbi-who small{font-size:12px;color:var(--dim)}
+.cbi-c{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:6px;border-radius:50%;background:var(--volt);color:#111;font:800 10px/1 var(--f-ui);font-style:normal;vertical-align:1px}
+.cbi-opts{display:flex;gap:6px;flex:none}
+.cbi-opts select{height:32px;border-radius:8px;border:1px solid var(--line2);background:var(--glass);color:var(--ink);font:600 12px/1 var(--f-ui);padding:0 4px}
+.cbi-os{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 8px;border-radius:8px;border:1px solid var(--line2);background:none;color:var(--dim);font:700 11px/1 var(--f-ui);cursor:pointer;transition:all .2s}
+.cbi-os.on{border-color:var(--ck,#3dc5ff);color:var(--ck,#3dc5ff);background:rgba(61,197,255,.12)}
+.cbi-tag{font:700 11px/1 var(--f-ui);color:var(--dim)}
+.cbi-defaults{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}
+@keyframes cbi-in{from{opacity:0;transform:translateY(6px)}}
+@media (max-width:599px){
+  .cbi-find{grid-template-columns:minmax(0,1fr)}
+  .cbi-find .btn{margin-top:0}
+  .cbi-defaults{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){.cbi-head,.cbi-team,.cbi-p{animation:none}}

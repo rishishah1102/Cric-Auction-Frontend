@@ -44,7 +44,8 @@ body:has(.sheet-backdrop){overscroll-behavior:contain}
 .sheet-grip{align-self:center;width:36px;height:4px;border-radius:2px;background:var(--line2);margin-bottom:var(--s2)}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}
 .sheet-title{font:800 22px/1 var(--f-disp);text-transform:var(--disp-tt);letter-spacing:.02em;flex:1}
-.sheet-body{overflow:auto;padding:var(--s3) 0 0;overscroll-behavior:contain}
+.sheet-body{overflow:auto;padding:var(--s3) 0 0;overscroll-behavior:contain;scrollbar-width:none}
+.sheet-body::-webkit-scrollbar{display:none}
 @keyframes sheet-up{from{transform:translateY(100%)}}
 @keyframes sheet-pop{from{opacity:0;transform:scale(.96)}}
 @media (min-width:768px){
