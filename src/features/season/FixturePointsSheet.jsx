@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link } from 'react-router'
 import ErrorState from '../../components/ui/ErrorState'
 import Pill from '../../components/ui/Pill'
 import Sheet from '../../components/ui/Sheet'
@@ -38,7 +37,7 @@ function Row({ p, team }) {
   )
 }
 
-export default function FixturePointsSheet({ auctionId, fixtureId, isAdmin, base, onClose }) {
+export default function FixturePointsSheet({ auctionId, fixtureId, isAdmin, onClose }) {
   const teams = useTeams(auctionId)
   const fixtures = useQuery({ queryKey: fixturesKey(auctionId), queryFn: ({ signal }) => listFixtures(auctionId, undefined, signal) })
   const q = useQuery({ queryKey: fixturePointsKey(auctionId, fixtureId), queryFn: ({ signal }) => getFixturePoints(auctionId, fixtureId, signal) })
@@ -75,7 +74,7 @@ export default function FixturePointsSheet({ auctionId, fixtureId, isAdmin, base
                   </li>
                 ))}
               </ul>
-              {isAdmin && <Link to={`${base}/points?tab=enter&enterFixture=${encodeURIComponent(fixtureId)}`} className="btn ghost md"><span className="btn-label">Fix in Enter points</span></Link>}
+              {isAdmin && <p className="mini">Map these names from Sync points on the Points page.</p>}
             </section>
           )}
         </div>

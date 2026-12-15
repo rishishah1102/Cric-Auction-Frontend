@@ -16,7 +16,7 @@ function Row({ auctionId, u, choice, error, onChoose }) {
   return (
     <fieldset className="mp-row" disabled={!usable}>
       <legend className="mp-name"><strong>{u.name}</strong> <span className="mini">{[u.team, REASON[u.reason] || u.reason].filter(Boolean).join(' · ')}</span></legend>
-      {!usable && <p className="mini">Cricbuzz gave no id for this name, so it cannot be mapped. Enter its points by hand.</p>}
+      {!usable && <p className="mini">Cricbuzz gave no id for this name, so it cannot be mapped or scored automatically.</p>}
       {cands.map((c) => (
         <label key={c.id} className="ep-check">
           <input type="radio" name={group} checked={choice?.id === c.id} onChange={() => { setOther(false); onChoose({ id: c.id, name: c.name }) }} />

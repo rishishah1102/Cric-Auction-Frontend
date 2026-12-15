@@ -9,12 +9,12 @@ import { useTeams } from '../teams/useTeams'
 import { useAuction } from '../workspace/workspace-context'
 import Leaderboard from './Leaderboard'
 import PointsGrid from './PointsGrid'
+import SyncBar from './SyncBar'
 import SyncLine from './SyncLine'
 import { getStandings, standingsKey } from './season-api'
 import './season.css'
 
 const FixturePointsSheet = lazy(() => import('./FixturePointsSheet'))
-const EnterPoints = lazy(() => import('./EnterPoints'))
 const POLL_MS = 5000
 const POLL_MAX_MS = 120000
 
@@ -23,7 +23,7 @@ export default function PointsTable() {
   const id = auction.id
   const [params, setParams] = useSearchParams()
   const want = params.get('tab')
-  const tab = want === 'players' ? 'players' : want === 'enter' && isAdmin ? 'enter' : 'leaderboard'
+  const tab = want === 'players' ? 'players' : 'leaderboard'
   const fixtureId = params.get('fixture')
   const since = useRef(0)
   const standings = useQuery({
@@ -47,13 +47,10 @@ export default function PointsTable() {
   const options = [
     { value: 'leaderboard', label: 'Leaderboard' },
     { value: 'players', label: 'Players' },
-    ...(isAdmin ? [{ value: 'enter', label: 'Enter points' }] : []),
   ]
 
   let body
-  if (tab === 'enter') {
-    body = <Suspense fallback={<Skeleton h={120} r={12} />}><EnterPoints auctionId={id} /></Suspense>
-  } else if (tab === 'players') {
+  if (tab === 'players') {
     body = <PointsGrid auctionId={id} meta={meta} myTeam={myTeam} onFixture={(v) => patch({ fixture: v })} search />
   } else if (standings.isError) {
     body = <ErrorState error={standings.error} onRetry={() => standings.refetch()} />
@@ -69,13 +66,14 @@ export default function PointsTable() {
     <section className="pt" aria-label="Points">
       <div className="fxp-head">
         <h2 className="card-h">Points</h2>
-        <SyncLine sync={standings.data?.sync} />
+        {!isAdmin && <SyncLine sync={standings.data?.sync} />}
       </div>
+      {isAdmin && <SyncBar auctionId={id} />}
       <Segmented label="Points view" options={options} value={tab} onChange={(v) => patch({ tab: v === 'leaderboard' ? '' : v, round: '' })} />
       <div key={tab} className="pt-view">{body}</div>
       {fixtureId && (
         <Suspense fallback={null}>
-          <FixturePointsSheet auctionId={id} fixtureId={fixtureId} isAdmin={isAdmin} base={base} onClose={() => patch({ fixture: '' })} />
+          <FixturePointsSheet auctionId={id} fixtureId={fixtureId} isAdmin={isAdmin} onClose={() => patch({ fixture: '' })} />
         </Suspense>
       )}
     </section>

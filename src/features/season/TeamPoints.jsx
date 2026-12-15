@@ -46,7 +46,7 @@ export default function TeamPoints() {
       <PointsGrid auctionId={id} teamId={teamId} meta={meta} onFixture={setFixture} defaultRound="active" />
       {fixtureId && (
         <Suspense fallback={null}>
-          <FixturePointsSheet auctionId={id} fixtureId={fixtureId} isAdmin={isAdmin} base={base} onClose={() => setFixture('')} />
+          <FixturePointsSheet auctionId={id} fixtureId={fixtureId} isAdmin={isAdmin} onClose={() => setFixture('')} />
         </Suspense>
       )}
     </section>
