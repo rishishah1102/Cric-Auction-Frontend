@@ -22,7 +22,7 @@ export default function useWorkspaceNav() {
 
   const sections = id ? [
     { key: 'hub', to: base, end: true, icon: 'home', label: 'Hub' },
-    { key: 'players', to: `${base}/players`, icon: 'list', label: 'Players' },
+    { key: 'players', to: `${base}/players`, icon: 'jersey', label: 'Players' },
     { key: 'teams', to: `${base}/teams`, icon: 'shield', label: 'Teams' },
     ...(isAdmin ? [{ key: 'members', to: `${base}/members`, icon: 'users', label: 'Members' }] : []),
     ...(auction?.kind === 'fantasy' ? [
