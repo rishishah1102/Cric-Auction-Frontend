@@ -10,6 +10,7 @@ import { slideClass, usePaged } from '../../lib/paging'
 import Pill from '../../components/ui/Pill'
 import Skeleton from '../../components/ui/Skeleton'
 import { useAuction } from '../workspace/workspace-context'
+import ExportPdf from '../export/ExportPdf'
 import Crest from './Crest'
 import TeamSheet from './TeamSheet'
 import { SLOTS, share } from './teams-model'
@@ -95,6 +96,7 @@ export default function TeamList() {
       <div className="tl-head">
         <h2 className="card-h">Teams</h2>
         <Pill>{list ? `${list.length} ${list.length === 1 ? 'team' : 'teams'}` : '...'}</Pill>
+        {isAdmin && auction.kind === 'local' && <ExportPdf kind="teams" className="tl-xp" />}
         {isAdmin && <Button className="tl-add" onClick={() => setNew(true)}><Icon name="plus" size={18} />Team</Button>}
       </div>
       {teams.isPending ? (

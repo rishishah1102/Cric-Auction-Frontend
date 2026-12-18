@@ -1,0 +1,8 @@
+/* Export PDF button: "Export PDF", just "PDF" on phones. */
+.xp-btn .btn-label{display:inline-flex;align-items:center;gap:var(--s2);white-space:nowrap}
+.tl-xp{margin-left:auto}
+.tl-xp+.tl-add{margin-left:0}
+@media (max-width:599px){
+  .xp-full{display:none}
+  .pl-bar:has(.xp-btn){grid-template-columns:repeat(3,minmax(0,1fr))}
+}

@@ -18,6 +18,7 @@ import Segmented from '../../components/ui/Segmented'
 import Skeleton from '../../components/ui/Skeleton'
 import { useTeams } from '../teams/useTeams'
 import { playersKey, useAuction, useHasOverseas } from '../workspace/workspace-context'
+import ExportPdf from '../export/ExportPdf'
 import ImportPlayers from './ImportPlayers'
 import PlayerSheet from './PlayerSheet'
 import { PAGE_SIZE, ROLES, STATUS_FILTERS, STATUS_PILL, roleLabel } from './players-model'
@@ -154,6 +155,7 @@ export default function PlayerList() {
             placeholder="Search players" aria-label="Search players" autoComplete="off"
           />
         </label>
+        {isAdmin && auction.kind === 'local' && <ExportPdf kind="players" />}
         {isAdmin && <Button variant="ghost" onClick={() => setParam('import', '1')}><Icon name="upload" size={18} />Import</Button>}
         {isAdmin && <Button onClick={() => setParam('new', '1')}><Icon name="plus" size={18} />Player</Button>}
       </div>
