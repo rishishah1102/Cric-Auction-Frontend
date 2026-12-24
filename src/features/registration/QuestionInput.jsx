@@ -2,6 +2,7 @@ import Chip from '../../components/ui/Chip'
 import Field from '../../components/ui/Field'
 import ImageField from '../../components/ui/ImageField'
 import { ROLE_OPTIONS } from './registration-model'
+import './registration.css'
 
 // One input for a registration question. value is the raw answer: a string,
 // a number-ish string, or (multi) an array of option strings.

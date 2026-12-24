@@ -17,6 +17,8 @@ import { useTeams } from '../teams/useTeams'
 import { ROLES, STATUS_PILL, buildPlayer, playerToForm, refreshAuctionData } from './players-model'
 import QuestionInput from '../registration/QuestionInput'
 import { BUILTIN, answered, regKey, toAnswer } from '../registration/registration-model'
+// Own styles: the sheet also opens from the team page, where the players list (and its CSS) never loads.
+import './players.css'
 
 // The local auction's custom registration questions (built-ins have their own fields).
 function useCustomQuestions(auction) {
