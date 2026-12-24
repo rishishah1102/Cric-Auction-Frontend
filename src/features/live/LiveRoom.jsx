@@ -76,9 +76,12 @@ function BoardSkeleton() {
 }
 
 function DesktopBoard() {
+  // Live audio and video are for IPL auctions only.
+  const calls = useAuction().auction.kind !== 'local'
   const canAdmin = useLive((s) => Boolean(s.me?.canAdmin))
+  const side = calls || canAdmin
   return (
-    <div className="lv-board desk">
+    <div className={`lv-board desk${side ? '' : ' noside'}`}>
       <aside className="lv-ladder"><BidLadder /></aside>
       <section className="lv-center">
         <div className="lv-stagebox">
@@ -88,25 +91,29 @@ function DesktopBoard() {
         <Reactions />
         <div className="lv-bid"><BidSlot /></div>
       </section>
-      <aside className="lv-side">
-        <CallDock />
-        <VideoTiles />
-        {canAdmin && <CallAdmin />}
-        {canAdmin && <AdminSlot />}
-      </aside>
+      {side && (
+        <aside className="lv-side">
+          {calls && <CallDock />}
+          {calls && <VideoTiles />}
+          {calls && canAdmin && <CallAdmin />}
+          {canAdmin && <AdminSlot />}
+        </aside>
+      )}
       <div className="lv-paddle-row"><Paddles /></div>
     </div>
   )
 }
 
 function PhoneBoard() {
+  // Live audio and video are for IPL auctions only.
+  const calls = useAuction().auction.kind !== 'local'
   const canAdmin = useLive((s) => Boolean(s.me?.canAdmin))
   const [tab, setTab] = useState('bids')
   const [adminOpen, setAdminOpen] = useState(false)
   return (
     <div className="lv-board mob">
       <div className="lv-scroll">
-        <VideoTiles />
+        {calls && <VideoTiles />}
         {canAdmin && (
           <div className="lv-admin-row">
             <button type="button" className="btn ghost sm" aria-expanded={adminOpen} onClick={() => setAdminOpen((o) => !o)}>
@@ -130,7 +137,7 @@ function PhoneBoard() {
       <div className="lv-bid"><BidSlot /></div>
       {canAdmin && (
         <div className="lv-admin-sheet" role="region" aria-label="Admin controls" hidden={!adminOpen}>
-          <CallAdmin open={adminOpen} />
+          {calls && <CallAdmin open={adminOpen} />}
           <AdminSlot />
         </div>
       )}
@@ -179,7 +186,7 @@ export default function LiveRoom() {
     <CallProvider key={auction.id}>
     <div className="lv" data-status={status || 'loading'}>
       <Atmosphere desktop={desktop} />
-      {ready ? <TopBar>{inBoard && !desktop && <CallDock bar />}</TopBar> : (
+      {ready ? <TopBar>{inBoard && !desktop && auction.kind !== 'local' && <CallDock bar />}</TopBar> : (
         <header className="lv-top">
           <Link to={base} className="btn icon lv-back" aria-label="Back to hub"><Icon name="back" size={22} /></Link>
         </header>
