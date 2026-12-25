@@ -99,7 +99,7 @@
 .lv-scrim{position:absolute;left:0;right:0;bottom:0;display:grid;place-items:center;padding:6px 8px;border-radius:0 0 12px 12px;background:var(--volt);animation:fadein .2s}
 .lv-scrim span{font:800 clamp(14px,2vw,22px)/1 var(--f-disp);letter-spacing:.16em;text-transform:uppercase;color:var(--on-acc)}
 .lv-leader{display:grid;justify-items:center;gap:4px;max-width:100%}
-.lv-lead{display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:0;padding:5px 14px 5px 8px;border-radius:999px;background:rgba(var(--deep-rgb),.7);border:1px solid var(--c,var(--line2));color:var(--c,var(--ink));font:800 clamp(16px,1.8vw,26px)/1.1 var(--f-disp);letter-spacing:.03em;text-transform:var(--disp-tt)}
+.lv-lead{display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:0;padding:5px 14px 5px 8px;border-radius:999px;background:rgba(var(--deep-rgb),.7);border:1px solid var(--ct,var(--line2));color:var(--ct,var(--ink));font:800 clamp(16px,1.8vw,26px)/1.1 var(--f-disp);letter-spacing:.03em;text-transform:var(--disp-tt)}
 .lv-lead.open{padding-left:14px;color:var(--dim);border-color:var(--line2)}
 .lv-next{margin:0;font-size:12px;color:var(--dim)}
 .lv-next .money{color:var(--ink)}
@@ -140,7 +140,7 @@ button.pd:active{transform:scale(.98)}
 .tsq-no{color:var(--faint)}
 .tsq-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .tsq-row{display:flex;align-items:center;gap:12px;min-width:0;padding:8px 12px;border-radius:12px;background:rgba(var(--deep-rgb),.45);border:1px solid var(--line2);
-  border-left:3px solid var(--c,var(--volt));animation:tsq-in .35s both;animation-delay:calc(var(--i,0) * 40ms)}
+  border-left:3px solid var(--ct,var(--volt));animation:tsq-in .35s both;animation-delay:calc(var(--i,0) * 40ms)}
 @keyframes tsq-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .tsq-art{flex:none;width:44px;height:44px;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:var(--glass2)}
 .tsq-art img{width:100%;height:100%;object-fit:cover}
@@ -344,10 +344,10 @@ button.pd:active{transform:scale(.98)}
 .ab-team:disabled{opacity:.45;cursor:not-allowed}
 /* phone dock: team chips drop the crest (it repeats the code) and wear the team colour on the left edge */
 .lv-board.mob .ab-teams{grid-template-columns:repeat(auto-fill,minmax(min(100%,100px),1fr))}
-.lv-board.mob .ab-team{min-height:42px;padding:3px 8px;grid-template-columns:minmax(0,1fr);border-left:3px solid var(--c,var(--line2))}
+.lv-board.mob .ab-team{min-height:42px;padding:3px 8px;grid-template-columns:minmax(0,1fr);border-left:3px solid var(--ct,var(--line2))}
 .lv-board.mob .ab-team .crest{display:none}
-.lv-board.mob .ab .ob-why.hint{display:none}
-.lv-board.mob .ab-team.lead{border-color:var(--volt);border-left-color:var(--c,var(--volt))}
+.ab .ob-why.hint{display:none}
+.lv-board.mob .ab-team.lead{border-color:var(--volt);border-left-color:var(--ct,var(--volt))}
 
 /* phone dock: admin controls under the bid controls, compact, always in reach */
 .lv-board.mob .lv-bid{display:grid;gap:8px}
@@ -399,3 +399,30 @@ button.pd:active{transform:scale(.98)}
 .lv-board.mob .ab-title{display:none}
 .lv-board.mob .ab-head .stepper{max-width:none}
 .ab .step-val{white-space:nowrap}
+
+/* desktop: the stage fits the centre column, never scrolls. It sizes from the box's
+   height (cqh) and sheds the photo, then the extras, as the column gets short. */
+@media (min-width:1024px){
+  .lv-center .lv-stagebox{container:stagebox/size;overflow:hidden}
+  .lv-center .stage{padding:8px 12px;gap:8px}
+  .lv-center .pc-name{font-size:clamp(18px,min(3.2vw,8cqh),56px)}
+  .lv-center .led-amt{font-size:min(clamp(30px,8vw,104px),16cqi,18cqh)}
+  .lv-center .lv-lead{font-size:clamp(13px,min(1.8vw,5cqh),26px);padding-block:3px}
+  .ab-team{min-height:46px}
+}
+@media (min-width:1600px){
+  .lv-center .pc-name{font-size:clamp(22px,min(4vw,6.5vh,8cqh),84px)}
+  .lv-center .led-amt{font-size:min(10vw,16cqi,180px,18cqh)}
+}
+@container stagebox (max-height:560px){
+  .pc-id{display:none}
+}
+@container stagebox (max-height:320px){
+  .pc-stats,.pc-meta.dim,.lv-next{display:none}
+  .pc{padding:6px 12px;gap:2px}
+  .stage{gap:6px;padding-block:4px}
+}
+@container stagebox (max-height:210px){
+  .pc-meta{display:none}
+  .pc{border:0;background:none;padding:0}
+}

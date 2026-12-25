@@ -35,3 +35,7 @@ a{color:inherit}
 .top-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:44px}
 .icb{background:var(--glass);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* No visible scrollbars anywhere; everything still scrolls by wheel, touch and keys. */
+*{scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}

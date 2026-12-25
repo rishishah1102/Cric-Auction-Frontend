@@ -1,3 +1,4 @@
+import { teamVars } from '../../lib/color'
 import { lazy, Suspense, useState } from 'react'
 import Money from '../../components/ui/Money'
 import Crest from '../teams/Crest'
@@ -38,7 +39,7 @@ export default function SoldScene() {
       {sold && team && <span className="sd-crest"><Crest team={team} size={64} /></span>}
       <p className="sd-to">
         <span className="sd-line">{d.playerName}</span>
-        <small>{sold ? <>goes to <b style={team?.color ? { color: team.color } : undefined}>{team?.name || 'a team'}</b></> : 'goes unsold'}</small>
+        <small>{sold ? <>goes to <b style={team?.color ? { color: teamVars(team.color)['--ct'] } : undefined}>{team?.name || 'a team'}</b></> : 'goes unsold'}</small>
       </p>
       {sold && <p className="sd-price"><Money value={d.price} /></p>}
       {sold && team && (

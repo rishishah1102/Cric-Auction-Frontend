@@ -27,8 +27,8 @@ export default function AuctioneerBid() {
   const open = useLive((s) => s.conn.state === 'open')
   const { bid } = useLiveActions()
   const op = useLiveOp({ hideMs: 4000 })
-  // Steps above nextMin; it resets to nextMin whenever nextMin moves (a new bid or an undo).
-  const [steps, setSteps] = useState({ base: null, k: 0 })
+  // The chosen amount (cents); it resets to nextMin whenever nextMin moves (a new bid or an undo).
+  const [pick, setPick] = useState({ base: null, c: 0 })
 
   if (!lot || !rules) return null
 
@@ -47,19 +47,22 @@ export default function AuctioneerBid() {
   }
   // Highest ladder amount any team can still pay: the stepper stops there.
   const bestC = Math.max(0, ...order.map((id) => teams[id]).filter((t) => t && !structural(t)).map((t) => toCents(t.maxBid)))
-  let maxC = nextC
-  let maxK = 0
-  for (let n = climb(incs, maxC, 1); n > maxC && n <= bestC; n = climb(incs, maxC, 1)) {
-    maxC = n
-    maxK++
-  }
-  const k = steps.base === nextC ? Math.min(steps.k, maxK) : 0
-  const amountC = climb(incs, nextC, k)
+  // The + button walks the increment ladder up to bestC; a typed amount may be anything in nextC..bestC.
+  const topC = Math.max(nextC, bestC)
+  const amountC = pick.base === nextC ? Math.min(topC, Math.max(nextC, pick.c)) : nextC
   const blockedWhy = (t) => structural(t) || (toCents(t.maxBid) < amountC ? 'over max' : null)
 
-  const onStep = (v) => {
-    const up = toCents(v) > amountC
-    setSteps({ base: nextC, k: up ? Math.min(maxK, k + 1) : Math.max(0, k - 1) })
+  const onStep = (v, how) => {
+    let c = toCents(v)
+    if (how === 'inc') {
+      c = Math.min(topC, climb(incs, amountC, 1))
+    } else if (how === 'dec') {
+      // the highest ladder amount below the current one, never under nextC
+      let prev = nextC
+      for (let n = climb(incs, prev, 1); n > prev && n < amountC; n = climb(incs, prev, 1)) prev = n
+      c = prev
+    }
+    setPick({ base: nextC, c: Math.min(topC, Math.max(nextC, c)) })
   }
 
   // Sent once, for the lot and amount on screen. The store is checked at press
@@ -81,7 +84,7 @@ export default function AuctioneerBid() {
     <section className="ab" aria-label="Record a bid">
       <div className="ab-head">
         <span className="lv-h ab-title">Bid for a team</span>
-        <Stepper label="Bid amount" value={fromCents(amountC)} onChange={onStep} min={lot.nextMin} max={fromCents(maxC)} step={fromCents(stepFor(incs, amountC))} />
+        <Stepper label="Bid amount" value={fromCents(amountC)} onChange={onStep} min={lot.nextMin} max={fromCents(topC)} step={fromCents(stepFor(incs, amountC))} />
       </div>
       <ul className="ab-teams">
         {order.map((id) => {
