@@ -55,7 +55,7 @@ function Team({ t, data, loading, error, open, picks, onToggleOpen, onLoad, onPi
                     <input type="checkbox" disabled={p.exists} checked={Boolean(pk.on) && !p.exists} onChange={(e) => onPick(p, { on: e.target.checked })} />
                     <span className="cbi-who">
                       <b>{p.name}{p.captain && <i className="cbi-c" title="Captain">C</i>}</b>
-                      <small className="ellipsis">{p.exists ? 'Already in this auction' : [p.battingStyle, p.bowlingStyle].filter(Boolean).join(' · ')}</small>
+                      <small className="ellipsis">{p.exists ? 'Already in this auction' : [p.country, p.battingStyle, p.bowlingStyle].filter(Boolean).join(' · ')}</small>
                     </span>
                   </label>
                   {!p.exists && (
@@ -118,7 +118,7 @@ export default function CricbuzzImport({ onClose }) {
       setSquads((m) => ({ ...m, [s.id]: { data: r } }))
       setPicks((m) => {
         const n = { ...m }
-        for (const p of r.players) if (!p.exists && !n[p.cricbuzzId]) n[p.cricbuzzId] = { on: true }
+        for (const p of r.players) if (!p.exists && !n[p.cricbuzzId]) n[p.cricbuzzId] = { on: true, overseas: Boolean(p.overseas) }
         return n
       })
       setOpen((m) => ({ ...m, [s.id]: true }))
@@ -174,6 +174,7 @@ export default function CricbuzzImport({ onClose }) {
     run.mutate(chosen.map(({ p, pk, team }) => ({
       cricbuzzId: p.cricbuzzId, name: p.name, role: pk.role || p.role, realTeam: team,
       battingStyle: p.battingStyle, bowlingStyle: p.bowlingStyle, overseas: Boolean(pk.overseas),
+      country: p.country || '', imageId: p.imageId || 0,
       ...(price ? { basePrice: price } : {}), ...(set.trim() ? { set: set.trim() } : {}),
     })))
   }
@@ -217,7 +218,7 @@ export default function CricbuzzImport({ onClose }) {
               placeholder={`Default ${formatCr(auction.rules?.basePrice)}`} error={baseErr} />
             <Field label="Set (optional)" value={set} maxLength={40} onChange={(e) => setSet(e.target.value)} placeholder="e.g. Set 1" />
           </div>
-          <p className="mini">Cricbuzz does not say who is overseas: tap <b>OS</b> on each overseas player. Base price and set apply to everyone here; edit single players later.</p>
+          <p className="mini">Country and photo come from each player's Cricbuzz profile; anyone not from India is marked <b>OS</b>. Tap <b>OS</b> to change it. Base price and set apply to everyone here; edit single players later.</p>
           {badCode && <p className="field-msg err" role="alert">Every picked team needs a short code (like CSK).</p>}
         </>
       )}

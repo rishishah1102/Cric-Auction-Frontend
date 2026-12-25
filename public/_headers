@@ -3,7 +3,7 @@
 # DEPLOY: replace https://api.example.com in connect-src with the real API origin
 # (the same value as VITE_API_URL) or every API call will be blocked by the CSP.
 /*
-  Content-Security-Policy: default-src 'self'; connect-src 'self' https://api.example.com https://api.cloudinary.com wss: https://*.livekit.cloud; img-src 'self' https://res.cloudinary.com data:; media-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; connect-src 'self' https://api.example.com https://api.cloudinary.com wss: https://*.livekit.cloud; img-src 'self' https://res.cloudinary.com https://static.cricbuzz.com data:; media-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
