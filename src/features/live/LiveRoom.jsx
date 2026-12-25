@@ -109,18 +109,13 @@ function PhoneBoard() {
   const calls = useAuction().auction.kind !== 'local'
   const canAdmin = useLive((s) => Boolean(s.me?.canAdmin))
   const [tab, setTab] = useState('bids')
-  const [adminOpen, setAdminOpen] = useState(false)
+  // Admin controls sit in the bottom dock with the bid controls, always in reach:
+  // an auctioneer works them every lot, so no toggle and nothing covers the stage.
   return (
     <div className="lv-board mob">
       <div className="lv-scroll">
         {calls && <VideoTiles />}
-        {canAdmin && (
-          <div className="lv-admin-row">
-            <button type="button" className="btn ghost sm" aria-expanded={adminOpen} onClick={() => setAdminOpen((o) => !o)}>
-              <Icon name="cog" size={18} /><span className="btn-label">{adminOpen ? 'Close admin' : 'Admin'}</span>
-            </button>
-          </div>
-        )}
+        {calls && canAdmin && <CallAdmin />}
         <div className="lv-stagebox">
           <Stage />
           <ReactionFloat />
@@ -134,13 +129,10 @@ function PhoneBoard() {
         />
         <div className="lv-tab">{tab === 'bids' ? <BidLadder /> : <Paddles />}</div>
       </div>
-      <div className="lv-bid"><BidSlot /></div>
-      {canAdmin && (
-        <div className="lv-admin-sheet" role="region" aria-label="Admin controls" hidden={!adminOpen}>
-          {calls && <CallAdmin open={adminOpen} />}
-          <AdminSlot />
-        </div>
-      )}
+      <div className="lv-bid">
+        <BidSlot />
+        {canAdmin && <AdminSlot />}
+      </div>
     </div>
   )
 }

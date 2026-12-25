@@ -3,6 +3,7 @@ import Money from '../../components/ui/Money'
 import Stepper from '../../components/ui/Stepper'
 import { formatCr } from '../../lib/format'
 import Crest from '../teams/Crest'
+import { teamVars } from '../../lib/color'
 import { useLive, useLiveActions } from './live-context'
 import { fromCents, stepFor, toCents } from './money'
 import { useLiveOp } from './useLiveOp'
@@ -92,6 +93,7 @@ export default function AuctioneerBid() {
               <button
                 type="button"
                 className={`ab-team${top?.teamId === id ? ' lead' : ''}`}
+                style={teamVars(t.color)}
                 disabled={off || why !== null}
                 aria-busy={busy || undefined}
                 aria-label={`Bid ${formatCr(fromCents(amountC))} for ${t.name}${why ? ` (${why})` : ''}`}
@@ -105,7 +107,7 @@ export default function AuctioneerBid() {
           )
         })}
       </ul>
-      <p className={`ob-why${msg ? ` ${msg.tone}` : ''}`} role="status">
+      <p className={`ob-why${msg ? ` ${msg.tone}` : !busy && open && !paused ? ' hint' : ''}`} role="status">
         {msg ? <><strong>{msg.title}</strong>{msg.body ? ` ${msg.body}` : ''}</>
           : busy ? 'Placing the bid…' : !open ? 'Not connected.' : paused ? 'Bidding is paused.' : 'Tap a team to bid for it.'}
       </p>

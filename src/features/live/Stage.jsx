@@ -20,6 +20,8 @@ const PlayerCard = memo(function PlayerCard({ player: p }) {
   const role = labelOf(ROLES, p.role) || p.role
   const styles = [p.battingStyle && `Bats ${p.battingStyle}`, p.bowlingStyle && p.bowlingStyle !== 'none' && `Bowls ${p.bowlingStyle}`].filter(Boolean)
   const st = p.stats || {}
+  // Local players usually have no stats; four zero boxes only push the price down.
+  const hasStats = Boolean(st.matches || st.runs || st.strikeRate || st.wickets)
   return (
     <article className="pc">
       <div className="pc-id">
@@ -43,12 +45,12 @@ const PlayerCard = memo(function PlayerCard({ player: p }) {
           {p.realTeam && <span className="ellipsis">{p.realTeam}</span>}
         </p>
       )}
-      <dl className="pc-stats">
+      {hasStats && <dl className="pc-stats">
         <div><dt>Matches</dt><dd className="num">{st.matches ?? 0}</dd></div>
         <div><dt>Runs</dt><dd className="num">{st.runs ?? 0}</dd></div>
         <div><dt>SR</dt><dd className="num">{Number(st.strikeRate || 0).toFixed(1)}</dd></div>
         <div><dt>Wkts</dt><dd className="num">{st.wickets ?? 0}</dd></div>
-      </dl>
+      </dl>}
     </article>
   )
 })
