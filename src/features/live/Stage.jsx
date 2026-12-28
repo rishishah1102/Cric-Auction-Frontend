@@ -4,7 +4,7 @@ import Icon from '../../components/ui/Icon'
 import Money from '../../components/ui/Money'
 import Pill from '../../components/ui/Pill'
 import Jersey from '../../components/ui/Jersey'
-import { imgUrl } from '../../lib/cloudinary'
+import { imgUrl, rotStyle } from '../../lib/cloudinary'
 import { ROLES, labelOf } from '../profile/options'
 import Crest from '../teams/Crest'
 import { useLive } from './live-context'
@@ -26,7 +26,7 @@ const PlayerCard = memo(function PlayerCard({ player: p }) {
     <article className="pc">
       <div className="pc-id">
         {p.photoUrl && !broken ? (
-          <img className="pc-photo" src={imgUrl(p.photoUrl, PHOTO * 2)} width={PHOTO} height={PHOTO} alt="" decoding="async" onError={() => setBroken(true)} />
+          <img className="pc-photo" src={imgUrl(p.photoUrl, PHOTO * 2)} style={rotStyle(p.photoUrl)} width={PHOTO} height={PHOTO} alt="" decoding="async" onError={() => setBroken(true)} />
         ) : (
           <Jersey number={p.number} size={PHOTO * 0.8} color="var(--ck)" />
         )}

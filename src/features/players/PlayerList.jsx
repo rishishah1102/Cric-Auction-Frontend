@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 import { api } from '../../lib/api'
-import { imgUrl } from '../../lib/cloudinary'
+import { imgUrl, rotStyle } from '../../lib/cloudinary'
 import { formatCr } from '../../lib/format'
 import Button from '../../components/ui/Button'
 import Chip from '../../components/ui/Chip'
@@ -39,7 +39,7 @@ function Art({ p, color }) {
   return (
     <span className="pl-art">
       {p.photoUrl && !broken
-        ? <img src={imgUrl(p.photoUrl, 112)} width={56} height={56} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />
+        ? <img src={imgUrl(p.photoUrl, 112)} style={rotStyle(p.photoUrl)} width={56} height={56} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />
         : <Jersey number={p.number} color={color || 'var(--volt)'} size={40} />}
     </span>
   )

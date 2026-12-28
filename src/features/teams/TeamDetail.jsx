@@ -13,7 +13,7 @@ import Money from '../../components/ui/Money'
 import Overseas from '../../components/ui/Overseas'
 import Skeleton from '../../components/ui/Skeleton'
 import { useToast } from '../../components/ui/toast-context'
-import { imgUrl } from '../../lib/cloudinary'
+import { imgUrl, rotStyle } from '../../lib/cloudinary'
 import { roleLabel } from '../players/players-model'
 import { membersKey, teamsKey, useAuction } from '../workspace/workspace-context'
 import Crest from './Crest'
@@ -31,7 +31,7 @@ function SquadArt({ p, color }) {
   return (
     <span className="sq-art">
       {p.photoUrl && !broken
-        ? <img src={imgUrl(p.photoUrl, 112)} width={56} height={56} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />
+        ? <img src={imgUrl(p.photoUrl, 112)} style={rotStyle(p.photoUrl)} width={56} height={56} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />
         : <Jersey number={p.number} color={color || 'var(--volt)'} size={40} />}
     </span>
   )

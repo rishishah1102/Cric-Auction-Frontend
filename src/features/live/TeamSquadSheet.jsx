@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../../lib/api'
-import { imgUrl } from '../../lib/cloudinary'
+import { imgUrl, rotStyle } from '../../lib/cloudinary'
 import ErrorState from '../../components/ui/ErrorState'
 import Jersey from '../../components/ui/Jersey'
 import Money from '../../components/ui/Money'
@@ -19,7 +19,7 @@ function Face({ p, color }) {
   return (
     <span className="tsq-art">
       {p.photoUrl && !broken
-        ? <img src={imgUrl(p.photoUrl, 96)} width={44} height={44} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />
+        ? <img src={imgUrl(p.photoUrl, 96)} style={rotStyle(p.photoUrl)} width={44} height={44} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />
         : <Jersey number={p.number} color={color || 'var(--volt)'} size={32} />}
     </span>
   )

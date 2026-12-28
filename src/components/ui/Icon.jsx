@@ -15,6 +15,7 @@ const PATHS = {
   mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>,
   bolt: <path d="M13 2 4 14h7l-1 8 9-12h-7z" />,
   upload: <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />,
+  rotate: <path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" />,
   download: <path d="M12 4v12M7 11l5 5 5-5M4 20h16" />,
   chart: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
   shield: <path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z" />,

@@ -3,6 +3,7 @@ import { jsPDF } from 'jspdf'
 import { formatCr, initials } from '../../lib/format'
 import { roleLabel } from '../players/players-model'
 import { BUILTIN } from '../registration/registration-model'
+import { photoRot } from '../../lib/cloudinary'
 
 const PAGE_W = 210
 const PAGE_H = 297
@@ -83,6 +84,12 @@ async function photoData(url) {
     ctx.fillStyle = '#fff'
     ctx.fillRect(0, 0, PHOTO_PX, PHOTO_PX)
     const s = Math.min(bmp.width, bmp.height)
+    const rot = photoRot(url)
+    if (rot) {
+      ctx.translate(PHOTO_PX / 2, PHOTO_PX / 2)
+      ctx.rotate((rot * Math.PI) / 180)
+      ctx.translate(-PHOTO_PX / 2, -PHOTO_PX / 2)
+    }
     ctx.drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, PHOTO_PX, PHOTO_PX)
     bmp.close?.()
     return c.toDataURL('image/jpeg', 0.85)

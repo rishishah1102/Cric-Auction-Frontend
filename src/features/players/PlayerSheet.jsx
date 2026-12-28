@@ -171,7 +171,7 @@ function PlayerForm({ player, onClose, onReload }) {
             <Field label="Cricbuzz name" value={f.cricbuzzName} maxLength={100} onChange={(e) => set({ cricbuzzName: e.target.value })} error={errors.cricbuzzName} />
           </>
         )}
-        <ImageField label="Photo" value={f.photoUrl} onChange={(photoUrl) => set({ photoUrl })} error={errors.photoUrl} />
+        <ImageField label="Photo" rotatable value={f.photoUrl} onChange={(photoUrl) => set({ photoUrl })} error={errors.photoUrl} />
         {isAdmin && custom.map((q) => (
           <QuestionInput key={q.id} q={q} value={f.answers[q.id] ?? (q.type === 'multi' ? [] : '')} error={errors[`answers.${q.id}`]}
             onChange={(v) => { set({ answers: { ...f.answers, [q.id]: v } }); setErrors((e) => { const n = { ...e }; delete n[`answers.${q.id}`]; return n }) }} />

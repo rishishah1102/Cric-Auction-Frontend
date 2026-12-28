@@ -40,6 +40,18 @@ export async function uploadImage(file) {
   }
 }
 
+// A photo's quarter-turn fix lives in its URL fragment ("…/i.jpg#rot=90"): the
+// browser never sends it, the server stores it with the URL, and a new photo
+// drops it. Some Cricbuzz headshots are stored sideways.
+const ROT_RE = /#rot=(90|180|270)$/
+export const photoRot = (url) => Number(ROT_RE.exec(url || '')?.[1] || 0)
+export const rotStyle = (url) => { const d = photoRot(url); return d ? { rotate: `${d}deg` } : undefined }
+export function withRot(url, deg) {
+  const base = (url || '').replace(/#.*$/, '')
+  const d = ((deg % 360) + 360) % 360
+  return d ? `${base}#rot=${d}` : base
+}
+
 export function imgUrl(url, w) {
   if (!url || !url.includes('/image/upload/')) return url
   const t = w ? `f_auto,q_auto,w_${w}` : 'f_auto,q_auto'
