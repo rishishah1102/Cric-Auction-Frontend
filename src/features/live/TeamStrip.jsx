@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Icon from '../../components/ui/Icon'
+import { imgUrl } from '../../lib/cloudinary'
 import { teamVars } from '../../lib/color'
 import { formatCr } from '../../lib/format'
 import Crest from '../teams/Crest'
@@ -58,6 +59,7 @@ export default function TeamStrip({ variant = 'strip', ab = null }) {
                   <b className="ts-code">{t.shortCode}</b>
                 ) : (
                   <>
+                    {t.logoUrl && <img className="ts-logo" src={imgUrl(t.logoUrl, 160)} alt="" loading="lazy" decoding="async" />}
                     <span className="ts-head"><Crest team={t} size={24} />{t.shortCode}</span>
                     <b className="ts-name">{t.name}</b>
                   </>
