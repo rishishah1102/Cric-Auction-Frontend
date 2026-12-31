@@ -114,9 +114,9 @@ export default function AdminConsole() {
     if (lot) {
       if (top) {
         controls.push(
-          btn('sold', <>Sold · <Money value={top.amount} /> to {topTeam?.shortCode || 'top bidder'}</>, sell, 'volt', true),
+          btn('sold', <>Sold · <Money value={top.amount} /><span className="ac-more"> to {topTeam?.shortCode || 'top bidder'}</span></>, sell, 'volt', true),
         )
-        controls.push(btn('undo', <>Undo bid · {topTeam?.shortCode || '?'} {formatCr(top.amount)}</>, undoBid, 'ghost', true))
+        controls.push(btn('undo', <>Undo bid<span className="ac-more"> · {topTeam?.shortCode || '?'} {formatCr(top.amount)}</span></>, undoBid, 'ghost', true))
       } else {
         controls.push(btn('unsold', 'Unsold', unsold))
         if (live) controls.push(btn('skip', 'Skip', skip))

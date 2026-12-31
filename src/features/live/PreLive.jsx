@@ -58,7 +58,7 @@ export default function PreLive() {
               return (
                 <li key={id} className="pd">
                   <Crest team={t} size={34} />
-                  <strong className="ellipsis" title={t.name}>{t.name}</strong>
+                  <strong>{t.name}</strong>
                   <small className="num">{t.shortCode} · purse <Money value={t.purse.left} /></small>
                 </li>
               )

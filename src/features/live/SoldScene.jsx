@@ -9,7 +9,8 @@ const FxCanvas = lazy(() => import('../../components/atmosphere/FxCanvas'))
 
 const SHOW_MS = 3000
 
-// SOLD / UNSOLD board over the stage. pointer-events none, so admin controls stay usable.
+// SOLD / UNSOLD board over the room, with a sweep in the buyer's colour.
+// pointer-events none, so taps still reach the controls underneath.
 export default function SoldScene() {
   const scene = useScene(['sold', 'unsold'], SHOW_MS)
   const squadMax = useLive((s) => s.auction?.rules?.squadMax ?? 0)
@@ -33,7 +34,8 @@ export default function SoldScene() {
   const d = scene.data || {}
   const team = sold ? d.team || stored[d.teamId] || null : null
   return (
-    <div className={`sd ${scene.kind}`} key={scene.kind + scene.key}>
+    <div className={`sd ${scene.kind}`} key={scene.kind + scene.key} style={team?.color ? { '--sc': teamVars(team.color)['--ct'] } : undefined}>
+      <span className="sd-sweep" aria-hidden="true" />
       {fx && <Suspense fallback={null}><FxCanvas kind="fireworks" duration={SHOW_MS + 600} /></Suspense>}
       <div className="sd-board"><div className="glow-v"><div className="sd-word led">{sold ? 'SOLD' : 'UNSOLD'}</div></div></div>
       {sold && team && <span className="sd-crest"><Crest team={team} size={64} /></span>}

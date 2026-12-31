@@ -23,3 +23,10 @@ export function AdminSlot() {
   const canAdmin = useLive((s) => Boolean(s.me?.canAdmin))
   return canAdmin ? createElement(AdminConsole) : null
 }
+
+// Laptop right column for a team owner (the auctioneer bids from the team row there).
+export function OwnerSlot() {
+  const role = useLive((s) => s.me?.role ?? null)
+  const canBid = useLive((s) => Boolean(s.me?.canBid))
+  return canBid && role === 'owner' ? createElement(OwnerBid) : null
+}

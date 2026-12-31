@@ -10,6 +10,7 @@ import Segmented from '../../components/ui/Segmented'
 import Skeleton from '../../components/ui/Skeleton'
 import { formatCr } from '../../lib/format'
 import { useMediaQuery } from '../../lib/useMediaQuery'
+import { teamVars } from '../../lib/color'
 import { useAuction } from '../workspace/workspace-context'
 import '../teams/teams.css'
 import BidLadder from './BidLadder'
@@ -19,11 +20,13 @@ import CallProvider from './call/CallProvider'
 import VideoTiles from './call/VideoTiles'
 import ConnBanner from './ConnBanner'
 import { useLive, useLiveActions, useLiveAllowed, useLiveReady } from './live-context'
-import Paddles from './Paddles'
 import PreLive from './PreLive'
 import Reactions, { ReactionFloat } from './Reactions'
 import RoomSummary from './RoomSummary'
-import { AdminSlot, BidSlot } from './slots'
+import { AdminSlot, BidSlot, OwnerSlot } from './slots'
+import SoldTicker from './SoldTicker'
+import TeamStrip from './TeamStrip'
+import DeskTeams from './DeskTeams'
 import SoldScene from './SoldScene'
 import Stage from './Stage'
 import TopBar from './TopBar'
@@ -75,31 +78,55 @@ function BoardSkeleton() {
   )
 }
 
+// The stage, lit in the leading team's colour (readable on the dark board).
+function StageBox() {
+  const color = useLive((s) => (s.lot?.top ? s.teams[s.lot.top.teamId]?.color ?? null : null))
+  const lead = color ? teamVars(color)['--ct'] : undefined
+  return (
+    <div className="lv-stagebox" style={lead ? { '--lead': lead } : undefined}>
+      <Stage />
+      <ReactionFloat />
+    </div>
+  )
+}
+
+function useWatching() {
+  const canAdmin = useLive((s) => Boolean(s.me?.canAdmin))
+  const owner = useLive((s) => s.me?.role === 'owner')
+  return !canAdmin && !owner
+}
+
+function WatchBar() {
+  return <p className="lv-watchbar">Watching · bidding is for team owners</p>
+}
+
 function DesktopBoard() {
   // Live audio and video are for IPL auctions only.
   const calls = useAuction().auction.kind !== 'local'
   const canAdmin = useLive((s) => Boolean(s.me?.canAdmin))
-  const side = calls || canAdmin
+  const owner = useLive((s) => s.me?.role === 'owner' && Boolean(s.me?.canBid))
+  const watching = useWatching()
+  const side = calls || canAdmin || owner
   return (
     <div className={`lv-board desk${side ? '' : ' noside'}`}>
       <aside className="lv-ladder"><BidLadder /></aside>
       <section className="lv-center">
-        <div className="lv-stagebox">
-          <Stage />
-          <ReactionFloat />
-        </div>
+        <StageBox />
         <Reactions />
-        <div className="lv-bid"><BidSlot /></div>
+        {watching && !side && <WatchBar />}
       </section>
       {side && (
         <aside className="lv-side">
+          {canAdmin && <AdminSlot />}
+          <OwnerSlot />
+          {watching && <WatchBar />}
           {calls && <CallDock />}
           {calls && <VideoTiles />}
           {calls && canAdmin && <CallAdmin />}
-          {canAdmin && <AdminSlot />}
         </aside>
       )}
-      <div className="lv-paddle-row"><Paddles /></div>
+      <DeskTeams />
+      <SoldTicker />
     </div>
   )
 }
@@ -108,18 +135,17 @@ function PhoneBoard() {
   // Live audio and video are for IPL auctions only.
   const calls = useAuction().auction.kind !== 'local'
   const canAdmin = useLive((s) => Boolean(s.me?.canAdmin))
+  const watching = useWatching()
   const [tab, setTab] = useState('bids')
-  // Admin controls sit in the bottom dock with the bid controls, always in reach:
+  // Bid and admin controls sit in the bottom dock, always in reach:
   // an auctioneer works them every lot, so no toggle and nothing covers the stage.
   return (
     <div className="lv-board mob">
+      <SoldTicker />
       <div className="lv-scroll">
         {calls && <VideoTiles />}
         {calls && canAdmin && <CallAdmin />}
-        <div className="lv-stagebox">
-          <Stage />
-          <ReactionFloat />
-        </div>
+        <StageBox />
         <Reactions />
         <Segmented
           label="Bids or teams"
@@ -127,12 +153,14 @@ function PhoneBoard() {
           onChange={setTab}
           options={[{ value: 'bids', label: 'Bids' }, { value: 'teams', label: 'Teams' }]}
         />
-        <div className="lv-tab">{tab === 'bids' ? <BidLadder /> : <Paddles />}</div>
+        <div className="lv-tab">{tab === 'bids' ? <BidLadder /> : <TeamStrip variant="list" />}</div>
       </div>
-      <div className="lv-bid">
-        <BidSlot />
-        {canAdmin && <AdminSlot />}
-      </div>
+      {watching ? <WatchBar /> : (
+        <div className="lv-bid">
+          <BidSlot />
+          {canAdmin && <AdminSlot />}
+        </div>
+      )}
     </div>
   )
 }

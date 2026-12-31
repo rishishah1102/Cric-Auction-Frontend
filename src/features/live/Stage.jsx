@@ -9,9 +9,8 @@ import { ROLES, labelOf } from '../profile/options'
 import Crest from '../teams/Crest'
 import { useLive } from './live-context'
 import { useHasOverseas } from '../workspace/workspace-context'
-import { teamVars } from '../../lib/color'
 
-const PHOTO = 112
+const PHOTO = 180
 
 // Static for the whole lot: it takes the player object, which a bid never replaces.
 const PlayerCard = memo(function PlayerCard({ player: p }) {
@@ -28,29 +27,27 @@ const PlayerCard = memo(function PlayerCard({ player: p }) {
         {p.photoUrl && !broken ? (
           <img className="pc-photo" src={imgUrl(p.photoUrl, PHOTO * 2)} style={rotStyle(p.photoUrl)} width={PHOTO} height={PHOTO} alt="" decoding="async" onError={() => setBroken(true)} />
         ) : (
-          <Jersey number={p.number} size={PHOTO * 0.8} color="var(--ck)" />
+          <span className="pc-jersey"><Jersey number={p.number} size={PHOTO * 0.6} color="var(--ck)" /></span>
         )}
         {p.number !== undefined && p.number !== null && <span className="pc-no num">#{p.number}</span>}
       </div>
-      <h2 className="pc-name h-display" title={p.name}>{p.name}</h2>
-      <p className="pc-meta">
-        <span>{role}</span>
-        {p.country && <span>{p.country}</span>}
-        {os && p.overseas && <Pill tone="warn"><Icon name="plane" size={13} /> Overseas</Pill>}
-      </p>
-      {(styles.length > 0 || p.set || p.realTeam) && (
-        <p className="pc-meta dim">
+      <div className="pc-who">
+        {p.set && <p className="pc-set">{p.set}</p>}
+        <h2 className="pc-name h-display">{p.name}</h2>
+        <p className="pc-meta">
+          {role && <b>{role}</b>}
+          {p.country && <span>{p.country}</span>}
           {styles.map((s) => <span key={s}>{s}</span>)}
-          {p.set && <span>{p.set}</span>}
-          {p.realTeam && <span className="ellipsis">{p.realTeam}</span>}
+          {p.realTeam && <span>{p.realTeam}</span>}
+          {os && p.overseas && <Pill tone="warn"><Icon name="plane" size={13} /> Overseas</Pill>}
         </p>
-      )}
-      {hasStats && <dl className="pc-stats">
-        <div><dt>Matches</dt><dd className="num">{st.matches ?? 0}</dd></div>
-        <div><dt>Runs</dt><dd className="num">{st.runs ?? 0}</dd></div>
-        <div><dt>SR</dt><dd className="num">{Number(st.strikeRate || 0).toFixed(1)}</dd></div>
-        <div><dt>Wkts</dt><dd className="num">{st.wickets ?? 0}</dd></div>
-      </dl>}
+        {hasStats && <dl className="pc-stats">
+          <div><dt>Matches</dt><dd className="num">{st.matches ?? 0}</dd></div>
+          <div><dt>Runs</dt><dd className="num">{st.runs ?? 0}</dd></div>
+          <div><dt>SR</dt><dd className="num">{Number(st.strikeRate || 0).toFixed(1)}</dd></div>
+          <div><dt>Wkts</dt><dd className="num">{st.wickets ?? 0}</dd></div>
+        </dl>}
+      </div>
     </article>
   )
 })
@@ -62,9 +59,9 @@ function Leader() {
   return (
     <div className="lv-leader" aria-live="polite">
       {has ? (
-        <p className="lv-lead" style={teamVars(team?.color)}>
+        <p className="lv-lead" key={team?.id || 'top'}>
           {team && <Crest team={team} size={26} />}
-          <span className="ellipsis">{team?.name || 'A team'} lead</span>
+          <span>{team?.name || 'A team'} lead</span>
         </p>
       ) : (
         <p className="lv-lead open">Opening bid · base price</p>
@@ -80,6 +77,7 @@ function Price() {
   return (
     <div className="lv-price" data-paused={paused || undefined}>
       <div className="led-board">
+        <i key={`s${amount}`} className="led-sheen" aria-hidden="true" />
         <span key={amount} className="led-amt"><Money value={amount} /></span>
       </div>
       {paused && <div className="lv-scrim"><span>Bidding paused</span></div>}
@@ -99,7 +97,7 @@ function NextUp() {
       {last && (
         <p className="lv-last">
           <span className="label">Last lot</span>
-          <strong className="ellipsis">{last.playerName}</strong>
+          <strong>{last.playerName}</strong>
           {last.status === 'sold' ? <span>sold to <b>{team?.name || 'a team'}</b> for <Money value={last.price} /></span> : <span>went unsold</span>}
         </p>
       )}

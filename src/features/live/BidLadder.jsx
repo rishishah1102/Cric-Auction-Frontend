@@ -2,13 +2,14 @@ import { memo } from 'react'
 import Money from '../../components/ui/Money'
 import Crest from '../teams/Crest'
 import { useLive } from './live-context'
+import { teamVars } from '../../lib/color'
 
 const Row = memo(function Row({ bid, team, top }) {
   return (
-    <li className={`lad${top ? ' top' : ''}`}>
+    <li className={`lad${top ? ' top' : ''}`} style={team ? teamVars(team.color) : undefined}>
       {team ? <Crest team={team} size={28} /> : <span className="lad-nocrest" aria-hidden="true" />}
       <span className="lad-who">
-        <strong className="ellipsis" title={team?.name}>{team?.name || 'Team'}</strong>
+        <strong>{team?.name || 'Team'}</strong>
         {bid.source === 'auctioneer' && <small>by admin</small>}
       </span>
       <Money value={bid.amount} className="lad-amt" />
